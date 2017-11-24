@@ -16,11 +16,19 @@ datestr(now)
 % loop es mas largo y por tanto mas lento tambien.  
 % Adicionalmente, este codigo ahora esta parallelizado usa un loop parfor.
 % para correr en varios procesadores, primero correr el comando parpool 
+%
+%Note you will need to change lines 32-35 according to your domain.
+% if you are using a for loop instead of the parfor loop consider changing
+% lines 83-85
+
 
 
 % grid
+%The higher the value of N the greater the rtesolution, 1024 is good for
+%the Gulf of Mexico which is roughly 1200x1600 km
 N = 1024;
-% N=N*2;
+% N=N*2; %this doubles the resolution of the C tensor, it will obviously be
+% slower to compute.
 lon0min = -98;                                                           % [deg]
 lon0max = -81;                                                           % [deg]
 lat0min = 18.1;                                                           % [deg]
@@ -55,6 +63,7 @@ Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
 y0 = linspace(y0min, y0max, Ny0);
 [X0, Y0] = meshgrid(x0, y0);
+% debugging purposes:
 % whos X0 Y0
 % plot(xx,yy,'bo')
 % hold on
