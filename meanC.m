@@ -51,6 +51,7 @@ for T2=T2vec
 Tvec1=(T2:-2:-30)-1;
 Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1, note that each month has 30 days.
 lda2TOT=0;
+sqrtlda2TOT=0;
 ftleTOT=0;
 C11TOT=0;
 C22TOT=0;
@@ -95,6 +96,7 @@ C12TOT=C12+C12TOT;
 lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
 ftle=log(lda2)/(2*abs(T2));
 lda2TOT=lda2TOT+lda2;
+sqrtlda2TOT=sqrtlda2TOT+sqrt(lda2);
 ftleTOT=ftle+ftleTOT;
 
 
@@ -113,11 +115,11 @@ colormap shadden
 
 %now save data
 save([dirr2,'\TOT-',num2str(monthnum),'-',num2str(yearnum),'-',num2str(-T2)]...
-    ,'lonx0','latx0','lda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
+    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
 disp('just saved')
 disp([dirr2,'\TOT-',num2str(monthnum),'-',num2str(yearnum),'-',num2str(-T2)])
 disp('with variables')
-whos('lonx0','latx0','lda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT')
+whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT')
 end %T loop
 end %month loop
 end %year loop
