@@ -95,9 +95,10 @@ yNSWE0 = reshape(yNSWE0, [4*Nxy0/Nseg Nseg]);
 t0=tspan(end);
 t = t0:sign(T)*.1:tspan(1); %[t0+T t0]; length(t0+T:t0),
 
-disp(['Integration time limits are: ',num2str([t(1) t(end)]),' total ',num2str(abs(t(end)-t(1))+1),' days']) %plus one to count zero
+tt=t(end)-t(1);
+disp(['Integration time limits are: ',num2str([t(1) t(end)]),', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
 % tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
-disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),' total ',num2str(tspan(end)-tspan(1)+1),' days'])
+disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
 % tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
 
 xNSWE = zeros(4*Nxy0/Nseg, Nseg);
