@@ -17,9 +17,9 @@ datestr(now)
 % Adicionalmente, este codigo ahora esta parallelizado usa un loop parfor.
 % para correr en varios procesadores, primero correr el comando parpool 
 %
-%Note you will need to change lines 32-35 according to your domain.
-% if you are using a for loop instead of the parfor loop consider changing
-% lines 83-85
+% Note you will need to change lines 32-35 according to your domain.
+% If you are using a for loop instead of the parfor loop change
+% lines 83-85 and in line 114 change parfor --> for
 
 
 

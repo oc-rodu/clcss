@@ -1,6 +1,6 @@
-%meanC
-%might need to revise lines 17-23, 33-35, 63, 108-111
-%for squeezelines see compute_squeeze_lines.
+% meanC
+% to load your own velocity, you might need to revise lines 17-23, 33-36, 63, 108-111
+% to compute squeezelines see compute_squeeze_lines.
 %
 datestr(now)
 clearvars
@@ -30,10 +30,10 @@ u(end-4:end,:,:)=0;  v(end-4:end,:,:)=0;
 u(:,end-4:end,:)=0;  v(:,end-4:end,:)=0;
 
 
-u=permute(u,[2 1 3]); %Ny x Nx x Nt
+u=permute(u,[2 1 3]); %Ny x Nx x Nt units should be km/day
 v=permute(v,[2 1 3]);
 lon=double(lon');lat=double(lat'); %hycom data writes lon lat in single precision, need double.
-dt=diff(time);
+dt=diff(time);% units should be day
 assert(all(diff(dt)==0),'Error dt is not uniform, please use constant dt')
 dataperday=1/dt(1);
 assert(round(dataperday)==dataperday,'dataperday should be an integer')
