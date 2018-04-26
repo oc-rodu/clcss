@@ -1,17 +1,28 @@
-Use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors as described in
-https://www.nature.com/articles/s41598-018-23121-y
+**Intro.**
 
-(Future releases will allow for averaging the CG tensors over an arbitrary period of time)
+This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y
 
-See comments in meanC to adapt code to your velocity data; the CG tensor is computed in compute_C. 
+**Computing time-averaged Cauchy-Green Tensors**
 
-compute_C uses a parfor loop, so start a parallel pool (help parpool) in matlab. If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.
+First step (once the velocity has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases will allow for averaging the CG tensors over an arbitrary period of time. See comments in meanC to adapt code to your velocity data. 
 
-The code is optimized for speed regardless of the main integration loop being done with parfor or for. There are further instructions (in spanish, translation to English pending) in the help for compute_C.
+meanC calls compute_C to compute each CG tensor. compute_C uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab (uses parallel computing toolbox). If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.
+
+The code is optimized for speed regardless of the type of integration loop being used (parfor or for). There are further instructions (in spanish, translation to English pending) regarding this speedup in the help for compute_C.
+
+Once the monthly-mean CG tensors haven been computed, then plot c\rho with plot_annual_cRHO to visualize results.
+
+**Computing LCS from the time-averaged Cauchy-Green Tensors**
+
+
+Next steps (to-do): compute cLCS, with compute_squeeze_lines (code and description pending).
+
+
+**Regarding  computation times.**
+
 
 For reference:
-With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, and within compute_C using interp3 (not ba_interp3) and N=1024, I can compute the monthly-mean CG tensors for all 12 months of the climatology in about 90 minutes. Note this is with matlab R2016b which had some speed improvements (like JIT compilation) relative to previous versions. With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596) computing the 12 C tensors for one month took about 33 min. on four processors. Next computing cLCSs for one month with compute_squeeze_lines (which prepares initial conditions, calls the fortran code that computes cLCS ) took 90 min.  
+With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, and within compute_C using interp3 (not ba_interp3) and N=1024, I can compute the monthly-mean CG tensors for all 12 months of the climatology in about 90 minutes. Note this is with matlab R2016b which had some speed improvements (like JIT compilation) relative to previous versions. 
 
-Once the monthly-mean CG tensors haven been computed, then plot c\rho with plot_annual_cRHO.
+With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596) computing the 12 C tensors for one month took about 33 min. on four processors (so it would take about 6 hours for all 12 months). Computing cLCSs for one month with compute_squeeze_lines (which prepares initial conditions, and then calls and runs the fortran code that computes cLCS ) took 90 min. This means it would take about 18 hours to compute cLCSs (from the already-computed monthly-averaged CG tensors) for 12 months, if using one processor. However, compute_squeeze_lines can be run on different matlab instances at same time to reduce computation time (as in parallel when more than one core is available).  
 
-Next steps: compute cLCS, with compute_squeeze_lines
