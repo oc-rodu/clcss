@@ -1,6 +1,7 @@
-function [C11,C22,C12,x0,y0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
-datestr(now)
-% [C11,C22,C12,x0,y0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
+function [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
+disp('compute_C began')
+disp(datestr(now))
+% [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
 % lon = 1xNx    lat= 1xNy     u v in km/day  everything double
 % 
 % Nota que cada component de la velocidad se supone que esta
@@ -29,11 +30,17 @@ datestr(now)
 N = 1024;
 % N=N*2; %this doubles the resolution of the C tensor, it will obviously be
 % slower to compute.
-lon0min = -98;                                                           % [deg]
-lon0max = -81;                                                           % [deg]
-lat0min = 18.1;                                                           % [deg]
-lat0max = 30.7;                                                           % [deg]
-% lon_origin=mean([lon0min lon0max]); lat_origin=mean([lat0min lat0max]);
+% lon0min = -98;                                                           % [deg]
+% lon0max = -81;                                                           % [deg]
+% lat0min = 18.1;                                                           % [deg]
+% lat0max = 30.7;                                                           % [deg]
+
+ lon0min = min(lon(:));                                                           % [deg]
+ lon0max = max(lon(:));                                                           % [deg]
+ lat0min = min(lat(:));                                                           % [deg]
+ lat0max = max(lat(:));                                                           % [deg]
+
+
 lon_origin=lon0min; lat_origin=lat0min;
 % [x, y] = sph2xy(lambda, lambda0, theta, theta0)
 [x0min, y0min] = sph2xy(lon0min, lon_origin, lat0min, lat_origin);
@@ -62,6 +69,7 @@ end
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
 y0 = linspace(y0min, y0max, Ny0);
+[lon0,lat0]=xy2sph(x0*1e3, lon_origin, y0*1e3, lat_origin);
 [X0, Y0] = meshgrid(x0, y0);
 % debugging purposes:
 % whos X0 Y0
@@ -81,13 +89,13 @@ yNSWE0 = yNSWE0(:);
 
 % may help speeding up computation - if N = 2^n, n >= 11
 % Nseg = ceil((N/(2*256))^2);
-% Nseg = ceil((N/(256))^2);
-Nseg=12; % for parallel loop, make Nseg something around 12-16 and a multiple of the number of processors
+ Nseg = ceil((N/(256))^2);
+% Nseg=12; % for parallel loop, make Nseg something around 12-16 and a multiple of the number of processors
 %being used. So for example if number of processors is 4 then Nseg=12 is a
 %good option (4*3=12). However, if you have 4 processors but are low on RAM
 %memory (less than 16Gb or so), maybe Nseg=16 is better choice since
 %it uses smaller arrays.
-
+disp(['Nseg is ',num2str(Nseg)])
 xNSWE0 = reshape(xNSWE0, [4*Nxy0/Nseg Nseg]);
 yNSWE0 = reshape(yNSWE0, [4*Nxy0/Nseg Nseg]);
 
@@ -95,11 +103,6 @@ yNSWE0 = reshape(yNSWE0, [4*Nxy0/Nseg Nseg]);
 t0=tspan(end);
 t = t0:sign(T)*.1:tspan(1); %[t0+T t0]; length(t0+T:t0),
 
-tt=t(end)-t(1);
-disp(['Integration time limits are: ',num2str([t(1) t(end)]),', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
-% tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
-disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
-% tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
 
 xNSWE = zeros(4*Nxy0/Nseg, Nseg);
 yNSWE = xNSWE;
@@ -108,6 +111,12 @@ yNSWE = xNSWE;
 options=odeset('RelTol',1e-6,'AbsTol',1e-6);
 tini=t(1);
 tend=t(end);
+
+tt=t(end)-t(1);
+disp(['Integration time limits are: ',num2str([tini tend]),', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
+% tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
+disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
+% tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
 
 
 % whos t  u v xspan yspan tspan
@@ -134,7 +143,7 @@ tic
 % %     disp(sol.stats)
 
 
-%     xyNSWE = ode2(@uv, ...
+%     xyNSWE = ode3(@uv, ...
 %        t, xyNSWE0, ...
 %        u, v, xspan, yspan, tspan);
 % toc
@@ -180,14 +189,14 @@ C22 = dxdy0.^2 + dydy0.^2;
 % save([save_dirr,'mean',num2str(yearnum),'-monthNum=',num2str(monthnum),'-C11'],'C11','note')
 % save([save_dirr,'mean',num2str(yearnum),'-monthNum=',num2str(monthnum),'-C12'],'C12','note')
 % save([save_dirr,'mean',num2str(yearnum),'-monthNum=',num2str(monthnum),'-C22'],'C22','note')
-
+if nargin>6
 note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmmyy) ',datestr(t0,'ddmmyy'),'-',datestr(t0+T,'ddmmyy')]);%#ok
 % disp(note{:}) 
 save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-xy0'],'x0','y0','note')
 save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-C11'],'C11','note')
 save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-C12'],'C12','note')
 save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-C22'],'C22','note')
-
+end
 
 disp('MATLAB::DONE!')
 

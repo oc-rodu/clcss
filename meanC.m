@@ -61,7 +61,7 @@ for Tind=1:length(Tvec)
     iniday=abs(T); 
     numdays=abs(T2)*dataperday;
     timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
-    tspan=time(timeindex)'+datenum('1900-12-31','yyyy-mm-dd'); %convert to HyCOM format i.e. days since 1900-12-31. This will need to change
+    tspan=time(timeindex)'+datenum('1900-12-31','yyyy-mm-dd'); %convert from HyCOM format i.e. days since 1900-12-31. This will need to change
     %in this code time variable has been loaded with velocity
     disp(['New iniday ',num2str(iniday),' -- month ',num2str(monthnum),...
         ' -- year ',num2str(yearnum),' = = = = = = = = = = = = = = = = = ='])
