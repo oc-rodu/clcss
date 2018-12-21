@@ -1,10 +1,10 @@
-**Intro.**
+ **Intro.**
 
 This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y
 
 **Computing time-averaged Cauchy-Green Tensors**
 
-First step (once the velocity has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases will allow for averaging the CG tensors over an arbitrary period of time. See comments in meanC to adapt code to your velocity data. 
+First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases will allow for averaging the CG tensors over an arbitrary period of time. See comments in meanC to adapt code to your velocity data. 
 
 meanC calls compute_C to compute each CG tensor. compute_C uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab (uses parallel computing toolbox). If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.
 
