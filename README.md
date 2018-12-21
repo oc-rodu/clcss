@@ -4,13 +4,13 @@ This repository includes code to compute climatological Lagrangian Coherent Stru
 
 **Computing time-averaged Cauchy-Green Tensors**
 
-First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases will allow for averaging the CG tensors over an arbitrary period of time. See comments in meanC to adapt code to your velocity data. 
+First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases will allow for averaging the CG tensors over an arbitrary period of time. See comments in meanC to adapt the code to read your velocity climatology. 
 
-meanC calls compute_C to compute each CG tensor. compute_C uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab (uses parallel computing toolbox). If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.
+meanC calls compute_C to compute each CG tensor. compute_C uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab; note this requires the parallel computing toolbox. If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.
 
-The code is optimized for speed regardless of the type of integration loop being used (parfor or for). There are further instructions (in spanish, translation to English pending) regarding this speedup in the help for compute_C.
+The code is optimized for speed regardless of the type of integration loop being used (parfor or for). In the help for compute_C, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
 
-Once the monthly-mean CG tensors haven been computed, then plot c\rho with plot_annual_cRHO to visualize results.
+Once the monthly-mean CG tensors haven been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO.
 
 **Computing LCS from the time-averaged Cauchy-Green Tensors**
 
