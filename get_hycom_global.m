@@ -1,7 +1,7 @@
 % get_hycom_global
 % this program downloads a HyCOM global reanalysis (22 years; 1994--2015)
 % and saves each year's velocity in a mat file named
-% hycom_global_yyyy0101 where yyyy is the year
+% hycom_global_yyyy where yyyy is the year
 % with a 10 Gbps conection, it takes about 25 minutes to download each year
 % and each file is about 510 Mb.
 data_url1='http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/';
@@ -22,11 +22,11 @@ end
 
 % test results
 clearvars
-load('hycom_global_19950101.mat')
+load('hycom_global_1994.mat')
 figure
 [lon,lat]=meshgrid(lon,lat);
 pcolor(lon.',lat.',sqrt(data.water_u(:,:,end).^2+data.water_v(:,:,end).^2))
 shading flat
 axis image
 colorbar
-title('Magnitude for last day (m/s)')
+title('Magnitude for last day (m/s) in 1994 time series')
