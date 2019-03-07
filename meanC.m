@@ -8,7 +8,7 @@ clearvars
 T2vec=-7;% -7 is the value for the T described in paper, however this variable admits a vector of values for T in case you want to 
 % test different values.
 monthvec=1:12;% compute cLCSs for these month
-yearvec=2015;%  2003:2014
+yearvec=2015;% my data spans 2003:2014 so I named my climatology 2015 for ease see line 20 below
 for yearnum=yearvec
     close all
     ticyear=tic;
@@ -16,10 +16,11 @@ for yearnum=yearvec
     %load data which should have u,v,lon,lat,time see compute_C.m for size of these arrays.
        dirr='C:\Users\Rodrigo\Documents\Work\GoM\';
         if yearnum~=2015 % this is for when I used the data for some specific year
-              load([dirr,'\hor_vel_year_',num2str(yearnum)])
+              load([dirr,'\hycom_global_',num2str(yearnum)])
        elseif yearnum==2015 %2015 is code for climatology since my data spanned years 2003-2014
-           load([dirr,'mean2003-2014'])
-           load([dirr,'hor_vel_year_2008'],'time') %this is the time I used for climatology
+           load([dirr,'mean2003-2014'])% this is the name of my climatology, will need to change
+           load([dirr,'hor_vel_year_2008'],'time') %this is the time I used for climatology will need to change
+           
         end
     
 
@@ -61,8 +62,11 @@ for Tind=1:length(Tvec)
     iniday=abs(T); 
     numdays=abs(T2)*dataperday;
     timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
-    tspan=time(timeindex)'+datenum('1900-12-31','yyyy-mm-dd'); %convert from HyCOM format i.e. days since 1900-12-31. This will need to change
-    %in this code time variable has been loaded with velocity
+    tspan=time(timeindex)'+datenum('1900-12-31','yyyy-mm-dd'); %convert from HyCOM GoM format i.e. days since 1900-12-31. This will need to change
+    % see examples for HyCOM Global and from HyCOM GoM from get_any_hycom_data.m
+    % Recently time is in hours when it used to be in days so I had to divide
+    % by 24 to convert back to days.
+    % in this code time variable has been loaded along with velocity
     disp(['New iniday ',num2str(iniday),' -- month ',num2str(monthnum),...
         ' -- year ',num2str(yearnum),' = = = = = = = = = = = = = = = = = ='])
     disp(datestr(tspan))
@@ -81,10 +85,8 @@ for Tind=1:length(Tvec)
      lb2
 
     ticC=tic;
-%     dirr2='F:\DISPERSION\2010ode2_dense';
     [C11,C22,C12,x0,y0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
     disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
-
 
 
 % % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum 

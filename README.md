@@ -1,6 +1,13 @@
  **Intro.**
 
-This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y
+This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y   
+
+**Downloading velocity data from HyCOM**    
+
+The code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global.
+Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis
+Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
+Once you have the 22 years of data, you still need to create the climatology, might add that soon.  
 
 **Computing time-averaged Cauchy-Green Tensors**
 
