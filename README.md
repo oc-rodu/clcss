@@ -1,6 +1,8 @@
  **Intro.**
 
 This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y   
+If you intend to use this code, please wmail Rodrigo Duran  duranr.netl at gmail.com 
+
 
 **Downloading velocity data from HyCOM**    
 
