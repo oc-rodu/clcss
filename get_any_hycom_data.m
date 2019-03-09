@@ -4,15 +4,14 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 %
 % use ncdisp(data_url) to confirm everything is looking good (variable names, units etc),
 % e.g. time used to be in days and now is in hours, so I had to divide time vector by 24 
-% to return back to hours.
+% to return back to days.
 % 
 % if your variable is a surface variable i.e. has no depth, pass depth=[] an
 % empty array; if your variable has depth and you would like it at the
-% surface pass depth=0;
-% Otherwise pass depth=[shallow deep]; it will return all depths between
-% shallow and deep.
-% Note that you will need to download variables without depth (like SSH) 
-% separately (they will have their own file).
+% surface use depth=0;
+% Otherwise use depth=[shallow deep]; it will return all depths between
+% shallow and deep. Note that you will need to download variables without depth (like SSH) 
+% separately (i.e. they will have their own file).
 %
 % Data is saved as a mat file, see get_data_nco for a ncks example that saves a
 % netcdf file
