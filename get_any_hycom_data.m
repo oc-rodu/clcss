@@ -95,14 +95,13 @@ days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);%convert to
 %matlab datenum and then to datestr
 end
 
-
-
 for kk=1:size(days,1)
 if strcmp(start,days(kk,:))
 ind=kk;
 break,
 end
 end
+
 yyyy=(days(ind,1:4));%
 mm=(days(ind,6:7));%
 dd=(days(ind,9:10));%
@@ -127,12 +126,12 @@ for kk=1:length(variable)
     [1 1 1 temp_stride]);%stride
 ut=squeeze(ut);
 data.(variable{kk})=ut;
-% eval([var_name,'=u;'])
 end
 
 note{1}=['Data-file created with ',mfilename('fullpath'),'.m with data from ',data_url,' on ',date];
 note{2}=model_bbox;
 try
+time = ncread(data_url,'time',ind,numdays,temp_stride)/24;
 days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);
 note{3}='time is in days since 1900-12-31 00:00:00; use days=datestr(time+datenum(''1900-12-31'',''yyyy-mm-dd''),29);';%#ok
 catch

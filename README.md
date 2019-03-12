@@ -9,7 +9,15 @@ If you intend to use this code, please wmail Rodrigo Duran  duranr.netl at gmail
 The code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global.
 Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis
 Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
-Once you have the 22 years of data, you still need to create the climatology, might add that soon.  
+Once you have the 22 years of data, you still need to create the climatology, might add that soon.    
+
+** Creating the velocity climatology**     
+                              
+Code has not been added for this, but the process is as follows:
+1) Make sure you have one velocity field per day (could be more but perhaps unnecessary), and 360 days in each year. You may need to interpolate in time if you have time gaps.
+2) From each year, average all first days to get the first day of the climatology, average all second days to get second day of climatologo and so on.
+
+The climatology should be 360 days long if you used one velocity per day.
 
 **Computing time-averaged Cauchy-Green Tensors**
 
