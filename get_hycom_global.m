@@ -6,6 +6,7 @@
 % and each file is about 510 Mb. Each velocity component has dimensions of 851x301x361
 % Make sure to choose your region of interest by defining model_bbox as
 % model_bbox=[minLon maxLon minLat maxLat];
+% see also get_any_hycom_data
 data_url1='http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/';
 variable={'water_u','water_v'};
 depth=0;% sea surface velocity
