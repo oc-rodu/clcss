@@ -28,8 +28,11 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 % data_url='http://tds.hycom.org/thredds/dodsC/GOMl0.04/expt_20.1';
 % http://hycom.org/data/goml0pt04/expt-31pt0  01/2010 through 03/2014
 % data_url='http://tds.hycom.org/thredds/dodsC/GOMl0.04/expt_31.0/hrly'
-% http://hycom.org/data/goml0pt04/expt-32pt5  04/2014 to date
+% http://hycom.org/data/goml0pt04/expt-32pt5  04/2014 to 03/2019
 % data_url='http://tds.hycom.org/thredds/dodsC/GOMl0.04/expt_32.5/hrly';
+% https://www.hycom.org/data/gomu0pt04/expt-90pt1m000  01/01/2019 to date
+% data_url='http://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000/data/hindcasts/2019';
+% data_url='http:////tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000';
 % see also:
 % http://tds.hycom.org/thredds/catalog.html
 %
@@ -52,6 +55,18 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 %   start='2017-04-05';
 %   depth=[0 5];
 %   get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride,numdays,save_name)
+%   
+%   % EXAMPLE: 2019 -- data for past days in GoM:
+%   data_url='http://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000/data/hindcasts/2019';
+%   past_days=4; 
+%   start=datestr(now-past_days,29);
+%   variable={'water_u','water_v'};
+%   model_bbox=[-98,-81,18.1,30.5];
+%   temp_stride=12;
+%   depth=0;
+%   numdays=(past_days)*(24/temp_stride); %get 4 past days 
+%   savename=['hycom_GoM_past_',num2str(past_days),'days'];
+%   get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride,numdays,savename)
 %
 % for another example 
 % see also get_hycom_global
@@ -61,7 +76,7 @@ ticini=tic;
 try %hycom GoM
 lon=ncread(data_url,'Longitude');
 lat=ncread(data_url,'Latitude');
-catch %hycom global
+catch %hycom global or hycom GoM expt 90.1
 lon=ncread(data_url,'lon');
 lat=ncread(data_url,'lat');
 end
@@ -86,10 +101,10 @@ lat=ncread(data_url,'lat',latli,numlat);
 end
 
 try
-time = ncread(data_url,'MT')/24; %hours since 1900-12-31 00:00:00; used to be days since, divided by 24 to get days
+time = ncread(data_url,'MT'); %days since 1900-12-31 00:00:00; could be hours depending on data, in which case divided by 24 to get days
 days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);%convert to 
 %matlab datenum and then to datestr
-catch %hycom global
+catch %hycom global or hycom GoM expt 90.1
 time = ncread(data_url,'time')/24; %hours since 2000-01-01 00:00:00  divided by 24 to get days
 days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);%convert to 
 %matlab datenum and then to datestr
