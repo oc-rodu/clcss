@@ -35,7 +35,7 @@ u=permute(u,[2 1 3]); %Ny x Nx x Nt units should be km/day
 v=permute(v,[2 1 3]);
 lon=double(lon');lat=double(lat'); %hycom data writes lon lat in single precision, need double.
 dt=diff(time);% units should be day
-assert(all(diff(dt)==0),'Error dt is not uniform, please use constant dt')
+assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
 dataperday=1/dt(1);
 assert(round(dataperday)==dataperday,'dataperday should be an integer')
 ddt=dt(1);
