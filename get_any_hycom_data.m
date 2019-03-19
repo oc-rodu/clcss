@@ -32,7 +32,7 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 % data_url='http://tds.hycom.org/thredds/dodsC/GOMl0.04/expt_32.5/hrly';
 % https://www.hycom.org/data/gomu0pt04/expt-90pt1m000  01/01/2019 to date
 % data_url='http://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000/data/hindcasts/2019';
-% data_url='http:////tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000';
+% data_url='http://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000';
 % see also:
 % http://tds.hycom.org/thredds/catalog.html
 %
@@ -56,15 +56,15 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 %   depth=[0 5];
 %   get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride,numdays,save_name)
 %   
-%   % EXAMPLE: 2019 -- data for past days in GoM:
+%   % EXAMPLE: 2019 -- data for past days in GoM including any available forecasts:
 %   data_url='http://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000/data/hindcasts/2019';
 %   past_days=4; 
 %   start=datestr(now-past_days,29);
 %   variable={'water_u','water_v'};
 %   model_bbox=[-98,-81,18.1,30.5];
-%   temp_stride=12;
+%   temp_stride=1; %hourly
 %   depth=0;
-%   numdays=(past_days)*(24/temp_stride); %get 4 past days 
+%   numdays=inf;%everything up to most recent
 %   savename=['hycom_GoM_past_',num2str(past_days),'days'];
 %   get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride,numdays,savename)
 %
@@ -132,7 +132,7 @@ end
 depth=z(depthi);
     tic
     disp('================================================')
-    disp(['About to download data for the following variables, starting on ',num2str(yyyy),'-',num2str(mm),'-',num2str(dd)])
+    disp(['About to download data for the following variables, data starting on ',num2str(yyyy),'-',num2str(mm),'-',num2str(dd)])
 for kk=1:length(variable)
     disp(variable{kk})
     ut=ncread(data_url,variable{kk},...
@@ -162,10 +162,11 @@ disp(toc/60)
 
 elseif isempty(depth) %VARIABLES WITH NO DEPTH LIKE SSH ================================================================================
     tic
-    disp('================================================')
-    disp('About to read')
+   disp('================================================')
+    disp(['About to download data for the following variables, data starting on ',num2str(yyyy),'-',num2str(mm),'-',num2str(dd)])
 for kk=1:length(variable)
-    ut=ncread(data_url,variable,...
+    disp(variable{kk})
+    ut=ncread(data_url,variable{kk},...
     [lonli latli   ind],... %start
     [numlon numlat numdays],...%count=total elements to download
     [1 1 temp_stride]);%stride   
@@ -196,5 +197,5 @@ end %DEPTH =====================================================================
 
 
 
-disp('Done! Total time (min):')
+disp('Done getting any HyCOM data! Total time (min):')
 disp(toc(ticini)/60)
