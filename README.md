@@ -24,6 +24,7 @@ The climatology should be 360 days long if you used one velocity per day and 360
 First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases will allow for averaging the CG tensors over an arbitrary period of time. See comments in meanC to adapt the code to read your velocity climatology. 
 
 meanC calls compute_C to compute each CG tensor. compute_C uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab; note this requires the parallel computing toolbox. If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.
+Note that you will need to modify meanC to read your velocity (line 24), and lines 16--19 and 58--64.
 
 The code is optimized for speed regardless of the type of integration loop being used (parfor or for). In the help for compute_C, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
 
