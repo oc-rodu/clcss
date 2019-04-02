@@ -16,7 +16,7 @@ monthvec=1:12;% compute cLCSs for these month
     
         %use following for linux
         dirr=[pwd,'/'];
-        %use following for linux
+        %use following for windows
 %         dirr=[pwd,'\'];
 
     
