@@ -1,5 +1,6 @@
 % meanC
-% to load your own velocity, you might need to revise lines 17-23, 33-36, 63, 108-111
+% to load your own velocity, you might need to revise line 24 to read your velocity
+% and lines 16--19 and 58--64.revise lines 17-23, 33-36, 63, 108-111
 % to compute squeezelines see compute_squeeze_lines.
 %
 datestr(now)
