@@ -8,32 +8,42 @@ clearvars
 T2vec=-7;% -7 is the value for the T described in paper, however this variable admits a vector of values for T in case you want to 
 % test different values.
 monthvec=1:12;% compute cLCSs for these month
-yearvec=2015;% my data spans 2003:2014 so I named my climatology 2015 for ease see line 20 below
-for yearnum=yearvec
     close all
     ticyear=tic;
     
+    % choose directory where you would like to save your velocity.
+    
+        %use following for linux
+        dirr=[pwd,'/'];
+        %use following for linux
+%         dirr=[pwd,'\'];
+
+    
     %load data which should have u,v,lon,lat,time see compute_C.m for size of these arrays.
-       dirr='C:\Users\Rodrigo\Documents\Work\GoM\';
-        if yearnum~=2015 % this is for when I used the data for some specific year
-              load([dirr,'\hycom_global_',num2str(yearnum)])
-       elseif yearnum==2015 %2015 is code for climatology since my data spanned years 2003-2014
-           load([dirr,'mean2003-2014'])% this is the name of my climatology, will need to change
-           load([dirr,'hor_vel_year_2008'],'time') %this is the time I used for climatology will need to change
-           
-        end
+    load('clcs2')
     
 
-    %prepare boundary conditions
+   
+u=permute(u,[2 1 3]); %Ny x Nx x Nt units should be km/day
+v=permute(v,[2 1 3]);
+
+%prepare boundary conditions
 u(1:4,:,:)=0;  v(1:4,:,:)=0; 
 u(:,1:4,:)=0;  v(:,1:4,:)=0;
 u(end-4:end,:,:)=0;  v(end-4:end,:,:)=0;
 u(:,end-4:end,:)=0;  v(:,end-4:end,:)=0;
 
 
-u=permute(u,[2 1 3]); %Ny x Nx x Nt units should be km/day
-v=permute(v,[2 1 3]);
-lon=double(lon');lat=double(lat'); %hycom data writes lon lat in single precision, need double.
+lon=double(lon);lat=double(lat); %hycom data writes lon lat in single precision, need double.
+
+if iscolumn(lon) %lon lat must be column vectors
+    lon=lon.';
+end
+
+if iscolumn(lat)
+    lat=lat.';
+end
+
 dt=diff(time);% units should be day
 assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
 dataperday=1/dt(1);
@@ -44,8 +54,14 @@ for monthnum=monthvec%1:12;
     close all
 ticmonth=tic;
     %add correct ending to directory depending on integration method in compute_C
-    dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];
-%   dirr2=[dirr,num2str(yearnum),'ode2\',num2str(monthnum)];
+   
+    %use following for linux
+    dirr2=[dirr,'ode45/',num2str(monthnum)];
+%   dirr2=[dirr,num2str(yearnum),'ode23/',num2str(monthnum)];
+
+%     %use following for windows
+%     dirr2=[dirr,'ode45\',num2str(monthnum)];
+% %   dirr2=[dirr,num2str(yearnum),'ode23\',num2str(monthnum)];
 
 mkdir(dirr2)
 for T2=T2vec
@@ -82,10 +98,11 @@ for Tind=1:length(Tvec)
     
     umonth=umonth*86.4; % m/s --> km/day
     vmonth=vmonth*86.4;
-     lb2
+    lb2
 
     ticC=tic;
     [C11,C22,C12,x0,y0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
+    
     disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
 
 
@@ -105,7 +122,7 @@ ftleTOT=ftle+ftleTOT;
 end %ini day loop
 
 lb2
-disp(['total time for full MONTH with year ',num2str(yearnum),' and month ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
+disp(['Finished averaging CG, total time for full MONTH ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
 lb2
 
 % comment if you don't want to plot
@@ -124,9 +141,8 @@ disp('with variables')
 whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT')
 end %T loop
 end %month loop
-end %year loop
 lb2
-disp(['total time year ',num2str(yearnum),' and months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
+disp(['total time for climatological year ',num2str(yearnum),' and months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
 function lb2

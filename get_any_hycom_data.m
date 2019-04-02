@@ -39,7 +39,7 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 % For HyCOM Global URL-examples are:
 % HyCOM Global 22 year reanalysis, 1994--2015; so for year 2015 use:
 % data_url='http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/2015';
-% More recent (2018--2019) HyCOM Global data:
+% More recent (2018--present) HyCOM Global data:
 % data_url='http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_93.0/uv3z'
 %
 %   % EXAMPLE BLOSOM data:
