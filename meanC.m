@@ -1,6 +1,6 @@
 % meanC
 % to load your own velocity, you might need to revise line 24 to read your velocity
-% and lines 16--19 and 58--64.revise lines 17-23, 33-36, 63, 108-111
+% and lines 16--19 and 58--64.
 % to compute squeezelines see compute_squeeze_lines.
 %
 datestr(now)
@@ -58,11 +58,11 @@ ticmonth=tic;
    
     %use following for linux
     dirr2=[dirr,'ode45/',num2str(monthnum)];
-%   dirr2=[dirr,num2str(yearnum),'ode23/',num2str(monthnum)];
+%   dirr2=[dirr,'ode23/',num2str(monthnum)];
 
 %     %use following for windows
 %     dirr2=[dirr,'ode45\',num2str(monthnum)];
-% %   dirr2=[dirr,num2str(yearnum),'ode23\',num2str(monthnum)];
+% %   dirr2=[dirr,'ode23\',num2str(monthnum)];
 
 mkdir(dirr2)
 for T2=T2vec
@@ -85,7 +85,7 @@ for Tind=1:length(Tvec)
     % by 24 to convert back to days.
     % in this code time variable has been loaded along with velocity
     disp(['New iniday ',num2str(iniday),' -- month ',num2str(monthnum),...
-        ' -- year ',num2str(yearnum),' = = = = = = = = = = = = = = = = = ='])
+        '  = = = = = = = = = = = = = = = = = ='])
     disp(datestr(tspan))
     umonth=u(:,:,timeindex);
     vmonth=v(:,:,timeindex);
@@ -134,16 +134,16 @@ colormap shadden
 
 
 %now save data
-save([dirr2,'\TOT-',num2str(monthnum),'-',num2str(yearnum),'-',num2str(-T2)]...
+save([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)]...
     ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
 disp('just saved')
-disp([dirr2,'\TOT-',num2str(monthnum),'-',num2str(yearnum),'-',num2str(-T2)])
+disp([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
 disp('with variables')
 whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT')
 end %T loop
 end %month loop
 lb2
-disp(['total time for climatological year ',num2str(yearnum),' and months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
+disp(['total time for climatological year, months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
 function lb2
