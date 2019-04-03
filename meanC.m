@@ -1,32 +1,35 @@
 % meanC
-% to load your own velocity, you might need to revise line 24 to read your velocity
-% and lines 16--19 and 58--64.
+% to load your own velocity, you might need to revise line 23 to read your velocity
+% and lines 15--19 and 53--59. Check velocity dimensions in lines 30--31
 % to compute squeezelines see compute_squeeze_lines.
-%
+
 datestr(now)
 clearvars
 
-T2vec=-7;% -7 is the value for the T described in paper, however this variable admits a vector of values for T in case you want to 
-% test different values.
+T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
 monthvec=1:12;% compute cLCSs for these month
-    close all
-    ticyear=tic;
+ticyear=tic;
     
-    % choose directory where you would like to save your velocity.
-    
+    % choose directory where you would like to save your results.  
         %use following for linux
         dirr=[pwd,'/'];
         %use following for windows
-%         dirr=[pwd,'\'];
-
-    
-    %load data which should have u,v,lon,lat,time see compute_C.m for size of these arrays.
-    load('clcs2')
+%       dirr=[pwd,'\'];
     
 
-   
-u=permute(u,[2 1 3]); %Ny x Nx x Nt units should be km/day
-v=permute(v,[2 1 3]);
+load('clim_vel') %load climatological velocity with variables: lon lat u v time
+assert(isvector(lon) & isvector(lat),'lon and lat should be vectors')
+    if iscolumn(lon) %lon lat must be column vectors
+    lon=lon.';
+    end
+
+    if iscolumn(lat)
+        lat=lat.';
+    end
+    
+    u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt; units should be m/s, it will be converted to km/day below.
+    v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt; units should be m/s, it will be converted to km/day below.
+
 
 %prepare boundary conditions
 u(1:4,:,:)=0;  v(1:4,:,:)=0; 
@@ -34,16 +37,7 @@ u(:,1:4,:)=0;  v(:,1:4,:)=0;
 u(end-4:end,:,:)=0;  v(end-4:end,:,:)=0;
 u(:,end-4:end,:)=0;  v(:,end-4:end,:)=0;
 
-
 lon=double(lon);lat=double(lat); %hycom data writes lon lat in single precision, need double.
-
-if iscolumn(lon) %lon lat must be column vectors
-    lon=lon.';
-end
-
-if iscolumn(lat)
-    lat=lat.';
-end
 
 dt=diff(time);% units should be day
 assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
@@ -79,11 +73,7 @@ for Tind=1:length(Tvec)
     iniday=abs(T); 
     numdays=abs(T2)*dataperday;
     timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
-    tspan=time(timeindex)'+datenum('1900-12-31','yyyy-mm-dd'); %convert from HyCOM GoM format i.e. days since 1900-12-31. This will need to change
-    % see examples for HyCOM Global and from HyCOM GoM from get_any_hycom_data.m
-    % Recently time is in hours when it used to be in days so I had to divide
-    % by 24 to convert back to days.
-    % in this code time variable has been loaded along with velocity
+    tspan=time(timeindex); 
     disp(['New iniday ',num2str(iniday),' -- month ',num2str(monthnum),...
         '  = = = = = = = = = = = = = = = = = ='])
     disp(datestr(tspan))
@@ -147,5 +137,5 @@ disp(['total time for climatological year, months ',num2str(monthvec),' was ',nu
 lb2
 
 function lb2
-disp('================================================')
+disp('====================================================')
 end

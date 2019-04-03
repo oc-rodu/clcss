@@ -1,5 +1,6 @@
-% meanC
-% to load your own velocity, you might need to revise lines 17-23, 33-36, 63, 108-111
+% meanC_general
+% to load your own velocity, you might need to revise lines see comment in
+% meanC and find equivalent lines here.
 % to compute squeezelines see compute_squeeze_lines.
 %
 datestr(now)
@@ -8,20 +9,35 @@ clearvars
 T2vec=-7;% -7 is the value for the T described in paper, however this variable admits a vector of values for T in case you want to 
 % test different values.
 monthvec=1:12;% compute cLCSs for these month
-yearvec=2001:2015;% my data spans 2003:2014 so I named my climatology 2015 for ease see line 20 below
+    % choose directory where you would like to save your results.  
+        %use following for linux
+        dirr=[pwd,'/'];
+        %use following for windows
+%       dirr=[pwd,'\'];
+
+yearvec=2001:2015;% my data spans 2003:2014 so I named my climatology 2015 for ease of reading data.
 for yearnum=yearvec
     close all
     ticyear=tic;
     
-    %load data which should have u,v,lon,lat,time see compute_C.m for size of these arrays.
-       dirr='C:\Users\Rodrigo\Documents\Work\GoM\';
-        if yearnum~=2015 % this is for when I used the data for some specific year
-              load([dirr,'\hycom_global_',num2str(yearnum)])
-       elseif yearnum==2015 %2015 is code for climatology since my data spanned years 2003-2014
-           load([dirr,'mean2003-2014'])% this is the name of my climatology, will need to change
-           load([dirr,'hor_vel_year_2008'],'time') %this is the time I used for climatology will need to change
-           
-        end
+    %use following for linux
+    dirr2=[dirr,num2str(yearnum),'ode45/',num2str(monthnum)];
+%   dirr2=[dirr,num2str(yearnum),'ode23/',num2str(monthnum)];
+
+%     %use following for windows
+%     dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];
+% %   dirr2=[dirr,num2str(yearnum),'ode23\',num2str(monthnum)];
+ 
+load(['vel',num2str(yearnum)]) %load velocity with variables: lon lat u v time
+
+    assert(isvector(lon) & isvector(lat),'lon and lat should be vectors')
+    if iscolumn(lon) %lon lat must be column vectors
+    lon=lon.';
+    end
+
+    if iscolumn(lat)
+        lat=lat.';
+    end
     
 
     %prepare boundary conditions
@@ -31,9 +47,9 @@ u(end-4:end,:,:)=0;  v(end-4:end,:,:)=0;
 u(:,end-4:end,:)=0;  v(:,end-4:end,:)=0;
 
 
-u=permute(u,[2 1 3]); %Ny x Nx x Nt units should be km/day
-v=permute(v,[2 1 3]);
-lon=double(lon');lat=double(lat'); %hycom data writes lon lat in single precision, need double.
+u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt; units should be m/s, it will be converted to km/day below.
+v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt; units should be m/s, it will be converted to km/day below.
+lon=double(lon);lat=double(lat); %hycom data writes lon lat in single precision, need double.
 dt=diff(time);% units should be day
 assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
 dataperday=1/dt(1);
