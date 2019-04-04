@@ -25,7 +25,7 @@ First step (once the velocity climatology has been obtained), is to use meanC to
 
 meanC calls compute_C to compute each CG tensor. compute_C uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab; note this requires the parallel computing toolbox. If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.        
 
-Note that you will need to modify meanC to read your velocity (line 24), and lines 16--19 and 58--64.
+Note that you will need to modify meanC to read your velocity (line 23).
 
 The code is optimized for speed regardless of the type of integration loop being used (parfor or for). In the help for compute_C, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
                                               
@@ -46,5 +46,5 @@ Next steps (to-do): compute cLCS, with compute_squeeze_lines (code and descripti
 For reference:
 With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, and within compute_C using interp3 (not ba_interp3) and N=1024, I can compute the monthly-mean CG tensors for all 12 months of the climatology in about 90 minutes. Note this is with matlab R2016b which had some speed improvements (like JIT compilation) relative to previous versions. 
 
-With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596) computing the 12 C tensors for one month took about 33 min. on four processors (so it would take about 6 hours for all 12 months). Computing cLCSs for one month with compute_squeeze_lines (which prepares initial conditions, and then calls and runs the fortran code that computes cLCS ) took 90 min. This means it would take about 18 hours to compute cLCSs (from the already-computed monthly-averaged CG tensors) for 12 months, if using one processor. However, compute_squeeze_lines can be run on different matlab instances at same time to reduce computation time (as in parallel when more than one core is available).  
+With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C tensors for one month took about 33 min. on four processors (so it would take about 6 hours for all 12 months). Computing cLCSs for one month with compute_squeeze_lines (which prepares initial conditions, and then calls and runs the fortran code that computes cLCS ) took 90 min. This means it would take about 18 hours to compute cLCSs (from the already-computed monthly-averaged CG tensors) for 12 months, if using one processor. However, compute_squeeze_lines can be run on different matlab instances at same time to reduce computation time (as in parallel when more than one core is available).  
 

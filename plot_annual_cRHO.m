@@ -19,21 +19,26 @@ for month=[1 4 7 10 2 5 8 11 3 6 9 12]
     monthnum=num2str(month);
     disp('=================================')
     
+    if ispc     
+    %use following for windows
+    dirr2=[dirr,'ode45\',num2str(monthnum)];
+%   dirr2=[dirr,'ode23\',num2str(monthnum)];
+load([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
+    else
     %use following for linux
     dirr2=[dirr,'ode45/',num2str(monthnum)];
 %   dirr2=[dirr,'ode23/',num2str(monthnum)];
 load([dirr2,'/TOT-',num2str(monthnum),'-',num2str(-T2)])
+     end
+    
 
-%     %use following for windows
-%     dirr2=[dirr,'ode45\',num2str(monthnum)];
-% %   dirr2=[dirr,'ode23\',num2str(monthnum)];
-% load([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
-
-disp(dirr)
+disp(dirr2)
 disp(monthnum)
 
 subplot(3,4,monthi)
-% m_proj('lambert','long',[-97.6,-81.35],'lat',[18.2 30.5],'rectbox','on'); %full gulf
+% m_proj('lambert','long',[-97.6,-81.35],'lat',[18.2 30.5],'rectbox','on');
+% %full gulf  of Mexico, change lon lat if  you will use for different
+% region
 z=log(sqrtlda2TOT/length(Tvec1));
 % m_pcolor(lonx0,latx0,z)
 pcolor(lonx0,latx0,z)

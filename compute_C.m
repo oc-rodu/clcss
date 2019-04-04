@@ -18,22 +18,16 @@ disp(datestr(now))
 % Adicionalmente, este codigo ahora esta parallelizado usa un loop parfor.
 % para correr en varios procesadores, primero correr el comando parpool 
 %
-% Note you will need to change lines 32-35 according to your domain.
-% If you are using a for loop instead of the parfor loop change
-% lines 83-85 and in line 114 change parfor --> for
-
+% If you are using a for loop instead of the parfor loop parfor --> for in
+% line 120
 
 
 % grid
-%The higher the value of N the greater the rtesolution, 1024 is good for
+%The higher the value of N the greater the resolution, 1024 is good for
 %the Gulf of Mexico which is roughly 1200x1600 km
 N = 1024;
 % N=N*2; %this doubles the resolution of the C tensor, it will obviously be
 % slower to compute.
-% lon0min = -98;                                                           % [deg]
-% lon0max = -81;                                                           % [deg]
-% lat0min = 18.1;                                                           % [deg]
-% lat0max = 30.7;                                                           % [deg]
 
  lon0min = min(lon(:));                                                           % [deg]
  lon0max = max(lon(:));                                                           % [deg]
@@ -94,7 +88,10 @@ yNSWE0 = yNSWE0(:);
 %being used. So for example if number of processors is 4 then Nseg=12 is a
 %good option (4*3=12). However, if you have 4 processors but are low on RAM
 %memory (less than 16Gb or so), maybe Nseg=16 is better choice since
-%it uses smaller arrays.
+%it uses smaller arrays. For 32 processors try Nseg=64 or Nseg=32 if your
+%domain is not too big. It will need less RAM with Nseg=64 or even Nseg=96;
+% to use more than 12 processors you might something like
+% parpool('local',32) <-- this would be for 32 processors
 disp(['Nseg is ',num2str(Nseg)])
 xNSWE0 = reshape(xNSWE0, [4*Nxy0/Nseg Nseg]);
 yNSWE0 = reshape(yNSWE0, [4*Nxy0/Nseg Nseg]);
@@ -131,6 +128,7 @@ tic
 %             [tini tend], xyNSWE0, ...
 %                 options, ...
 %            u, v, xspan, yspan, tspan);     
+% 
 % toc
 
 
@@ -139,13 +137,15 @@ tic
                 options, ...
            u, v, xspan, yspan, tspan);        
        xyNSWE=sol.y';
+% 
 % toc
-% %     disp(sol.stats)
+% disp(sol.stats)
 
 
 %     xyNSWE = ode3(@uv, ...
 %        t, xyNSWE0, ...
 %        u, v, xspan, yspan, tspan);
+% 
 % toc
 
 
@@ -177,25 +177,23 @@ C12 = dxdx0.*dxdy0 + dydx0.*dydy0;
 C22 = dxdy0.^2 + dydy0.^2;
 
 
-% replace 
-% eval(['save ~/Desktop/M2/ALTIMETRY/altimetry-ilcs/japan/japan-xy0-' datestr(t0,'ddmmyy') '-' datestr(t0+T,'ddmmyy') '-joaquin x0 y0'])
-% eval(['save ~/Desktop/M2/ALTIMETRY/altimetry-ilcs/japan/japan-C11-' datestr(t0,'ddmmyy') '-' datestr(t0+T,'ddmmyy') '-joaquin C11'])
-% eval(['save ~/Desktop/M2/ALTIMETRY/altimetry-ilcs/japan/japan-C12-' datestr(t0,'ddmmyy') '-' datestr(t0+T,'ddmmyy') '-joaquin C12'])
-% eval(['save ~/Desktop/M2/ALTIMETRY/altimetry-ilcs/japan/japan-C22-' datestr(t0,'ddmmyy') '-' datestr(t0+T,'ddmmyy') '-joaquin C22'])
-% with 
-% note=write_note(mfilename('fullpath'),pwd,[datestr(t0,'ddmmyy'),'-',datestr(t0+T,'ddmmyy'),'-monthNum=',num2str(monthnum)]);%#ok
+if nargin>6 %will save data in save_dirr
+note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmm) ',datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')]);%#ok
 
-% save([save_dirr,'mean',num2str(yearnum),'-monthNum=',num2str(monthnum),'-xy0'],'x0','y0','note')
-% save([save_dirr,'mean',num2str(yearnum),'-monthNum=',num2str(monthnum),'-C11'],'C11','note')
-% save([save_dirr,'mean',num2str(yearnum),'-monthNum=',num2str(monthnum),'-C12'],'C12','note')
-% save([save_dirr,'mean',num2str(yearnum),'-monthNum=',num2str(monthnum),'-C22'],'C22','note')
-if nargin>6
-note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmmyy) ',datestr(t0,'ddmmyy'),'-',datestr(t0+T,'ddmmyy')]);%#ok
-% disp(note{:}) 
-save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-xy0'],'x0','y0','note')
-save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-C11'],'C11','note')
-save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-C12'],'C12','note')
-save([save_dirr,'\HyCOM_',datestr(t0,'ddmmyy'),'-', datestr(t0+T,'ddmmyy') ,'-C22'],'C22','note')
+if ispc
+% use following 4 lines if using windows
+save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
+save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
+save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
+save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
+else
+% use following 4 lines if using linux
+save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
+save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
+save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
+save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
+end
+
 end
 
 disp('MATLAB::DONE!')
@@ -241,7 +239,8 @@ function note=write_note(mfile_name,data_directory,optional_string)
 % note{kk}=optional_string{kk-1};
 % end
 
-note=['Data created with ',mfile_name,'.m with data in ',data_directory,' on ',date];
+note={['Data created with ',mfile_name,'.m']; ['saved data in  ',data_directory];['on ',datestr(now)]};
+
 
 if exist('optional_string','var')
 
