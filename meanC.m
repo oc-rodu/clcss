@@ -21,11 +21,11 @@ ticyear=tic;
     
 
 load('clim_vel') %load climatological velocity with variables: lon lat u v time
-assert(isvector(lon) & isvector(lat),'lon and lat should be vectors')
+assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
+
     if iscolumn(lon) %lon lat must be column vectors
     lon=lon.';
     end
-
     if iscolumn(lat)
         lat=lat.';
     end
@@ -35,12 +35,15 @@ assert(isvector(lon) & isvector(lat),'lon and lat should be vectors')
 
 
 %prepare boundary conditions
-u(1:4,:,:)=0;  v(1:4,:,:)=0; 
-u(:,1:4,:)=0;  v(:,1:4,:)=0;
-u(end-4:end,:,:)=0;  v(end-4:end,:,:)=0;
-u(:,end-4:end,:)=0;  v(:,end-4:end,:)=0;
+numBC=4;
+u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
+u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
 
-lon=double(lon);lat=double(lat); %hycom data writes lon lat in single precision, need double.
+u(:,1:numBC,:)=0;v(:,1:numBC,:)=0; %west
+u(:,end-numBC:end,:)=0;v(:,end-numBC:end,:)=0;%east
+
+
+lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need double.
 
 dt=diff(time);% units should be day
 assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
