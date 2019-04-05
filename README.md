@@ -32,7 +32,7 @@ The code is optimized for speed regardless of the type of integration loop being
 
 **Plotting the results**
 
-Once the monthly-mean CG tensors haven been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO. 
+Once the monthly-mean CG tensors haven been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO.  You might want to use the m_map toolbox by Rich Pawlowicz for plotting, see comments in plot_annual_cRHO
 
 **Computing LCS from the time-averaged Cauchy-Green Tensors**
 
