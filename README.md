@@ -40,6 +40,10 @@ Once the monthly-mean CG tensors haven been computed, visualize the results by p
 Next steps (to-do): compute cLCS, with compute_squeeze_lines (code and description pending).
 
 
+** Acknowledgments **
+This repository includes code by R. Duran, F.J. Beron-Vera and J.M Olascoaga. 
+Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html
+
 **Regarding  computation times.**
 
 
