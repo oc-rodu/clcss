@@ -16,7 +16,7 @@ U=nan(421,348,360,22); % dimensions are lon x lat x time (days of year) x number
 % different size. The last dimension (360) is the number of days in each
 % year.
 V=U;
-
+lastind=360; %using 360 days for simplicity
 % NOTE:
 % You might run out of memory by doing the average this way,
 % but at least you get the idea of how to compute climatology.
@@ -33,8 +33,8 @@ load(['hycom_global_',num2str(yeari)])
 toc
 disp('Done loading!')
 
-U(:,:,:,ind)=data.water_u;
-V(:,:,:,ind)=data.water_v;
+U(:,:,:,ind)=data.water_u(:,:,1:lastind);
+V(:,:,:,ind)=data.water_v(:,:,1:lastind);
 ind=ind+1;
 end
 clear u v 
@@ -44,6 +44,6 @@ u=nanmean(U,4);% can also use u=mean(U,4,'omitnan');
 v=nanmean(V,4);
 % clear V
 % clear U
-
+time=1:lastind; % one time per day.
 % averaging has been completed, you now have a climatology. You can save it as:
-save mean_1994_2015 u v lon lat
+save mean_1994_2015 u v lon lat time

@@ -11,6 +11,9 @@ Use get_hycom_global.m to see an example and to download 22 years of HyCOM Globa
 Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
 Once you have the 22 years of data, you still need to create the climatology, might add that soon.    
 
+Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating. If you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: 
+"download_hycom_global_reanalysis_manually.docx" within this repository. 
+
 ** Creating the velocity climatology**     
                                                         
 The process is as follows:
@@ -42,7 +45,9 @@ Next steps (to-do): compute cLCS, with compute_squeeze_lines (code and descripti
 
 ** Acknowledgments **
 This repository includes code by R. Duran, F.J. Beron-Vera and J.M Olascoaga. 
-Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html
+Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html   
+Special thanks to Mainara Biazati Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping make it much more user friendly. 
+
 
 **Regarding  computation times.**
 
