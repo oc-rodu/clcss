@@ -33,7 +33,9 @@ load(['hycom_global_',num2str(yeari)])
 toc
 disp('Done loading!')
 
-U(:,:,:,ind)=data.water_u(:,:,1:lastind);
+U(:,:,:,ind)=data.water_u(:,:,1:lastind);%U is 4D array data.water_u is 3D array, 
+% the fourth dimension of U is the year number, the climatology 
+% is computed by averaging over year numbers
 V(:,:,:,ind)=data.water_v(:,:,1:lastind);
 ind=ind+1;
 end
