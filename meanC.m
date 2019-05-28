@@ -128,7 +128,7 @@ lb2
 
 % comment if you don't want to plot
 figure
-[lonx0, latx0]=xy2sph(x0*1e3, -98, y0*1e3, 18.1);
+[lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
 pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
 colormap shadden
 
