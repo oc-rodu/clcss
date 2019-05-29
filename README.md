@@ -22,6 +22,21 @@ The process is as follows:
 
 The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
 
+Make sure the climatology is computed as follows; for data between 1993 and 2005, you average:
+
+Jan 1, 1993
+
+Jan 1, 1994
+
+Jan 1, 1995
+
+...
+
+Jan 1, 2005
+
+to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology and so on.
+
+
 **Computing time-averaged Cauchy-Green Tensors**
 
 First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases will allow for averaging the CG tensors over an arbitrary period of time. See comments in meanC to adapt the code to read your velocity climatology. 
