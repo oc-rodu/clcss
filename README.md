@@ -15,14 +15,14 @@ Some users have reported problems using the Matlab code provided here to downloa
 "download_hycom_global_reanalysis_manually.docx" within this repository. 
 
 ** Creating the velocity climatology**     
-                                                        
+
 The process is as follows:
-1) Make sure you have one velocity field per day (could be more but perhaps unnecessary), and at least 360 days in each year. You may need to interpolate in time if you have time gaps.
-2) From each year, average all first days to get the first day of the climatology, average all second days to get second day of climatology and so on. See compute_vel_climatology.m for an example that works with data from get_hycom_global.m 
+1) Make sure you have one velocity field per day (could be more frequent but perhaps unnecessary), and at least 360 days in each year. You may need to interpolate in time if you have time gaps.
+2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. See compute_vel_climatology.m for an example that works with data from get_hycom_global.m 
 
 The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
 
-Make sure the climatology is computed as follows; for data between 1993 and 2005, you average:
+Make sure the climatology is computed as exemplified next; for data between 1993 and 2005, you average:
 
 Jan 1, 1993
 
@@ -55,11 +55,25 @@ Once the monthly-mean CG tensors haven been computed, visualize the results by p
 **Computing LCS from the time-averaged Cauchy-Green Tensors**
 
 
-Next steps (to-do): compute cLCS, with compute_squeeze_lines (code and description pending).
+The code to compute squeezelines (tensorline11.F90) is currently in fortran, compile doing:
 
+		gfortran -fdefault-real-8 -ffree-line-length-none tensorline11.F90 -o tensorline11
+		
+In windows, cygwin will work for compiling, you should get an executable called tensorline11.exe
+
+
+Next open metlab from cygwin (just type matlab in your cygwin) and run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5; if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12; if you want cLCS for all months. NOTE you will need to change the directory in line 56 of compute_squeeze_lines to match the directory where your exectubale tensorline11.exe is.
+Note you can open several instances of matlab and run several compute_squeeze_lines at the same time. For example, if I have 4 processors I open 4 matlab instances with cygwin and in each instance I run one of the following comands:
+compute_squeeze_lines(1:3)
+compute_squeeze_lines(4:6)
+compute_squeeze_lines(7:9)
+compute_squeeze_lines(10:12)
+
+
+Once finished, you can plot the results with cLCScrho(monthvec)—note you will have to set some values to match your domain in line 21 (uses m_map toolbox).
 
 ** Acknowledgments **
-This repository includes code by R. Duran, F.J. Beron-Vera and J.M Olascoaga. 
+This repository includes code by R. Duran, F.J. Beron-Vera, J.M. Olascoaga and Florian Huhn. 
 Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html   
 Special thanks to Mainara Biazati Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping make it much more user friendly. 
 

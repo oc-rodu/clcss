@@ -1,0 +1,33 @@
+function cLCScrho(monthvec)
+datestr(now)
+%  cLCScrho(monthvec,casse)
+% this now plots cRHO
+% monthvec is a vector of all months for which you want to plot cLCS
+% colored by crho.
+% Example:
+% for kk=1:12
+%     cLCScrho(kk)
+% end
+cx=[0 1];
+lw=1.5; %linewidth for cLCS
+T2=-7;
+yearnum=2015;
+dirr='C:\Users\Rodrigo\Documents\Work\GoM\';      
+for monthnum=monthvec
+dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];
+load([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
+
+
+m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin],'rectbox','on');
+z=log(sqrtlda2TOT/length(Tvec1));
+add_colored_squeezelines(dirr2,z,lw)
+% m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
+m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+% m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+m_grid('tickdir','out','yaxisloc','left');
+colormap shadden
+% colormap bone
+
+caxis(cx)
+
+end
