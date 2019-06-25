@@ -58,11 +58,12 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 %   
 %   % EXAMPLE: 2019 -- data for past days in GoM including any available forecasts:
 %   data_url='http://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000/data/hindcasts/2019';
-%   past_days=4; 
+%   past_days=5; 
 %   start=datestr(now-past_days,29);
 %   variable={'water_u','water_v'};
-%   model_bbox=[-98,-81,18.1,30.5];
+%   model_bbox=[-98,-81,18.1,30.5];% for sargazo use model_bbox=[-98,-80,14,23];
 %   temp_stride=1; %hourly
+%   numdays=past_days*(24/temp_stride); % number of records to download, use inf
 %   depth=0;
 %   numdays=inf;%everything up to most recent
 %   savename=['hycom_GoM_past_',num2str(past_days),'days'];

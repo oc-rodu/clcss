@@ -1,7 +1,7 @@
  **Intro.**
 
 This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y   
-If you intend to use this code, please wmail Rodrigo Duran  duranr.netl at gmail.com 
+If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com 
 
 
 **Downloading velocity data from HyCOM**    
@@ -11,7 +11,7 @@ Use get_hycom_global.m to see an example and to download 22 years of HyCOM Globa
 Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
 Once you have the 22 years of data, you still need to create the climatology, might add that soon.    
 
-Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating. If you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: 
+Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path, try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. If you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: 
 "download_hycom_global_reanalysis_manually.docx" within this repository. 
 
 ** Creating the velocity climatology**     
@@ -22,7 +22,7 @@ The process is as follows:
 
 The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
 
-Make sure the climatology is computed as exemplified next; for data between 1993 and 2005, you average:
+Example, for data between 1993 and 2005, you average:
 
 Jan 1, 1993
 
@@ -34,7 +34,8 @@ Jan 1, 1995
 
 Jan 1, 2005
 
-to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology and so on.
+to get the first day of climatology. 
+Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology and so on.
 
 
 **Computing time-averaged Cauchy-Green Tensors**
@@ -46,7 +47,7 @@ meanC calls compute_C to compute each CG tensor. compute_C uses a parfor loop to
 Note that you will need to modify meanC to read your velocity (line 23).
 
 The code is optimized for speed regardless of the type of integration loop being used (parfor or for). In the help for compute_C, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
-                                              
+ 
 
 **Plotting the results**
 
@@ -54,33 +55,40 @@ Once the monthly-mean CG tensors haven been computed, visualize the results by p
 
 **Computing LCS from the time-averaged Cauchy-Green Tensors**
 
-
 The code to compute squeezelines (tensorline11.F90) is currently in fortran, compile doing:
 
 		gfortran -fdefault-real-8 -ffree-line-length-none tensorline11.F90 -o tensorline11
 		
-In windows, cygwin will work for compiling, you should get an executable called tensorline11.exe
+In windows, cygwin will work for compiling if you have gfortran, and you should get an executable called tensorline11.exe. When you compile you might get a warning, you can ignore it. Change the executable's permissions so it can be executed with: chmod 755
 
+Next open metlab from cygwin (just type matlab in your cygwin) and run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5; if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12; if you want cLCS for all months in your climatology. 
+compute_squeeze_lines will call squeezelines_ics, which will create the initial conditions, parameters and vectors for the integration; tensorline11.incl, vx.txt, vy.txt, xy0traj.txt, xy0.txt. compute_squeeze_lines will then copy tensorline11 executable to the current directory and start integrating. Note you will need to change the directory in line 56 of compute_squeeze_lines to match the directory where your exectubale tensorline11.exe is.
 
-Next open metlab from cygwin (just type matlab in your cygwin) and run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5; if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12; if you want cLCS for all months. NOTE you will need to change the directory in line 56 of compute_squeeze_lines to match the directory where your exectubale tensorline11.exe is.
 Note you can open several instances of matlab and run several compute_squeeze_lines at the same time. For example, if I have 4 processors I open 4 matlab instances with cygwin and in each instance I run one of the following comands:
 compute_squeeze_lines(1:3)
 compute_squeeze_lines(4:6)
 compute_squeeze_lines(7:9)
 compute_squeeze_lines(10:12)
 
-
 Once finished, you can plot the results with cLCScrho(monthvec)—note you will have to set some values to match your domain in line 21 (uses m_map toolbox).
+
 
 ** Acknowledgments **
 This repository includes code by R. Duran, F.J. Beron-Vera, J.M. Olascoaga and Florian Huhn. 
 Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html   
-Special thanks to Mainara Biazati Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping make it much more user friendly. 
+Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping make it much more user friendly. 
 
 
 **Regarding  computation times.**
 For reference:
 With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, and within compute_C using interp3 (not ba_interp3) and N=1024, I can compute the monthly-mean CG tensors for all 12 months of the climatology in about 90 minutes. Note this is with matlab R2016b which had some speed improvements (like JIT compilation) relative to previous versions. 
 
-With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C tensors for one month took about 33 min. on four processors (so it would take about 6 hours for all 12 months). Computing cLCSs for one month with compute_squeeze_lines (which prepares initial conditions, and then calls and runs the fortran code that computes cLCS ) took 90 min. This means it would take about 18 hours to compute cLCSs (from the already-computed monthly-averaged CG tensors) for 12 months, if using one processor. However, compute_squeeze_lines can be run on different matlab instances at same time to reduce computation time (as in parallel when more than one core is available).  
+With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 in Gulf of Mexico) 
+computing the 12 C tensors for one month took about 33 min. on four processors (so it would take about 
+6 hours for all 12 months). Computing cLCSs for one month with compute_squeeze_lines (which prepares 
+initial conditions, and then calls and runs the fortran code that computes cLCS ) took 90 min. This 
+means it would take about 18 hours to compute cLCSs (from the already-computed monthly-averaged CG 
+tensors) for 12 months, if using one processor. However, compute_squeeze_lines can be run on different 
+matlab instances at same time to reduce computation time (as in parallel when more than one core is 
+available).  
 
