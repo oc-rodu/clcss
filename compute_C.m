@@ -1,26 +1,24 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C(lon,lat,u,v,T,tspan,save_dirr)
-disp('compute_C began')
-disp(datestr(now))
+disp([ ' ===================================================================== ';...
+    ' =============== compute_C began  ',datestr(now),' =============== ';...
+     ' ===================================================================== '])
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
 % lon = 1xNx    lat= 1xNy     u v in km/day  everything double
-% 
-% Nota que cada component de la velocidad se supone que esta
-% arreglada tridimensionalmenete: Ny x Nx x Nt.  Al menos diariamente.  Un
-% paso de tiempo de 0.1 dias funciona bien con Runge-Kutta.  Pero mejor es
-% ode45 (paso variable) pero puede tardar mucho.  Lo otro a tener en mente
-% es la dimension de la grilla.  Lo escribi demanera que un da una
-% potencia de 2 (512 es un poco coarse para todo el GoM; 1024 es lo mas
-% apropiado; mas grande tarda mucho y es para calculas de LCS precisos).
-% Despues divido la grilla en pedazos y advecto por separado estos
-% pedazos.  Esto es mas rapido que hacer todo de un saque.  Hasta grillas
-% de 256 individuales hay ventaja.  Mas grande es lento.  Mas chico el
-% loop es mas largo y por tanto mas lento tambien.  
-% Adicionalmente, este codigo ahora esta parallelizado usa un loop parfor.
-% para correr en varios procesadores, primero correr el comando parpool 
-%
-% If you are using a for loop instead of the parfor loop parfor --> for in
-% line 120
+% computes back in time (T is in days, should be negative) CG tensor 
+% initiatied at t0
+% lon = 1xNx    lat= 1xNy   tspan=1xNt  (or their transposes)
+% u v should be Ny x Nx x Nt units should be km/day 
+% everything should be double
+% t0 is the time at which integration starts, t0 \in tspan
+% saves results in directory save_dirr
+% use following to compute quantities of interest from output
+% detC = C11.*C22 - C12.^2;
+% trC = C11 + C22;
+% lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
+% ftle=log(lda2)/(2*abs(T));
+% see also compute_C_par which uses parallel integration
+
 
 
 % grid
@@ -66,11 +64,7 @@ x0 = linspace(x0min, x0max, Nx0);
 y0 = linspace(y0min, y0max, Ny0);
 [lon0,lat0]=xy2sph(x0*1e3, lon_origin, y0*1e3, lat_origin);
 [X0, Y0] = meshgrid(x0, y0);
-% debugging purposes:
-% whos X0 Y0
-% plot(xx,yy,'bo')
-% hold on
-% plot(X0,Y0,'r.')
+
 
 % computational (x,y) grid
 X0 = X0(:);
@@ -82,28 +76,12 @@ xNSWE0 = xNSWE0(:);
 yNSWE0 = [Y0+dy0 Y0-dy0 Y0 Y0]; %initial positions +- deltay
 yNSWE0 = yNSWE0(:);
 
-% may help speeding up computation - if N = 2^n, n >= 11
-% Nseg = ceil((N/(2*256))^2);
- Nseg = ceil((N/(256))^2);
-% Nseg=12; % for parallel loop, make Nseg something around 12-16 and a multiple of the number of processors
-%being used. So for example if number of processors is 4 then Nseg=12 is a
-%good option (4*3=12). However, if you have 4 processors but are low on RAM
-%memory (less than 16Gb or so), maybe Nseg=16 is better choice since
-%it uses smaller arrays. For 32 processors try Nseg=64 or Nseg=32 if your
-%domain is not too big. It will need less RAM with Nseg=64 or even Nseg=96;
-% to use more than 12 processors you might something like
-% parpool('local',32) <-- this would be for 32 processors
-disp(['Nseg is ',num2str(Nseg)])
-xNSWE0 = reshape(xNSWE0, [4*Nxy0/Nseg Nseg]);
-yNSWE0 = reshape(yNSWE0, [4*Nxy0/Nseg Nseg]);
 
 % Cauchy-Green tensor
 t0=tspan(end);
 t = t0:sign(T)*.1:tspan(1); %[t0+T t0]; length(t0+T:t0),
 
 
-xNSWE = zeros(4*Nxy0/Nseg, Nseg);
-yNSWE = xNSWE;
 %Following 3 lines are for ode45 or ode23, not needed if using ode2 or some
 %other simple ode function
 options=odeset('RelTol',1e-6,'AbsTol',1e-6);
@@ -118,9 +96,8 @@ disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),', total: ',num
 
 
 % whos t  u v xspan yspan tspan
-parfor iseg = 1:Nseg % parfor is for parallel loop
-% disp(['iseg = ' num2str(iseg) '/' num2str(Nseg)])
-   xyNSWE0 = [xNSWE0(:,iseg); yNSWE0(:,iseg)];
+xyNSWE0=[xNSWE0;yNSWE0];
+
 % whos t xyNSWE0 u v xspan yspan tspan
 tic
 
@@ -150,13 +127,13 @@ tic
 % toc
 
 
-disp([num2str(toc/60),' min'])
-   xNSWE(:,iseg) = xyNSWE(end,1:end/2)';
-   yNSWE(:,iseg) = xyNSWE(end,end/2+1:end)';
-end
+disp(['Integration took',num2str(toc/60),' min'])
 
-xNSWE = xNSWE(:);
-yNSWE = yNSWE(:);
+xNSWE=xyNSWE(end,1:size(xyNSWE,2)/2);
+yNSWE=xyNSWE(end,size(xyNSWE,2)/2+1:end);
+   
+% xNSWE = xNSWE(:);
+% yNSWE = yNSWE(:);
 xN = xNSWE(1:Nxy0);
 xS = xNSWE(Nxy0+1:2*Nxy0);
 xW = xNSWE(2*Nxy0+1:3*Nxy0);
@@ -196,9 +173,9 @@ save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'
 end
 
 end
-
-disp('MATLAB::DONE!')
-
+disp([ ' ===================================================================== ';...
+    ' ============== compute_C finished ',datestr(now),' ============== ';...
+     ' ===================================================================== '])
 %--------------------------------------------------------------------------
 function out = uv(t, xyDxy, u, v, xspan, yspan, tspan)
 

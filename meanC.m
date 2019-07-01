@@ -1,9 +1,9 @@
 % meanC
 % to load your own velocity, you might need to revise line 23 to read your velocity
-% and lines 15--19 and 53--59. Check velocity dimensions in lines 30--31
+% and lines 15--19 and 53--59. Check velocity dimensions in lines 33--34
 % to compute squeezelines see compute_squeeze_lines.
 
-datestr(now)
+disp(['starting meanC ' datestr(now)])
 clearvars
 
 T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
@@ -35,7 +35,7 @@ assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays'
 
 
 %prepare boundary conditions
-numBC=4;
+numBC=3;
 u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
 u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
 
