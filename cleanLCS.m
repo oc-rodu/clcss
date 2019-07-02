@@ -49,6 +49,10 @@ switch nargin
         help cleanLCS%#ok
 end
 
+disp('=======================================')
+disp('cleanLCS will be working within: ')
+disp(dirr)
+disp('=======================================')
 cd(dirr)
 
 try 

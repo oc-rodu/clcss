@@ -25,7 +25,7 @@ load('mean_1994_2015','time','lon','lat') %load time from climatological velocit
 
 for monthnum=monthvec%1:12;
 ticmonth=tic;
-dirr2=[dirr,num2str(yearnum),'ode45_HR\',num2str(monthnum)];%,'_old'];
+dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];%,'_old'];
 % dirr2=[dirr,num2str(yearnum),'ode2\',num2str(monthnum)];
 % dirr2=pwd;
 cd(dirr2)
