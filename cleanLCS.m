@@ -56,14 +56,14 @@ disp('=======================================')
 cd(dirr)
 
 try 
-a=ls('*xy0.mat'); 
-a=a(1,:);
-load(a)%#ok
+    a=dir('*xy0.mat'); 
+    a=a(1).name;
+    load(a)%#ok
 catch
     try
     cd ..
-    a=ls('*xy0.mat'); 
-    a=a(1,:);
+    a=dir('*xy0.mat'); 
+    a=a(1).name;
     load(a)%#ok
     cd(dirr)
     catch
