@@ -25,7 +25,14 @@ load('mean_1994_2015','time','lon','lat') %load time from climatological velocit
 
 for monthnum=monthvec%1:12;
 ticmonth=tic;
-dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];%,'_old'];
+if ispc     
+%use following for windows
+  dirr2=[dirr,'ode45\',num2str(monthnum)];
+else
+  %use following for linux
+  dirr2=[dirr,'ode45/',num2str(monthnum)];
+end
+    
 % dirr2=[dirr,num2str(yearnum),'ode2\',num2str(monthnum)];
 % dirr2=pwd;
 cd(dirr2)
@@ -59,7 +66,7 @@ disp('Cygwin')
     disp('Now cleanLCS')
     cleanLCS(dirr2)
     
-disp('ALLRIGHT!!! everything should be ready, don''t forget to rm -f curve* if you''d like to delete txt files...  Next month now?')
+disp('ALL RIGHT!!! everything should be ready, don''t forget to rm -f curve* if you''d like to delete txt files...  Next month now?')
 
 end %Tvec loop (usually only T=-7)
 disp(['Total time for this month ',num2str(toc(ticmonth)/60),' min.'])
