@@ -80,6 +80,7 @@ Once finished, you can plot the results with cLCScrho(monthvec)—note you will ha
 ** Acknowledgments **
 This repository includes code by R. Duran, F.J. Beron-Vera, J.M. Olascoaga and Florian Huhn. 
 Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html   
+interparc.m is by John D'Errico see interparc_license.txt and  https://www.mathworks.com/matlabcentral/fileexchange/34874-interparc 
 Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping make it much more user friendly. 
 
 

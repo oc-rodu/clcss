@@ -54,14 +54,17 @@ cd(dirr)
 try 
 a=ls('*xy0.mat'); 
 a=a(1,:);
-load(a)
+load(a)%#ok
 catch
+    try
     cd ..
-        a=ls('*xy0.mat'); 
-a=a(1,:);
-load(a)
+    a=ls('*xy0.mat'); 
+    a=a(1,:);
+    load(a)%#ok
     cd(dirr)
-%    error('Could not find a file for  *xy0.mat, copy the initial conditions used by tensorline11.exe to this directory')
+    catch
+    error('Could not find a file for  *xy0.mat, copy the initial position file saved by compute_C and used by tensorline11.exe to this directory')
+    end
 end
 
  xs0 = x0;
@@ -69,7 +72,7 @@ end
 % Nxs0 = length(xs0);
 % Nys0 = length(ys0);
 
-load  tensorline11.incl
+load  tensorline11.incl%#ok
 Ncurve = tensorline11(3)-1;
 
 count=0;
@@ -95,9 +98,9 @@ ys(repeated)=[];%#ok
 
 
 N=length(xs);
-  if N>1 % ignore when all points are repeats i.e. only one point survives, also ignore empty ones
+  if N>1 % this ignores when all points are repeats i.e. only one point survives, also ignores empty ones
    
-% INTERPOLATION SECTION   ====================   
+% INTERPOLATION SECTION   ========================================   
 % NN=round(0.2*N); 
 NN=250; %Javier dice que funciona bien en el sentido de no trabarse.
 
@@ -110,7 +113,7 @@ NN=250; %Javier dice que funciona bien en el sentido de no trabarse.
 xyi = interparc(NN, xs, ys, 'linear');
 xs = xyi(:,1);
 ys = xyi(:,2);
-% INTERPOLATION SECTION   ====================
+% INTERPOLATION SECTION   ========================================
       
         
       
