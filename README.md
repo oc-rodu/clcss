@@ -53,7 +53,7 @@ The code is optimized for speed regardless of the type of integration loop being
 ** Computing year-mean Cauchy-Green tensor **
 Routine meanC in the previous section can be adapted to compute the year-averaged CG tensor, but that will have to wait. For now, use meanC_year.
 
-**Plotting the results**
+**Plotting the results—c\rho**
 
 Once the monthly-mean CG tensors haven been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO.  You might want to use the m_map toolbox by Rich Pawlowicz for plotting, see comments in plot_annual_cRHO. A similar plotting routine can be used to plot the year averaged c\rho
 
@@ -65,8 +65,14 @@ The code to compute squeezelines (tensorline11.F90) is currently in fortran, com
 		
 In windows, cygwin will work for compiling if you have gfortran, and you should get an executable called tensorline11.exe. When you compile you might get a warning, you can ignore it. Change the executable's permissions so it can be executed with: chmod 755
 
-Next open metlab from cygwin (just type matlab in your cygwin) and run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5; if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12; if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call squeezelines_ics, which will create the initial conditions, parameters and vectors for the integration; tensorline11.incl, vx.txt, vy.txt, xy0traj.txt, xy0.txt. compute_squeeze_lines will then copy tensorline11 executable to the current directory and start integrating. Note you will need to change the directory in line 56 of compute_squeeze_lines to match the directory where your exectubale tensorline11.exe is.
+Next open Matlab from cygwin (just type matlab in your cygwin) or from linux and run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5; if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12; if you want cLCS for all months in your climatology. 
+compute_squeeze_lines will call squeezelines_ics, which will create the initial conditions, parameters and vectors for the integration; tensorline11.incl, vx.txt, vy.txt, xy0traj.txt, xy0.txt. compute_squeeze_lines will then copy tensorline11 executable to the current directory and start integrating. Note you will need to change the directory in line 56 of compute_squeeze_lines to match the directory where your exectubale tensorline11.exe is. You will need to modify the following lines to match the directory for tensorline11, and whether you are using linux or windows:
+
+	% modify directory to match where your executable is:
+    !cp /cygdrive/c/Users/Rodrigo/OneDrive/transit/clcsgom/tensorline11.exe . 
+    !tensorline11.exe
+	% if using linux perhaps use:
+	% ! /this/is/my/directory/tensorline11 .
 
 Note you can open several instances of matlab and run several compute_squeeze_lines at the same time. For example, if I have 4 processors I open 4 matlab instances with cygwin and in each instance I run one of the following comands:
 compute_squeeze_lines(1:3)
@@ -74,7 +80,8 @@ compute_squeeze_lines(4:6)
 compute_squeeze_lines(7:9)
 compute_squeeze_lines(10:12)
 
-Once finished, you can plot the results with cLCScrho(monthvec)—note you will have to set some values to match your domain in line 21 (uses m_map toolbox).
+**Plotting the results—cLCS**
+Once finished, you can plot the results with cLCScrho(monthvec)—note you will have to set some values to match your domain in line 21 (uses m_map toolbox). Also, in add_colored_squeezelines.m you will need to pass lon0,lat0 which are some longitude and latitude in your domain. 
 
 
 ** Acknowledgments **
@@ -96,4 +103,5 @@ means it would take about 18 hours to compute cLCSs (from the already-computed m
 tensors) for 12 months, if using one processor. However, compute_squeeze_lines can be run on different 
 matlab instances at same time to reduce computation time (as in parallel when more than one core is 
 available).  
+
 

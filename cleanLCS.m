@@ -106,7 +106,7 @@ N=length(xs);
    
 % INTERPOLATION SECTION   ========================================   
 % NN=round(0.2*N); 
-NN=250; %Javier dice que funciona bien en el sentido de no trabarse.
+NN=300; %con 250 Javier dice que funciona bien en el sentido de no trabarse.
 
 % % this gives the same result as interparc but it is slighlty slower
 % s = cumsum(sqrt([0,diff(xs.')].^2 + [0,diff(ys.')].^2));
@@ -131,6 +131,8 @@ end
 
 
 save LCSclean LCS xs0 ys0
+disp('  Just saved LCS interpolated to equidistant points along the curve')
+disp('  Search for LCSclean.mat the in appropriate directory with variables LCS xs0 ys0')    
 
 lb2
 cd(dirr2)

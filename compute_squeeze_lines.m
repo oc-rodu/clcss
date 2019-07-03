@@ -72,7 +72,6 @@ disp('==============================================================')
 
 disp('Finally cleanLCS')
 cleanLCS(dirr2)
-    
 disp('ALL RIGHT!!! Everything should be ready. Do ''rm -f curve*'' if you''d like to delete txt files...')
 
 end %Tvec loop (usually only T=-7)

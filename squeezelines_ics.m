@@ -67,7 +67,7 @@ xys0 = [xs0(:) ys0(:)];
 save -ascii xy0.txt xys0
 
 % check what just happened
-plot(x0(xs0),y0(ys0),'bx')
+% plot(x0(xs0),y0(ys0),'bx')
 
 
 
@@ -111,6 +111,7 @@ quiver(...
    +vy(1:50:Ny0,1:50:Nx0), .25, 'Color', [.7 .7 .7])
 plot(xs0, ys0, '.k', 'MarkerS', 10), %hold off
 axis image
+title('Initial conditions for squeezeline integration')
 drawnow
 disp('ICs are ready !!!')
 disp(mfilename('fullpath'))
