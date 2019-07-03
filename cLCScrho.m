@@ -1,7 +1,8 @@
 function cLCScrho(monthvec)
 datestr(now)
-%  cLCScrho(monthvec,casse)
-% this now plots cRHO
+% cLCScrho(monthvec)
+% this now plots cLCS colores with cRHO
+% change directory so dirr matches where you monthly directories are (line 15)
 % monthvec is a vector of all months for which you want to plot cLCS
 % colored by crho.
 % Example:
@@ -11,12 +12,10 @@ datestr(now)
 cx=[0 1];
 lw=1.5; %linewidth for cLCS
 T2=-7;
-yearnum=2015;
 dirr='C:\Users\Rodrigo\Documents\Work\GoM\';      
 for monthnum=monthvec
-dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];
-load([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
-
+dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
+load([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])%#ok
 
 m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin],'rectbox','on');
 z=log(sqrtlda2TOT/length(Tvec1));

@@ -10,31 +10,17 @@ monthi=1;
 cx=[0.4 1.3];
 T2=-7;
 
-% choose directory where you would like to save your results, for now it uses pwd  
-    if ispc     
-    %use following for windows
-      dirr=[pwd,'\'];    
-    else
-      %use following for linux
-        dirr=[pwd,'/'];
-    end
+% choose directory where you would like to save your results, for now it uses pwd 
+dirr=[pwd,filesep];  
+
 
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] 
     monthnum=num2str(month);
     disp('=================================')
     
-    if ispc     
-    %use following for windows
-    dirr2=[dirr,'ode45\',num2str(monthnum)];
-%   dirr2=[dirr,'ode23\',num2str(monthnum)];
-load([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
-    else
-    %use following for linux
-    dirr2=[dirr,'ode45/',num2str(monthnum)];
-%   dirr2=[dirr,'ode23/',num2str(monthnum)];
-load([dirr2,'/TOT-',num2str(monthnum),'-',num2str(-T2)])
-     end
-    
+    dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
+%   dirr2=[dirr,'ode23',filesep,num2str(monthnum)];
+      
 z=log(sqrtlda2TOT/length(Tvec1));% cRHO
 disp(dirr2)
 disp(monthnum)
@@ -72,7 +58,7 @@ text(lonx0(end-30),latx0(end-30),mths{month},'fontsize',22.5,'fontweight','bold'
 drawnow
 monthi=monthi+1;
 end
-packboth2(3,4) %packrows--dd=0.0105;  and packcols--dd=-0.141;
+packboth2(3,4) %use packrows--dd=0.0105;  and packcols--dd=-0.141;
 hh=colorbar('hor','Position',...
 [0.385 0.035 0.43 0.02],...
     'Ticks',[0.2 0.4 0.6 0.8 1 1.2 1.4],...

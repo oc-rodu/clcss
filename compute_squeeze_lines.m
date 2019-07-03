@@ -10,49 +10,40 @@ disp(datestr(now))
 
 
 T2vec=-7;
-  
 % choose directory where you would like to save your results, for now it uses pwd  
-if ispc     
-%use following for windows
-  dirr=[pwd,'\'];    
-else
-  %use following for linux
-    dirr=[pwd,'/'];
-end
+dirr=[pwd,filesep];
     
-load('mean_1994_2015','time','lon','lat') %load time from climatological velocity 
+load('mean_1994_2015','lon','lat') %load time from climatological velocity 
 
 
 for monthnum=monthvec%1:12;
 disp('===========================================================================================')  
 disp(['Just began new month ',num2str(monthnum) ])
 ticmonth=tic;
-if ispc     
-%use following for windows
-  dirr2=[dirr,'ode45\',num2str(monthnum)];
-else
-  %use following for linux
-  dirr2=[dirr,'ode45/',num2str(monthnum)];
-end
+
+dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
+
     
 % dirr2=[dirr,num2str(yearnum),'ode2\',num2str(monthnum)];
 % dirr2=pwd;
 cd(dirr2)
 disp(dirr2)
 for T2=T2vec
-    Tvec1=(T2:-2:-30);
-    Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1
-    T=Tvec(1);
-    iniday=abs(T); 
-    ddt=1;dataperday=1;
-    timeindex=((iniday+T2+ddt)*dataperday:1:(iniday)*dataperday);
-    tspan=time(timeindex); 
-    t0=tspan(end);
+%     Tvec1=(T2:-2:-30);
+%     Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1
+%     T=Tvec(1);
+%     iniday=abs(T); 
+%     ddt=1;
+%     dataperday=1;
+%     timeindex=((iniday+T2+ddt)*dataperday:1:(iniday)*dataperday);
+%     tspan=time(timeindex); 
+%     t0=tspan(end);
 
-load([dirr2,'/TOT-',num2str(monthnum),'-',num2str(-T2)],'C11TOT','C12TOT','C22TOT','lonx0','latx0')
-[x0, y0]=sph2xy(lonx0, min(lon), latx0, min(lat)); 
-x0=x0*1e-3; %[km]
-y0=y0*1e-3; %[km]
+load([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)],'C11TOT','C12TOT','C22TOT','x0','y0')
+% load([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)],'C11TOT','C12TOT','C22TOT','lonx0','latx0')
+% [x0, y0]=sph2xy(lonx0, min(lon), latx0, min(lat)); 
+% x0=x0*1e-3; %[km]
+% y0=y0*1e-3; %[km]
 
 disp('Finished loading  =============')
 disp('move on to ICs now  =============')

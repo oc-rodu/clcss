@@ -1,7 +1,8 @@
  **Intro.**
 
 This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y   
-If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com 
+(paper is open access).
+If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com to let him know.
 
 
 **Downloading velocity data from HyCOM**    
@@ -46,7 +47,7 @@ See comments in meanC to adapt the code to read your velocity climatology.
 
 meanC calls compute_C to compute each CG tensor. If you run out of memory or would like to use the parallel computing toolbox use compute_C_par instead (will need to modify line in meanC), which uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab; note this requires the parallel computing toolbox. If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.        
 
-Note that you will need to modify meanC to read your velocity (line 23).
+Note that you will need to modify meanC to read your velocity (line 16).
 
 The code is optimized for speed regardless of the type of integration loop being used (parfor or for). In the help for compute_C_par, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
  
@@ -81,7 +82,7 @@ compute_squeeze_lines(7:9)
 compute_squeeze_lines(10:12)
 
 **Plotting the results—cLCS**
-Once finished, you can plot the results with cLCScrho(monthvec)—note you will have to set some values to match your domain in line 21 (uses m_map toolbox). Also, in add_colored_squeezelines.m you will need to pass lon0,lat0 which are some longitude and latitude in your domain. 
+Once finished, you can plot the results with cLCScrho(monthvec). You will need to add the directory where all them month directories are in line 15. You will also have to set some values to match your domain in line 20 (uses m_map toolbox). Also, in add_colored_squeezelines.m you will need to pass lon0,lat0 which are some longitude and latitude in your domain. 
 
 
 ** Acknowledgments **

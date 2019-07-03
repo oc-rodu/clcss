@@ -1,7 +1,8 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C_par(lon,lat,u,v,T,tspan,save_dirr)
-disp([' =========== compute_C_par began ',datestr(now),' =========== '])
-
+disp([ ' ========================================================================= ';...
+    ' =============== compute_C_par began  ',datestr(now),' =============== ';...
+     ' ========================================================================= '])
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C_par(lon,lat,u,v,T,tspan,save_dirr)
 % lon = 1xNx    lat= 1xNy     u v in km/day  everything double
 % 
@@ -111,9 +112,11 @@ tini=t(1);
 tend=t(end);
 
 tt=t(end)-t(1);
-disp(['Integration time limits are: ',num2str([tini tend]),', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
+disp(['Integration time limits are: ',num2str([tini tend]),...
+    ', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
 % tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
-disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
+disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)])...
+    ,', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
 % tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
 
 
@@ -179,26 +182,20 @@ C22 = dxdy0.^2 + dydy0.^2;
 
 
 if nargin>6 %will save data in save_dirr
-note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmm) ',datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')]);%#ok
+note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmm) ',...
+    datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')]);
 
-if ispc
-% use following 4 lines if using windows
-save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
-save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
-save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
-save([save_dirr,'\traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
-else
-% use following 4 lines if using linux
-save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
-save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
-save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
-save([save_dirr,'/traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
-end
+save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
+save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
+save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
+save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
+disp(' saved x0 y0 C11 C12 C22 note')
 
 end
 
-disp('MATLAB::DONE!')
-
+disp([ ' ========================================================================= ';...
+    ' ============== compute_C_par finished ',datestr(now),' ============== ';...
+     ' ========================================================================= '])
 %--------------------------------------------------------------------------
 function out = uv(t, xyDxy, u, v, xspan, yspan, tspan)
 

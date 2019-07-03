@@ -11,17 +11,8 @@ clearvars
 
 T2=-7;% -7 is the value for the T described in paper, computation is probably not sensitive to this value.
     
-    % choose directory where you would like to save your results, for now it uses pwd  
-    if ispc     
-    %use following for windows
-      dirr=[pwd,'\'];    
-    else
-      %use following for linux
-        dirr=[pwd,'/'];
-    end
-    
-    
-
+% choose directory where you would like to save your results, for now it uses pwd 
+dirr=[pwd,filesep];    
 load('mean_1994_2015') %load climatological velocity with variables: lon lat u v time 
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
@@ -56,17 +47,7 @@ ddt=dt(1);
     close all
 ticyear=tic;
 
-%add correct ending to directory depending on integration method in compute_C
-    if ispc     
-    %use following for windows
-    dirr2=[dirr,'ode45\fullyear'];
-%   dirr2=[dirr,'ode23\fullyear'];
-    else
-    %use following for linux
-    dirr2=[dirr,'ode45/fullyear'];
-%   dirr2=[dirr,'ode23/fullyear'];
-     end
-
+dirr2=[dirr,'ode45',filesep,'fullyear'];
 mkdir(dirr2)
 
 Tvec1=(T2:-2:-360)-1;
@@ -131,20 +112,12 @@ colormap shadden
 
 note='to get average do e.g. lda2TOT/length(Tvec1)';
 %now save data
-if ispc
-save([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)]...
-    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
+save([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)]...
+    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 disp('just saved')
-disp([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
-else
-save([dirr2,'/TOT-',num2str(monthnum),'-',num2str(-T2)]...
-    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
-disp('just saved')
-disp([dirr2,'/TOT-',num2str(monthnum),'-',num2str(-T2)])    
-end
-
+disp([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])
 disp('with variables')
-whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT')
+whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 
 lb2
 disp(['total time for climatological year was ',num2str(toc(ticyear)/60),' minutes'])

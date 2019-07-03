@@ -9,16 +9,9 @@ clearvars
 T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
 monthvec=1:12;% compute cLCSs for these month
 ticyear=tic;
-    
-    % choose directory where you would like to save your results, for now it uses pwd  
-    if ispc     
-    %use following for windows
-      dirr=[pwd,'\'];    
-    else
-      %use following for linux
-        dirr=[pwd,'/'];
-    end
-    
+
+% choose directory where you would like to save your results, for now it uses pwd 
+dirr=[pwd,filesep];      
 
 load('mean_1994_2015') %load climatological velocity with variables: lon lat u v time
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
@@ -55,17 +48,9 @@ for monthnum=monthvec%1:12;
     close all
 ticmonth=tic;
     %add correct ending to directory depending on integration method in compute_C
-   
-    
-     if ispc     
-    %use following for windows
-    dirr2=[dirr,'ode45\',num2str(monthnum)];
-%   dirr2=[dirr,'ode23\',num2str(monthnum)];
-    else
-    %use following for linux
-    dirr2=[dirr,'ode45/',num2str(monthnum)];
-%   dirr2=[dirr,'ode23/',num2str(monthnum)];
-     end
+     
+dirr2=[dirr,'ode45',filesep,'fullyear'];
+mkdir(dirr2)
 
 
 mkdir(dirr2)
@@ -132,22 +117,14 @@ figure
 pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
 colormap shadden
 
-
-%now save data
-if ispc
-save([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)]...
-    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
+note='to get average do e.g. lda2TOT/length(Tvec1)';
+save([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)]...
+    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 disp('just saved')
-disp([dirr2,'\TOT-',num2str(monthnum),'-',num2str(-T2)])
-else
-save([dirr2,'/TOT-',num2str(monthnum),'-',num2str(-T2)]...
-    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
-disp('just saved')
-disp([dirr2,'/TOT-',num2str(monthnum),'-',num2str(-T2)])    
-end
-
+disp([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])
 disp('with variables')
-whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT')
+whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
+
 end %T loop
 end %month loop
 lb2
