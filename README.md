@@ -49,7 +49,7 @@ meanC calls compute_C to compute each CG tensor. If you run out of memory or wou
 
 Note that you will need to modify meanC to read your velocity (line 16).
 
-The code is optimized for speed regardless of the type of integration loop being used (parfor or for). In the help for compute_C_par, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
+The code is optimized for speed when RAM memory is a problem, regardless of the type of integration loop being used (parfor or for). In the help for compute_C_par, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
  
 ** Computing year-mean Cauchy-Green tensor **
 Routine meanC in the previous section can be adapted to compute the year-averaged CG tensor, but that will have to wait. For now, use meanC_year.
