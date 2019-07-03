@@ -24,6 +24,8 @@ load('mean_1994_2015','time','lon','lat') %load time from climatological velocit
 
 
 for monthnum=monthvec%1:12;
+disp('===========================================================================================')  
+disp(['Just began new month ',num2str(monthnum) ])
 ticmonth=tic;
 if ispc     
 %use following for windows
@@ -56,18 +58,25 @@ disp('Finished loading  =============')
 disp('move on to ICs now  =============')
 squeezelines_ics(C11TOT,C22TOT,C12TOT,x0,y0)
 % squeezelines_ics2(C11TOT,C22TOT,C12TOT,x0,y0) %another option for initial conditions
-
-disp('And  move on to tensorlines now =============')
-disp('Cygwin')
+disp('==============================================================')    
+disp('And move on to squeezelines now =============')
+tenstic=tic;
 % modify directory to match where your executable is:
     !cp /cygdrive/c/Users/Rodrigo/OneDrive/transit/clcsgom/tensorline11.exe . 
     !tensorline11.exe
+% if using linux perhaps use:
+% ! /this/is/my/directory/tensorline11 .
 
-    disp('Now cleanLCS')
-    cleanLCS(dirr2)
+disp(['  it took ',num2str(toc(tenstic)/60),' min. to get squeezelines'])
+disp('==============================================================')    
+
+disp('Finally cleanLCS')
+cleanLCS(dirr2)
     
-disp('ALL RIGHT!!! everything should be ready, don''t forget to rm -f curve* if you''d like to delete txt files...  Next month now?')
+disp('ALL RIGHT!!! Everything should be ready. Do ''rm -f curve*'' if you''d like to delete txt files...')
 
 end %Tvec loop (usually only T=-7)
 disp(['Total time for this month ',num2str(toc(ticmonth)/60),' min.'])
+disp('===========================================================================================')    
+
 end %month loop
