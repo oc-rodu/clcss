@@ -14,7 +14,10 @@ lw=1.5; %linewidth for cLCS
 T2=-7;
 dirr='C:\Users\Rodrigo\Documents\Work\GoM\';      
 for monthnum=monthvec
+%choose one of the two following options:
 dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
+% dirr2=[dirr,'ode45',filesep,'fullyear'];
+
 load([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])%#ok
 lonmin=min(lonx0(:));%#ok
 latmin=min(latx0(:));%#ok

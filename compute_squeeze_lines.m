@@ -20,9 +20,9 @@ for monthnum=monthvec%1:12;
 disp('===========================================================================================')  
 disp(['Just began new month ',num2str(monthnum) ])
 ticmonth=tic;
-
+%choose one of the two following options:
 dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
-
+% dirr2=[dirr,'ode45',filesep,'fullyear'];
     
 % dirr2=[dirr,num2str(yearnum),'ode2\',num2str(monthnum)];
 % dirr2=pwd;
