@@ -19,7 +19,7 @@ load([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])%#ok
 
 m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin],'rectbox','on');
 z=log(sqrtlda2TOT/length(Tvec1));
-add_colored_squeezelines(dirr2,z,lw)
+add_colored_squeezelines(dirr2,z,lonx0,latx0,lw)
 % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
 m_coast('patch',0.55*[1 1 1],'edgecolor','black');
 % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
