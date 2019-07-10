@@ -20,15 +20,15 @@ dirr2=pwd;
 cd(dirr)
 
 try 
-load LCSclean%#ok6t
+aa=load('LCSclean');
 catch
    error('Could not find LCSclean.mat, run cleanLCS.m in this directory first')
 end
 
-Nxs0 = length(xs0);%#ok loaded xs0 from LCSclean
-Nys0 = length(ys0);%#ok
+Nxs0 = length(aa.xs0);
+Nys0 = length(aa.ys0);
 
-nnLCS=fieldnames(LCS);
+nnLCS=fieldnames(aa.LCS);
 
 [mm,nn]=size(z);
 hold on
@@ -42,13 +42,13 @@ for kk = 1:ind:length(nnLCS)/2
     indz=sub2ind([mm,nn],round(ys),round(xs));
 
     
-   xs = interp1((1:Nxs0)', xs0(:), xs(:)); % xs are the indices of x0/xs0 
-   ys = interp1((1:Nys0)', ys0(:), ys(:));  % ys are the indices of y0/ys0 
+   xs = interp1((1:Nxs0)', aa.xs0(:), xs(:)); % xs are the indices of x0/xs0 
+   ys = interp1((1:Nys0)', aa.ys0(:), ys(:));  % ys are the indices of y0/ys0 
 
    [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
    
 zs=z(indz);
-[x,y]=m_ll2xy(xs,ys);
+[x,y]=m_ll2xy(xs,ys); % comment this line if you are not using m_map to plot.
 h=colorline(x, y, zs,lw);
 uistack(h,'bottom');
 

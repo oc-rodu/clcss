@@ -112,10 +112,10 @@ colormap shadden
 
 note='to get average do e.g. lda2TOT/length(Tvec1)';
 %now save data
-save([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)]...
+save([dirr2,filesep,'TOT-yearly',num2str(-T2)]...
     ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 disp('just saved')
-disp([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])
+disp([dirr2,filesep,'TOT-yearly','-',num2str(-T2)])
 disp('with variables')
 whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 
