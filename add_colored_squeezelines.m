@@ -36,8 +36,8 @@ ind=1;
 for kk = 1:ind:length(nnLCS)/2
 
  
-    xs=LCS.(['xs',num2str(kk)]);
-    ys=LCS.(['ys',num2str(kk)]);
+    xs=aa.LCS.(['xs',num2str(kk)]);
+    ys=aa.LCS.(['ys',num2str(kk)]);
 
     indz=sub2ind([mm,nn],round(ys),round(xs));
 
