@@ -16,7 +16,7 @@ dirr=[pwd,filesep];
 load('mean_1994_2015') %load climatological velocity with variables: lon lat u v time 
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
-    if iscolumn(lon) %lon lat must be column vectors
+    if iscolumn(lon) %lon lat must be row vectors
     lon=lon.';
     end
     if iscolumn(lat)

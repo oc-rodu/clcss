@@ -2,7 +2,8 @@
 
 This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y   
 (paper is open access).
-If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com to let him know.
+
+If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com. You will be offered the opportunity to receive an ocassional email with major updates on the code. For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
 
 **Downloading velocity data from HyCOM**    
@@ -41,18 +42,17 @@ Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of cli
 
 **Computing monthly-mean Cauchy-Green Tensors**
 
-First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors. Future releases might allow for averaging CG tensors over an arbitrary period of time. 
+First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time.  
 
 See comments in meanC to adapt the code to read your velocity climatology. 
 
-meanC calls compute_C to compute each CG tensor. If you run out of memory or would like to use the parallel computing toolbox use compute_C_par instead (will need to modify line in meanC), which uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab; note this requires the parallel computing toolbox. If you don't have the parallel computing toolbox then change parfor --> for; see comments in compute_C.        
+meanC calls compute_C to compute each CG tensor. If you run out of memory or would like to use the parallel computing toolbox use compute_C_par instead (will need to modify line in meanC where compute_C is called).  compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool) in matlab; note this requires the parallel computing toolbox. If you don't have the parallel computing toolbox then use compute_C. Note that for small domains (order 1e3x1e3) compute_C might be faster.       
 
-Note that you will need to modify meanC to read your velocity (line 16).
-
-The code is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor), regardless of the type of integration loop being used (parfor or for). In the help for compute_C_par, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
+The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions (in spanish, translation to English pending) regarding this speedup, which may require some tweaking.
  
 ** Computing year-mean Cauchy-Green tensor **
-Routine meanC in the previous section can be adapted to compute the year-averaged CG tensor, but that will have to wait. For now, use meanC_year.
+
+If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.
 
 **Plotting the results—c\rho**
 
@@ -86,10 +86,11 @@ Once finished, you can plot the results with cLCScrho(monthvec). You will need t
 
 
 ** Acknowledgments **
-This repository includes code by R. Duran, F.J. Beron-Vera, J.M. Olascoaga and Florian Huhn. 
+This repository includes code by R. Duran, F.J. Beron-Vera, J.M. Olascoaga.
+tensorline.m was adapted by F. J. Beron-Vera from code in https://github.com/LCSETH/Elliptic_LCS_2D
 Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html   
 interparc.m is by John D'Errico see interparc_license.txt and  https://www.mathworks.com/matlabcentral/fileexchange/34874-interparc 
-Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping make it much more user friendly. 
+Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping improve usability. 
 
 
 **Regarding  computation times.**
@@ -97,7 +98,7 @@ For reference:
 With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, and within compute_C using interp3 (not ba_interp3) and N=1024, I can compute the monthly-mean CG tensors for all 12 months of the climatology in about 90 minutes. Note this is with matlab R2016b which had some speed improvements (like JIT compilation) relative to previous versions. 
 
 With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 in Gulf of Mexico) 
-computing the 12 C tensors for one month took about 33 min. on four processors (so it would take about 
+computing the 12 C-G tensors for one month took about 33 min. on four processors (so it would take about 
 6 hours for all 12 months). Computing cLCSs for one month with compute_squeeze_lines (which prepares 
 initial conditions, and then calls and runs the fortran code that computes cLCS ) took 90 min. This 
 means it would take about 18 hours to compute cLCSs (from the already-computed monthly-averaged CG 
