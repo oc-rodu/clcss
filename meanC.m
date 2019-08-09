@@ -154,13 +154,13 @@ end
 dirr2=[dirr,'ode45',filesep,'fullyear'];
 
 save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
-    ,'lonx0','latx0','lda2yearly','sqrtlda2yearly','T2','ftleyearly','C11yearly',...
-    'C22yearly','C12yearly','x0','y0','note','monthvec')
+    ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
+    'C22year','C12year','x0','y0','note','monthvec')
 disp('just saved')
 disp([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)])
 disp('with variables')
-whos('lonx0','latx0','lda2yearly','sqrtlda2yearly','T2','ftleyearly','C11yearly',...
-    'C22yearly','C12yearly','x0','y0','note','monthvec')
+whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
+    'C22year','C12year','x0','y0','note','monthvec')
 lb2
 disp(['finished meanC ' datestr(now)])
 lb2

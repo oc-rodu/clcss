@@ -29,7 +29,7 @@ subplot(3,4,monthi)
 % use next line if usng m_map
 % m_proj('lambert','long',[-97.6,-81.35],'lat',[18.2 30.5],'rectbox','on'); %full gulf  of Mexico, change lon lat if  you will use for different region
 
-% use next line if usng m_map
+% use next line if usng m_map and comment pcolor below
 % m_pcolor(lonx0,latx0,z)
 pcolor(lonx0,latx0,z)
 shading flat

@@ -1,16 +1,10 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C(lon,lat,u,v,T,tspan,save_dirr)
-disp([ ' ===================================================================== ';...
-    ' =============== compute_C began  ',datestr(now),' =============== ';...
-     ' ===================================================================== '])
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
-% lon = 1xNx    lat= 1xNy     u v in km/day  everything double
+% lon = 1xNx    lat= 1xNy, u v in km/day,  everything double
 % computes back in time (T is in days, should be negative) CG tensor 
 % initiatied at t0
-% lon = 1xNx    lat= 1xNy   tspan=1xNt  (or their transposes)
-% u v should be Ny x Nx x Nt units should be km/day 
-% everything should be double
-% t0 is the time at which integration starts, t0 \in tspan
+% t0 is the time at which integration starts, of course, needs t0 \in tspan
 % saves results in directory save_dirr
 % use following to compute quantities of interest from output
 % detC = C11.*C22 - C12.^2;
@@ -19,43 +13,41 @@ disp([ ' ===================================================================== '
 % ftle=log(lda2)/(2*abs(T));
 % see also compute_C_par which uses parallel integration
 
-
+disp([ ' ===================================================================== ';...
+    ' =============== compute_C began  ',datestr(now),' =============== ';...
+     ' ===================================================================== '])
 
 % grid
-%The higher the value of N the greater the resolution, 1024 is good for
-%the Gulf of Mexico which is roughly 1200x1600 km
+% The higher the value of N the greater the resolution, 1024 is good for
+% the Gulf of Mexico which is roughly 1200x1600 km
 N = 1024;
-% N=N*2; %this doubles the resolution of the C tensor, it will obviously be
-% slower to compute.
 
- lon0min = min(lon(:));                                                           % [deg]
- lon0max = max(lon(:));                                                           % [deg]
- lat0min = min(lat(:));                                                           % [deg]
- lat0max = max(lat(:));                                                           % [deg]
+% N=N*2; % this doubles the resolution of the C tensor, 
+% it will obviously be slower to compute. 
+
+ lon0min = min(lon(:)); % [deg]
+ lon0max = max(lon(:)); % [deg]
+ lat0min = min(lat(:)); % [deg]
+ lat0max = max(lat(:)); % [deg]
 
 
 lon_origin=lon0min; lat_origin=lat0min;
-% [x, y] = sph2xy(lambda, lambda0, theta, theta0)
 [x0min, y0min] = sph2xy(lon0min, lon_origin, lat0min, lat_origin);
 [x0max, y0max] = sph2xy(lon0max, lon_origin, lat0max, lat_origin);
-x0min = x0min*1e-3;                                                        % [km]
-y0min = y0min*1e-3;                                                        % [km]
-x0max = x0max*1e-3;                                                        % [km]
+x0min = x0min*1e-3;   % [km]
+y0min = y0min*1e-3;   % [km]
+x0max = x0max*1e-3;   % [km]
 y0max = y0max*1e-3;   % [km]
 
 [xspan, yspan] = sph2xy(lon, lon_origin, lat, lat_origin);
 xspan=xspan*1e-3; %[km]
 yspan=yspan*1e-3; %[km]
-% [xx, yy] = meshgrid(xspan,yspan);
-
-% xspan = x;
-% yspan = y;
 
 fac = (x0max-x0min)/abs(y0max-y0min);
-if fac > 1 %wider rather than tall
+if fac > 1 % wider rather than tall
    Nx0 = N;
    Ny0 = fix(N/fac);
-else %either taller or square
+else % either taller or square
    Ny0 = N;
    Nx0 = fix(N*fac);
 end
@@ -77,40 +69,41 @@ yNSWE0 = [Y0+dy0 Y0-dy0 Y0 Y0]; %initial positions +- deltay
 yNSWE0 = yNSWE0(:);
 
 
-% Cauchy-Green tensor
+% Prepare Cauchy-Green tensor computation
 t0=tspan(end);
 t = t0:sign(T)*.1:tspan(1); %[t0+T t0]; length(t0+T:t0),
-
-
 %Following 3 lines are for ode45 or ode23, not needed if using ode2 or some
 %other simple ode function
 options=odeset('RelTol',1e-6,'AbsTol',1e-6);
 tini=t(1);
 tend=t(end);
-
 tt=t(end)-t(1);
 disp(['Integration time limits are: ',num2str([tini tend]),...
     ', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
-% tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
 disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),...
     ', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
-% tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
-
-
-% whos t  u v xspan yspan tspan
 xyNSWE0=[xNSWE0;yNSWE0];
 
-% whos t xyNSWE0 u v xspan yspan tspan
+% Begin Cauchy-Green tensor computation
+
 tic
 
+% % can use lower order, variable step integrator if wanted, might be a bit
+% % faster:
 
 %          [~, xyNSWE] = ode23(@uv, ...
 %             [tini tend], xyNSWE0, ...
 %                 options, ...
 %            u, v, xspan, yspan, tspan);     
+
+% % can use lower order, fixed step integrator if wanted, might be a bit
+% % faster, see other odeX integrators in repo
+
+%     xyNSWE = ode3(@uv, ...
+%        t, xyNSWE0, ...
+%        u, v, xspan, yspan, tspan);
 % 
 % toc
-
 
    sol = ode45(@uv, ...
             [tini tend], xyNSWE0, ...
@@ -122,20 +115,11 @@ tic
 % disp(sol.stats)
 
 
-%     xyNSWE = ode3(@uv, ...
-%        t, xyNSWE0, ...
-%        u, v, xspan, yspan, tspan);
-% 
-% toc
-
-
-disp(['Integration took',num2str(toc/60),' min'])
+disp(['Integration for CG tensor took',num2str(toc/60),' min'])
 
 xNSWE=xyNSWE(end,1:size(xyNSWE,2)/2);
 yNSWE=xyNSWE(end,size(xyNSWE,2)/2+1:end);
    
-% xNSWE = xNSWE(:);
-% yNSWE = yNSWE(:);
 xN = xNSWE(1:Nxy0);
 xS = xNSWE(Nxy0+1:2*Nxy0);
 xW = xNSWE(2*Nxy0+1:3*Nxy0);
@@ -187,8 +171,8 @@ t = interp1(tspan, 1:length(tspan), t);
 
 t = repmat(t, [n 1]);
 
-% ba_interp3 is available in matlab's file exchange, and may accelerate
-% computations, but needs compiling. Try if interp3 below is too slow.
+% % ba_interp3 is available in matlab's file exchange, and may accelerate
+% % computations, but needs compiling. Try if interp3 below is too slow.
 % u = ba_interp3(u, x, y, t, 'cubic');
 % v = ba_interp3(v, x, y, t, 'cubic');
 

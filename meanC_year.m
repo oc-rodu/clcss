@@ -51,12 +51,14 @@ dirr2=[dirr,'ode45',filesep,'fullyear'];
 mkdir(dirr2)
 
 Tvec1=(T2:-2:-360)-1;
-lda2TOT=0;
-sqrtlda2TOT=0;
-ftleTOT=0;
-C11TOT=0;
-C22TOT=0;
-C12TOT=0;
+
+count_year=0;
+lda2year=0;
+sqrtlda2year=0;
+ftleyear=0;
+C11year=0;
+C22year=0;
+C12year=0;
 for Tind=1:length(Tvec1)
     T=Tvec1(Tind);
     iniday=abs(T); 
@@ -85,39 +87,44 @@ for Tind=1:length(Tvec1)
     disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
 
 
-% % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum 
+% % FTLE, rho, C, lambda_2 and their averaging. 
 detC = C11.*C22 - C12.^2;
 trC = C11 + C22;
-C11TOT=C11+C11TOT; 
-C22TOT=C22+C22TOT;
-C12TOT=C12+C12TOT;
 lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
 ftle=log(lda2)/(2*abs(T2));
-lda2TOT=lda2TOT+lda2;
-sqrtlda2TOT=sqrtlda2TOT+sqrt(lda2);
-ftleTOT=ftle+ftleTOT;
+
+lda2year=lda2+lda2year;
+sqrtlda2year=sqrtlda2year+sqrt(lda2);
+ftleyear=ftleyear+ftle;
+C11year=C11year+C11;
+C22year=C22year+C22;
+C12year=C12year+C12;
+count_year=count_year+1;
 
 
 end %ini day loop
 
 lb2
-disp(['Finished averaging CG, total time for full YEAR, it was ',num2str(toc(ticyear)/60),' minutes'])
+disp(['Finished averaging CG, total time for full YEAR, was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
 % comment if you don't want to plot
 figure
 [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
-pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
+pcolor(lonx0, latx0, log(lda2year/count_year))
 colormap shadden
 
-note='to get average do e.g. lda2TOT/length(Tvec1)';
-%now save data
-save([dirr2,filesep,'TOT-yearly',num2str(-T2)]...
-    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
+
+note='to get average do e.g. lda2year/year_count which should be the same as lda2year/length(Tvec1)';
+save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
+    ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
+    'C22year','C12year','x0','y0','note','Tvec1')
 disp('just saved')
-disp([dirr2,filesep,'TOT-yearly','-',num2str(-T2)])
+disp([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)])
 disp('with variables')
-whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
+whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
+    'C22year','C12year','x0','y0','note','Tvec1')
+
 
 lb2
 disp(['total time for climatological year was ',num2str(toc(ticyear)/60),' minutes'])
