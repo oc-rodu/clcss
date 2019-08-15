@@ -62,6 +62,8 @@ else %either taller or square
    Ny0 = N;
    Nx0 = fix(N*fac);
 end
+disp(['======= Your computational grid for CG is'...
+    ,num2str(Ny0),' by ',num2str(Nx0),' ======='])
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
 y0 = linspace(y0min, y0max, Ny0);
@@ -95,6 +97,10 @@ yNSWE0 = yNSWE0(:);
 % to use more than 12 processors you might something like
 % parpool('local',32) <-- this would be for 32 processors
 disp(['Nseg is ',num2str(Nseg)])
+% you will need Nxy0 to be divisible by Nseg 
+% use matlab's factor function to see how Nxy0 factors
+% and make sure Nseg is a mutiple of some of those factors
+% while remaining a factor of 2
 xNSWE0 = reshape(xNSWE0, [4*Nxy0/Nseg Nseg]);
 yNSWE0 = reshape(yNSWE0, [4*Nxy0/Nseg Nseg]);
 
@@ -136,11 +142,11 @@ tic
 % toc
 
 
-   sol = ode45(@uv, ...
+   [~, xyNSWE] = ode45(@uv, ...
             [tini tend], xyNSWE0, ...
                 options, ...
            u, v, xspan, yspan, tspan);        
-       xyNSWE=sol.y';
+%        xyNSWE=sol.y';
 % 
 % toc
 % disp(sol.stats)

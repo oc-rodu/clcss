@@ -92,8 +92,8 @@ for Tind=1:length(Tvec)
     lb2
 
     ticC=tic;
-    [C11,C22,C12,x0,y0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
-    
+    [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
+%     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
     disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
 
 
@@ -125,12 +125,6 @@ lb2
 disp(['Finished averaging CG, total time for full MONTH ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
 lb2
 
-% comment if you don't want to plot
-figure
-[lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
-pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
-colormap shadden
-
 note='to get monthly average do e.g. lda2TOT/length(Tvec1)';
 save([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)]...
     ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
@@ -139,10 +133,17 @@ disp([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])
 disp('with variables')
 whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 
+
+% comment if you don't want to plot
+figure
+% [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
+pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
+colormap shadden
+
 end %T loop
 end %month loop
 lb2
-disp(['total time for climatological year, months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
+disp(['total time for months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
 note{1}='to get average do e.g. lda2year/year_count';

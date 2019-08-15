@@ -79,11 +79,12 @@ for Tind=1:length(Tvec1)
     vmonth(iv)=0;
     
     umonth=umonth*86.4; % m/s --> km/day
-    vmonth=vmonth*86.4;
+    vmonth=vmonth*86.4;whi
     lb2
 
     ticC=tic;
-    [C11,C22,C12,x0,y0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
+    [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
+    %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
     disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
 
 
@@ -108,13 +109,6 @@ lb2
 disp(['Finished averaging CG, total time for full YEAR, was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
-% comment if you don't want to plot
-figure
-[lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
-pcolor(lonx0, latx0, log(lda2year/count_year))
-colormap shadden
-
-
 note='to get average do e.g. lda2year/year_count which should be the same as lda2year/length(Tvec1)';
 save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
@@ -125,6 +119,11 @@ disp('with variables')
 whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','Tvec1')
 
+% comment if you don't want to plot
+figure
+% [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
+pcolor(lonx0, latx0, log(lda2year/count_year))
+colormap shadden
 
 lb2
 disp(['total time for climatological year was ',num2str(toc(ticyear)/60),' minutes'])

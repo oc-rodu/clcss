@@ -51,6 +51,8 @@ else % either taller or square
    Ny0 = N;
    Nx0 = fix(N*fac);
 end
+disp(['======= Your computational grid for CG is'...
+    ,num2str(Ny0),' by ',num2str(Nx0),' ======='])
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
 y0 = linspace(y0min, y0max, Ny0);
@@ -105,11 +107,11 @@ tic
 % 
 % toc
 
-   sol = ode45(@uv, ...
+  [~, xyNSWE] = ode45(@uv, ...
             [tini tend], xyNSWE0, ...
                 options, ...
            u, v, xspan, yspan, tspan);        
-       xyNSWE=sol.y';
+%        xyNSWE=sol.y';
 % 
 % toc
 % disp(sol.stats)

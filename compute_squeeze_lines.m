@@ -1,69 +1,43 @@
 function compute_squeeze_lines(monthvec)
 % compute_squeeze_lines(monthvec)
-% LOAD averaged C-G, and then run tensorlines saving
-% results in current directory, next clean results 
-% and save them in mat with cleanLCS
-% this is the program you want to use to compute squeezelines
+% Load averaged C-G, and compute squeezelines
 % see also add_colored_squeezelines for plotting
 
 disp(datestr(now))
-
-
 T2vec=-7;
 % choose directory where you would like to save your results, for now it uses pwd  
 dirr=[pwd,filesep];
     
-load('mean_1994_2015','lon','lat') %load time from climatological velocity 
-
-
 for monthnum=monthvec%1:12;
 disp('===========================================================================================')  
-disp(['Just began new month ',num2str(monthnum) ])
+disp(['                         Just began new month ',num2str(monthnum) ])
 ticmonth=tic;
 %choose one of the two following options:
 dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
 % dirr2=[dirr,'ode45',filesep,'fullyear'];
     
-% dirr2=[dirr,num2str(yearnum),'ode2\',num2str(monthnum)];
 % dirr2=pwd;
 cd(dirr2)
-disp(dirr2)
 for T2=T2vec
-%     Tvec1=(T2:-2:-30);
-%     Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1
-%     T=Tvec(1);
-%     iniday=abs(T); 
-%     ddt=1;
-%     dataperday=1;
-%     timeindex=((iniday+T2+ddt)*dataperday:1:(iniday)*dataperday);
-%     tspan=time(timeindex); 
-%     t0=tspan(end);
+load([dirr2,filesep,'TOT-',...
+    num2str(monthnum),'-',num2str(-T2)],...
+    'C11TOT','C12TOT','C22TOT','x0','y0','Tvec1')
 
-load([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)],'C11TOT','C12TOT','C22TOT','x0','y0')
-% load([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)],'C11TOT','C12TOT','C22TOT','lonx0','latx0')
-% [x0, y0]=sph2xy(lonx0, min(lon), latx0, min(lat)); 
-% x0=x0*1e-3; %[km]
-% y0=y0*1e-3; %[km]
-
-disp('Finished loading  =============')
-disp('move on to ICs now  =============')
-squeezelines_ics(C11TOT,C22TOT,C12TOT,x0,y0)
-% squeezelines_ics2(C11TOT,C22TOT,C12TOT,x0,y0) %another option for initial conditions
-disp('==============================================================')    
-disp('And move on to squeezelines now =============')
-tenstic=tic;
-% modify directory to match where your executable is:
-    !cp /cygdrive/c/Users/Rodrigo/OneDrive/transit/clcsgom/tensorline11.exe . 
-    !tensorline11.exe
-% if using linux perhaps use:
-% ! /this/is/my/directory/tensorline11 .
-
-disp(['  it took ',num2str(toc(tenstic)/60),' min. to get squeezelines'])
-disp('==============================================================')    
-
-disp('Finally cleanLCS')
-cleanLCS(dirr2)
-disp('ALL RIGHT!!! Everything should be ready. Do ''rm -f curve*'' if you''d like to delete txt files...')
+N=length(Tvec1);
+C11=C11TOT/N;
+C22=C22TOT/N;
+C12=C12TOT/N;
+[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 150]);
+% whos pxt pyt
+% disp('Finally cleanLCS')
+% tic
+% LCS=cleanLCS(pxt,pyt);
+% toc
+save(['cLCS_',num2str(monthnum)],'pxt','pyt')
+disp('  Just saved cLCS in')
+disp(pwd)
+disp(['  Search for ','cLCS_',num2str(monthnum),'.mat with variables :']) 
+whos('pxt','pyt')
 
 end %Tvec loop (usually only T=-7)
 disp(['Total time for this month ',num2str(toc(ticmonth)/60),' min.'])
