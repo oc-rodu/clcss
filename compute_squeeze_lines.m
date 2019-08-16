@@ -6,7 +6,8 @@ function compute_squeeze_lines(monthvec)
 disp(datestr(now))
 T2vec=-7;
 % choose directory where you would like to save your results, for now it uses pwd  
-dirr=[pwd,filesep];
+dirr1='C:\Users\Rodrigo\OneDrive\transit\clcss';
+dirr=[dirr1,filesep];
     
 for monthnum=monthvec%1:12;
 disp('===========================================================================================')  

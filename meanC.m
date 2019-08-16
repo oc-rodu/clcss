@@ -94,7 +94,7 @@ for Tind=1:length(Tvec)
     ticC=tic;
     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
 %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
-    disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
+    disp(['    ===========    Total time for compute_C was: minutes = ',num2str(toc(ticC)/60),'    ===========    '])
 
 
 % % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum 
@@ -166,6 +166,3 @@ lb2
 disp(['finished meanC ' datestr(now)])
 lb2
 
-function lb2
-disp('====================================================')
-end

@@ -129,6 +129,3 @@ lb2
 disp(['total time for climatological year was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
-function lb2
-disp('====================================================')
-end

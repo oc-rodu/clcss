@@ -145,6 +145,3 @@ lb2
 disp(['total time year ',num2str(yearnum),' and months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
-function lb2
-disp('================================================')
-end

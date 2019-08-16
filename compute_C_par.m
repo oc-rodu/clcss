@@ -62,7 +62,7 @@ else %either taller or square
    Ny0 = N;
    Nx0 = fix(N*fac);
 end
-disp(['======= Your computational grid for CG is'...
+disp(['======= Your computational grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),' ======='])
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
