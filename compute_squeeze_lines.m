@@ -27,7 +27,7 @@ N=length(Tvec1);
 C11=C11TOT/N;
 C22=C22TOT/N;
 C12=C12TOT/N;
-[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 150]);
+[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 1500]);
 
 save(['cLCS_',num2str(monthnum)],'pxt','pyt')
 disp('  Just saved cLCS in')
