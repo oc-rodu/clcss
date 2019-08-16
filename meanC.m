@@ -139,21 +139,22 @@ figure
 % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
 pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
 colormap shadden
-
+title(num2str(monthnum))
+drawnow
 end %T loop
 end %month loop
 lb2
 disp(['total time for months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
-
-note{1}='to get average do e.g. lda2year/year_count';
-if numel(monthvec)~=12 && all(monthvec~=1:12)
+clear note
+note{1}='to get average do e.g. sqrtlda2year/year_count';
+if numel(monthvec)~=12 %&& all(monthvec~=1:12)
 warning('loop did not go through all 12 months, that is ok just check monthvec to see which months were averaged and saved under yearly-averaged-CG')
 note{2}='this is not a yearly average, see monthvec vector to check which months where averaged';
 end 
 
 dirr2=[dirr,'ode45',filesep,'fullyear'];
-
+mkdir(dirr2)
 save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','monthvec')
@@ -162,6 +163,14 @@ disp([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)])
 disp('with variables')
 whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','monthvec')
+
+figure
+% [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
+pcolor(lonx0, latx0, log(sqrtlda2year/year_count))
+colormap shadden
+title('yearly average')
+drawnow
+
 lb2
 disp(['finished meanC ' datestr(now)])
 lb2
