@@ -1,17 +1,17 @@
-function add_colored_squeezelines(dirr,z,lon0,lat0,varargin)
-% add_colored_squeezelines(dirr,z,lon0,lat0,marker_size)
-% using colorline(x, y, z)
-% use the minimum longitude and minimum latitude in your domain for lon0, lat0 
-% adds squeezelines found in dirr (LCSclean.mat) to current figure
+function add_colored_squeezelines(dirr,filename,z,lon0,lat0,varargin)
+% add_colored_squeezelines(dirr,name,z,lon0,lat0,marker_size)
+% loads LCS in file filename within directory dirr 
+%  adds squeezelines to current figure using colorline(x, y, z)
 % and plots them colored according to z which should be defined as a
-% function of x0 and y0. 
+% function of lon0 and lat0. 
 % z is usually cRHO
+%
 
 
 switch nargin
-    case 4
-        lw=1;%linewidth=1     
     case 5
+        lw=1;%linewidth=1     
+    case 6
         lw=varargin{1};
 end
 
@@ -20,20 +20,15 @@ dirr2=pwd;
 cd(dirr)
 
 try 
-aa=load('LCSclean');
+aa=load(filename);
 catch
-   error('Could not find LCSclean.mat, run cleanLCS.m in this directory first')
+   error(['Could not find mat file ',filename,' in ',dirr])
 end
 
-Nxs0 = length(aa.xs0);
-Nys0 = length(aa.ys0);
+nLCS = size(aa.pxt,2);
 
-nnLCS=fieldnames(aa.LCS);
-
-[mm,nn]=size(z);
-hold on
-ind=1;
-for kk = 1:ind:length(nnLCS)/2
+ind=1;%use ind>1 if you want to skip plotting come cLCS
+for kk = 1:ind:nLCS
 
  
     xs=aa.LCS.(['xs',num2str(kk)]);

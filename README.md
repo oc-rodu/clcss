@@ -10,21 +10,25 @@ For the most recent updates please check for commits at https://bitbucket.org/ro
 
 **Downloading velocity data from HyCOM**    
 
+First some cautions:
+
+* Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields can seriously complicate the process of creating a climatology.
+
+* Save all fields for a year in the same file, just reading thousands of files can take hours. It is best to save one full year of data in one file. 
+
 
 The code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global.
 Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis
 Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
-Once you have the 22 years of data, you still need to create the climatology, see compute_vel_climatology.m for an example. Note if your arrays are too large the strategy used in this example may run out of memory, in that case use a for loop to add each year. 
+Once you have the 22 years of data, you still need to create the climatology, see compute_vel_climatology.m for an example. Note if your arrays are too large, or if you are using many years, the strategy used in this example may run out of memory, in that case use see  compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast. 
 
-NOTE: when downloading the velocity, try to avoid downloading one file per day, becuase it will take very long to read so many files. It is better to save one full year in one netcdf or mat file.    
-
-Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. If you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: 
-"download_hycom_global_reanalysis_manually.docx" within this repository. 
+Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx" within this repository. 
 
 ** Creating the velocity climatology**     
 
 The process is as follows:
-1) Make sure you have one velocity field per day (could be more frequent but perhaps unnecessary), and at least 360 days in each year. You may need to interpolate in time if you have time gaps.
+1) Make sure you have one velocity field per day, and at least 360 days in each year. You may need to interpolate in time if you have time gaps.
+
 2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. See compute_vel_climatology.m for an example that works with data from get_hycom_global.m 
 
 The climatology should be 360 days long if you used one velocity per day and 360 days in the year.

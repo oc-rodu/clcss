@@ -28,11 +28,7 @@ C11=C11TOT/N;
 C22=C22TOT/N;
 C12=C12TOT/N;
 [pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 150]);
-% whos pxt pyt
-% disp('Finally cleanLCS')
-% tic
-% LCS=cleanLCS(pxt,pyt);
-% toc
+
 save(['cLCS_',num2str(monthnum)],'pxt','pyt')
 disp('  Just saved cLCS in')
 disp(pwd)
