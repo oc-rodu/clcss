@@ -9,7 +9,7 @@ function cLCScrho(monthvec)
 %     cLCScrho(kk)
 % end
 cx=[0 1];
-lw=1.5; %linewidth for cLCS
+lw=1; %linewidth for cLCS
 T2=-7;
 dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec

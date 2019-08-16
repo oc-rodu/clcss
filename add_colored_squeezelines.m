@@ -52,6 +52,6 @@ uistack(h,'bottom');
 
 end
 drawnow
-disp('             Done adding squeezelines ...       =====================')
+disp('             Done  adding squeezelines ...       ====================')
 disp(datestr(now))
 cd(dirr2)
