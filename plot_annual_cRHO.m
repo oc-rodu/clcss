@@ -7,7 +7,7 @@
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
 figure
 monthi=1;
-cx=[0.4 1.3];
+cx=[0.1 1.3];
 T2=-7;
 
 % choose directory where you would like to save your results, for now it uses pwd 
