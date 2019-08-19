@@ -112,12 +112,12 @@ lb2
 note='to get average do e.g. sqrtlda2year/year_count which should be the same as lda2year/length(Tvec1)';
 save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
-    'C22year','C12year','x0','y0','note','Tvec1')
+    'C22year','C12year','x0','y0','note','Tvec1','count_year')
 disp('just saved')
 disp([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)])
 disp('with variables')
 whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
-    'C22year','C12year','x0','y0','note','Tvec1')
+    'C22year','C12year','x0','y0','note','Tvec1','count_year')
 
 
 

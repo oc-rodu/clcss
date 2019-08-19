@@ -1,14 +1,13 @@
 function add_colored_squeezelines(dirr,filename,z,x0,y0,lon0,lat0,varargin)
-% add_colored_squeezelines(dirr,name,z,lon0,lat0,marker_size)
+% add_colored_squeezelines(dirr,filename,z,x0,y0,lon0,lat0,linewidth)
 % loads LCS in file filename within directory dirr 
-%  adds squeezelines to current figure using colorline
-% and plots them colored according to z which should be defined as a
-% function of x0 and y0. 
-% z is usually cRHO
-%
+% adds squeezelines to current figure using colorline.m
+% plotting them colored according to z which should be defined as a
+% function of x0 and y0.  z is usually cRHO
+% see also add_squeezelines
 disp('             Begin adding squeezelines ...      =====================')
 disp(datestr(now))
-
+hold on
 switch nargin
     case 7
         lw=1;%linewidth=1     
