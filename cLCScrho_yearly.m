@@ -1,5 +1,5 @@
 % cLCScrho_yearly
-cx=[0 1];
+cx=[0.1 1];
 lw=1.5; %linewidth for cLCS
 T2=-7;
 dirr2=pwd;%will need to adapt this directory

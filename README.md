@@ -71,14 +71,16 @@ If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG 
 
 Once the monthly-averaged CG tensors have been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO.  You might want to use the m_map toolbox by Rich Pawlowicz for plotting, see comments in plot_annual_cRHO. A similar plotting routine will be needed to plot the yearly-averaged c\rho.
 
-**Computing LCS from the time-averaged Cauchy-Green Tensors**
-Run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. 
+**Computing cLCS**
+Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default = [0 2500]) determines the length of your squeezeline.
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
-Once finished, you can plot the results with cLCScrho(monthvec). You will need to add the directory where all them month directories are in line 15. You will also have to set some values to match your domain in line 20 (uses m_map toolbox). Also, in add_colored_squeezelines.m you will need to pass lon0,lat0 which are some longitude and latitude in your domain. 
+Once finished, you can plot the results with cLCScrho(monthvec). You will need to add the directory where all the month directories are in line 15.  
+
+You can also use add_colored_squeezelines.m and add_squeezelines.m to add squeezelines to any plot. The former plots squeezelines with color indicating the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines.
 
 
 ** Acknowledgments **
