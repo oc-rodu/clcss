@@ -92,7 +92,7 @@ and added upon by RD.
 
 Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html  
  
-Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), for testing the code, and helping improve usability. 
+Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. 
 
 
 ** Regarding  computation times and resolution for LCS computation **
@@ -105,8 +105,7 @@ computing the 12 C-G tensors for one month took about 33 min. on four processors
 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
 
 N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a model resolution of 4km, there was no improvement when the resolution was doubled (see appendix of paper). For a region of 4000x6000 km  and an ocean-model resolution of 9km, N=2*N; in compute_C worked fine. The velocity was 954x526 points (longitude x latitude) and N=2*N rsulted in a computational grid of 2048x1136, using 12 processors and Nseg=32 within compute_c_par and Matlab 2013a, each CG tensor took about 3 minutes, a full month (12 CG tensors) took 36 minutes.
-The same computation on Matlab 2018a took about the same time so it does not seem that JIT compilation (introduced in 2015b) makes a big difference, at least not over a sinle month (subsequent months may be faster).
+The same computation on Matlab 2018a took about the same time so it does not seem that JIT compilation (introduced in 2015b) makes a big difference, at least not over a single month (subsequent months may be faster as the code is reused).
 
-Computing cLCSs for one month with compute_squeeze_lines (which prepares initial conditions, and then calls and runs the fortran code that computes cLCS ) took 90 min. This means it would take about 18 hours to compute cLCSs (from the already-computed monthly-averaged CG tensors) for 12 months, if using one processor. However, compute_squeeze_lines can be run on different matlab instances at same time to reduce computation time (as in parallel when more than one core is available).  
-
+Computing cLCSs for one month with compute_squeeze_lines usually takes 1-10 minutes. 
 

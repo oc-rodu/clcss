@@ -4,6 +4,8 @@ function add_colored_squeezelines(dirr,filename,z,x0,y0,lon0,lat0,varargin)
 % adds squeezelines to current figure using colorline.m
 % plotting them colored according to z which should be defined as a
 % function of x0 and y0.  z is usually cRHO
+% lon0 and lat0 is just some longitude and latitude in your domain
+% it is used to transform x y to lon lat
 % see also add_squeezelines
 disp('             Begin adding squeezelines ...      =====================')
 disp(datestr(now))
