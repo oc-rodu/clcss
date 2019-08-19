@@ -1,6 +1,6 @@
 function cLCScrho(monthvec)
 % cLCScrho(monthvec)
-% this now plots cLCS colores with cRHO
+% this  plots cLCS colores with cRHO
 % change directory so dirr matches where you monthly directories are (line 15)
 % monthvec is a vector of all months for which you want to plot cLCS
 % colored by crho.
@@ -8,14 +8,13 @@ function cLCScrho(monthvec)
 % for kk=1:12
 %     cLCScrho(kk)
 % end
+% see also crho
 cx=[0.1 1];
-lw=1; %linewidth for cLCS
+lw=1; %linewidth for cLCS, might want to adjust
 T2=-7;
 dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec
-%choose one of the two following options:
 dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
-% dirr2=[dirr,'ode45',filesep,'fullyear'];
 
 load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
     num2str(-T2)])%#ok

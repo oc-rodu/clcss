@@ -20,20 +20,21 @@ First some cautions:
 The code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global.
 Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis
 Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
-Once you have the 22 years of data, you still need to create the climatology, see compute_vel_climatology.m for an example. Note if your arrays are too large, or if you are using many years, the strategy used in this example may run out of memory, in that case use see  compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast. 
 
 Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx" within this repository. 
 
 ** Creating the velocity climatology**     
+Once you have several years of data, you will need to create the velocity climatology. Two examples are provided, but if you prefer to compute it with you own code, the process is described below. 
 
-The process is as follows:
-1) Make sure you have one velocity field per day, and at least 360 days in each year. You may need to interpolate in time if you have time gaps.
+The code in compute_vel_climatology.m is an example that works with the data downloaded with get_hycom_global.m. However, if your arrays are too large, or if you are using many years, the strategy used in compute_vel_climatology.m may run out of memory, in that case see  compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast and works with large data sets. 
 
-2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. See compute_vel_climatology.m for an example that works with data from get_hycom_global.m 
 
-The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
+The process to compute the climatology is as follows:
+1) Make sure you have one velocity field per day, and at least 360 days in each year. You may need to interpolate in time if you have time gaps in some years.
 
-Example, for data between 1993 and 2005, you average:
+2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
+
+For example, if your data spans years 1993 to 2005, average:
 
 Jan 1, 1993
 
@@ -45,8 +46,7 @@ Jan 1, 1995
 
 Jan 1, 2005
 
-to get the first day of climatology. 
-Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology and so on.
+to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology, and so on.
 
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
@@ -69,7 +69,10 @@ If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG 
 
 **Plotting the results—c\rho**
 
-Once the monthly-averaged CG tensors have been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO.  You might want to use the m_map toolbox by Rich Pawlowicz for plotting, see comments in plot_annual_cRHO. A similar plotting routine will be needed to plot the yearly-averaged c\rho.
+Once the monthly-averaged CG tensors have been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO which plots cRHO for all 12 months. You can also plot crho for individual months using crho(monthnum), use crho(1:12) to plot crho for all 12 months, each month in an individual figure.
+I recommend using m_map toolbox by Rich Pawlowicz for plotting, see comments in plot_annual_cRHO. 
+
+Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
@@ -78,9 +81,9 @@ compute_squeeze_lines will call the code to compute squeezelines which is squeez
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
-Once finished, you can plot each month with cLCScrho(monthvec). You will need to add the correct directory for where your CG tensors are found in line 15.  
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec). You will need to add the correct directory for where your CG tensors are found in line 15.  
 
-plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y  you will need to add your directory in line 5.
+plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data, you will need to add your directory in line 5.
 
 You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using m_map. 
 
