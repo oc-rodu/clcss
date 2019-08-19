@@ -78,9 +78,13 @@ compute_squeeze_lines will call the code to compute squeezelines which is squeez
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
-Once finished, you can plot the results with cLCScrho(monthvec). You will need to add the directory where all the month directories are in line 15.  
+Once finished, you can plot each month with cLCScrho(monthvec). You will need to add the correct directory for where your CG tensors are found in line 15.  
 
-You can also use add_colored_squeezelines.m and add_squeezelines.m to add squeezelines to any plot. The former plots squeezelines with color indicating the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines.
+plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y  you will need to add your directory in line 5.
+
+You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using m_map. 
+
+If you are not using m_map to plot, and would like to plot in lon lat directly, use add_squeezelines_lonlat.m and add_colored_squeezelines_lonlat.m
 
 
 ** Acknowledgments **
