@@ -81,8 +81,10 @@ case 'regular'
         % get ICs option 2 use a regular grid
         minx=min(xi(:));
         maxx=max(xi(:));
-        x0=linspace(minx,maxx,50);
-        y0=linspace(minx,maxx,50);
+        miny=min(yi(:));
+        maxy=max(yi(:));
+        x0=linspace(minx,maxx,75);
+        y0=linspace(miny,maxy,75);
         [x0,y0]=meshgrid(x0,y0);
 end
 
