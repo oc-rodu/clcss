@@ -4,7 +4,7 @@ function add_squeezelines(dirr,filename,lon0,lat0,varargin)
 % adds squeezelines to current figure plotting them in black
 % lon0 and lat0 is just some longitude and latitude in your domain
 % it is used to transform x y to lon lat
-% see also add_colored_squeezelines.m
+% see also add_colored_squeezelines.m add_squeezelines_lonlat
 disp('             Begin adding squeezelines ...      =====================')
 disp(datestr(now))
 
@@ -38,8 +38,7 @@ for kk = 1:ind:nLCS
 
 [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
    
-% zs=z(indz);
-[x,y]=m_ll2xy(xs,ys); % comment this line if you are not using m_map to plot.
+[x,y]=m_ll2xy(xs,ys); 
 h=plot(x, y,'k','LineWidth',lw);
 uistack(h,'bottom');
 

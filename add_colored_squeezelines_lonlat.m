@@ -6,7 +6,7 @@ function add_colored_squeezelines_lonlat(dirr,filename,z,x0,y0,lon0,lat0,varargi
 % function of x0 and y0.  z is usually cRHO
 % lon0 and lat0 is just some longitude and latitude in your domain
 % it is used to transform x y to lon lat
-% see also add_squeezelines
+% see also add_squeezelines add_colored_squeezelines
 disp('             Begin adding squeezelines ...      =====================')
 disp(datestr(now))
 hold on
@@ -35,12 +35,6 @@ for kk = 1:ind:nLCS
  
     xs=aa.pxt(:,kk);
     ys=aa.pyt(:,kk);
-
-%     indz=sub2ind([mm,nn],round(ys),round(xs));
-% 
-%     
-%    xs = interp1((1:Nxs0)', aa.xs0(:), xs(:)); % xs are the indices of x0/xs0 
-%    ys = interp1((1:Nys0)', aa.ys0(:), ys(:));  % ys are the indices of y0/ys0 
 
 zs=interp2(x0,y0,z,xs,ys);% get crho along cLCS
 
