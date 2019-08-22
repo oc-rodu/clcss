@@ -8,7 +8,7 @@ function crho(monthvec)
 %     crho(kk)
 % end
 
-cx=[0.1 1.3plot];
+cx=[0.1 1.3];
 T2=-7;
 dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec
