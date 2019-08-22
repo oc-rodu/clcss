@@ -1,4 +1,4 @@
-edit startupfunction compute_squeeze_lines(monthvec)
+function compute_squeeze_lines(monthvec)
 % compute_squeeze_lines(monthvec)
 % Load averaged C-G, and compute squeezelines
 % see also add_colored_squeezelines for plotting

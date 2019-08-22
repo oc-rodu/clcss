@@ -138,6 +138,7 @@ whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C2
 figure
 % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
 pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
+shading flat
 colormap shadden
 title(num2str(monthnum))
 drawnow
@@ -166,7 +167,8 @@ whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
 
 figure
 % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
-pcolor(lonx0, latx0, log(sqrtlda2year/year_count))
+pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
+shading flat
 colormap shadden
 title('yearly average')
 drawnow

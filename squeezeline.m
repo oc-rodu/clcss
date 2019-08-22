@@ -84,8 +84,8 @@ case 'regular'
         miny=min(yi(:));
         maxy=max(yi(:));
         Nkm=20; % get a squeezeline every 5km; modify this if you like.
-        Nx=round((maxx-minxx)/Nkm);
-        Ny=round((maxy-minxy)/Nkm);
+        Nx=round((maxx-minx)/Nkm);
+        Ny=round((maxy-miny)/Nkm);
         x0=linspace(minx,maxx,Nx);
         y0=linspace(miny,maxy,Ny);
         [x0,y0]=meshgrid(x0,y0);
