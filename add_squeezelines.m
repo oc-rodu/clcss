@@ -28,21 +28,18 @@ end
 nLCS = size(aa.pxt,2);
 
 ind=1; % use ind>1 if you want to skip plotting come cLCS
-for kk = 1:ind:nLCS
+xx=aa.pxt;
+yy=aa.pyt;
+parfor kk = 1:ind:nLCS
+    xs=xx(:,kk);
+    ys=yy(:,kk);
 
- 
-    xs=aa.pxt(:,kk);
-    ys=aa.pyt(:,kk);
-
-
-
-[xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
-   
-[x,y]=m_ll2xy(xs,ys); 
-h=plot(x, y,'k','LineWidth',lw);
-uistack(h,'bottom');
-
+    [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
+    plot(xs, ys,'k','LineWidth',lw)
+%     h=plot(xs, ys,'k','LineWidth',lw);
+%     uistack(h,'bottom');
 end
+
 drawnow
 disp('             Done  adding squeezelines ...       ====================')
 disp(datestr(now))

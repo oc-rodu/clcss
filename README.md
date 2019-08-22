@@ -82,6 +82,7 @@ There are two options for the tensorline initial conditions, select on within sq
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
+
 Once finished, you can plot cLCS for each month with cLCScrho(monthvec). You will need to add the correct directory for where your CG tensors are found in line 15.  
 
 plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data, you will need to add your directory in line 5.
@@ -90,6 +91,7 @@ You can also add squeezelines to any plot you create by using add_colored_squeez
 
 If you are not using m_map to plot, and would like to plot in lon lat directly, use add_squeezelines_lonlat.m and add_colored_squeezelines_lonlat.m
 
+Note: all plotting routines call one of add_squeezelines*. These routines can be slow as they interpolate (when using colored squeezeline) and plot one squeezeline at a time. Try using the parallel computing toolbox to accelerate the process (specially when using  add_colored_squeezelines.m and add_colored_squeezelines_lonlat.m). Just start a parpool or a matlabpool (depending on your Matlab version) and plot.
 
 ** Acknowledgments **
 Regarding funding, please see acknowledgments in https://www.nature.com/articles/s41598-018-23121-y

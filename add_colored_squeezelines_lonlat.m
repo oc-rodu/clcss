@@ -30,19 +30,23 @@ end
 nLCS = size(aa.pxt,2);
 
 ind=1; % use ind>1 if you want to skip plotting come cLCS
-for kk = 1:ind:nLCS
+xx=aa.pxt;
+yy=aa.pyt;
+parfor kk = 1:ind:nLCS
+    xs=xx(:,kk);
+    ys=yy(:,kk);
+%     xs=aa.pxt(:,kk);
+%     ys=aa.pyt(:,kk);
 
- 
-    xs=aa.pxt(:,kk);
-    ys=aa.pyt(:,kk);
+    zs=interp2(x0,y0,z,xs,ys);% get crho along cLCS
 
-zs=interp2(x0,y0,z,xs,ys);% get crho along cLCS
-
-[xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
+    [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
    
 
-h=colorline(xs, ys, zs,lw);
-uistack(h,'bottom');
+    [x,y]=m_ll2xy(xs,ys);
+    colorline(x, y, zs,lw);
+% h=colorline(x, y, zs,lw);
+% uistack(h,'bottom');
 
 end
 drawnow
