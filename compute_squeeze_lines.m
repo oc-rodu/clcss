@@ -1,4 +1,4 @@
-function compute_squeeze_lines(monthvec)
+edit startupfunction compute_squeeze_lines(monthvec)
 % compute_squeeze_lines(monthvec)
 % Load averaged C-G, and compute squeezelines
 % see also add_colored_squeezelines for plotting
@@ -28,7 +28,7 @@ N=length(Tvec1);
 C11=C11TOT/N;
 C22=C22TOT/N;
 C12=C12TOT/N;
-[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 2500]);
+[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 200]);
 
 save(['cLCS_',num2str(monthnum)],'pxt','pyt')
 disp('  Just saved cLCS in')

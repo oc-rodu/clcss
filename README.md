@@ -76,7 +76,8 @@ Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default = [0 2500]) determines the length of your squeezeline.
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default = [0 200]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. 
+There are two options for the tensorline initial conditions, select on within squeezeline (lines 43-44).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 

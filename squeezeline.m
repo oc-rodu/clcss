@@ -9,11 +9,11 @@ function [pxt,pyt] = squeezeline(C11,C12,C22,xi,yi,ArcLength,options)
 % to get squeezelines in lon lat do
 % [pxt2,pyt2]=xy2sph(pxt*1e3, min(lon0), pyt*1e3, min(lat0));
 % One can choose how to get initial conditions for squeezeline integration
-% choose one case lines 39-40
+% choose one case in line 43-44
 %
 %  Alireza Hadjighasem 2018
 %  $Revision: 1.1 $  $Date: 20-Dec-2018 13:52:34 $ $Francisco J. Beron-Vera $
-%  modified by R. Duran -- July, 2019.
+%  modified by R. Duran -- July-August 2019.
 disp([ ' ===================================================================== ';...
     ' ============== squeezeline began  ',datestr(now),' ============== ';...
      ' ===================================================================== '])
@@ -40,8 +40,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-casse='regular';
-% casse='maxlda2';
+casse='regular'; % regular grid of ICs
+% casse='maxlda2'; % seed ICs at lambda_2 maxima
 switch casse
     case 'maxlda2'
         % get ICs - within Nxb x Nyb boxes option 1 use lda2 maxima
@@ -78,13 +78,16 @@ switch casse
 %         plot(x0,y0,'k.','MarkerSize',12)
 
 case 'regular' 
-        % get ICs option 2 use a regular grid
+        % get ICs option 2, use a regular grid
         minx=min(xi(:));
         maxx=max(xi(:));
         miny=min(yi(:));
         maxy=max(yi(:));
-        x0=linspace(minx,maxx,75);
-        y0=linspace(miny,maxy,75);
+        Nkm=20; % get a squeezeline every 5km; modify this if you like.
+        Nx=round((maxx-minxx)/Nkm);
+        Ny=round((maxy-minxy)/Nkm);
+        x0=linspace(minx,maxx,Nx);
+        y0=linspace(miny,maxy,Ny);
         [x0,y0]=meshgrid(x0,y0);
 end
 

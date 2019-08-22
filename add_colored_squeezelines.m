@@ -3,9 +3,9 @@ function add_colored_squeezelines(dirr,filename,z,x0,y0,lon0,lat0,varargin)
 % loads LCS in file filename within directory dirr 
 % adds squeezelines to current figure using colorline.m
 % plotting them colored according to z which should be defined as a
-% function of x0 and y0.  z is usually cRHO
-% lon0 and lat0 is just some longitude and latitude in your domain
-% it is used to transform x y to lon lat
+% function of x0 and y0.  z is usually cRHO=cRHO(x0,y0)
+% lon0 and lat0 is just some longitude and latitude value (one number) in your domain
+% it is used to transform x y to lon lat. For example, use lon0=min(lonx0(:)); lat0=min(latx0(:)); 
 % see also add_squeezelines add_colored_squeezelines_lonlat add_squeezelines_lonlat
 disp('             Begin adding squeezelines ...      =====================')
 disp(datestr(now))
@@ -29,7 +29,7 @@ end
 
 nLCS = size(aa.pxt,2);
 
-ind=1;%use ind>1 if you want to skip plotting come cLCS
+ind=1; % use ind>1 if you want to skip plotting come cLCS
 for kk = 1:ind:nLCS
 
  

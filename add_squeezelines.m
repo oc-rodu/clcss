@@ -2,9 +2,9 @@ function add_squeezelines(dirr,filename,lon0,lat0,varargin)
 % add_squeezelines(dirr,filename,lon0,lat0,linewidth)
 % loads LCS in file filename within directory dirr 
 % adds squeezelines to current figure plotting them in black
-% lon0 and lat0 is just some longitude and latitude in your domain
-% it is used to transform x y to lon lat
-% see also add_colored_squeezelines.m add_squeezelines_lonlat
+% lon0 and lat0 is just some longitude and latitude value (one number) in your domain
+% it is used to transform x y to lon lat. For example, use lon0=min(lonx0(:)); lat0=min(latx0(:)); 
+% see also add_colored_squeezelines.m add_squeezelines_lonlat add_colored_squeezelines_lonlat
 disp('             Begin adding squeezelines ...      =====================')
 disp(datestr(now))
 
@@ -27,7 +27,7 @@ end
 
 nLCS = size(aa.pxt,2);
 
-ind=1;%use ind>1 if you want to skip plotting come cLCS
+ind=1; % use ind>1 if you want to skip plotting come cLCS
 for kk = 1:ind:nLCS
 
  
