@@ -1,8 +1,10 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C(lon,lat,u,v,T,tspan,save_dirr)
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
-% lon = 1xNx    lat= 1xNy, u v in km/day,  everything double
-% computes back in time (T is in days, should be negative) CG tensor 
+% lon = 1xNx    lat= 1xNy everything double
+% tspan=1xNt  
+% u v should be Ny x Nx x Nt units should be km/day 
+% computes back in time (T is in days, should be negative) Cauchy-Green tensor 
 % initiatied at t0
 % t0 is the time at which integration starts, of course, needs t0 \in tspan
 % saves results in directory save_dirr

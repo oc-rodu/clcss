@@ -48,6 +48,8 @@ Jan 1, 2005
 
 to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology, and so on.
 
+The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs
+
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
 
@@ -55,9 +57,11 @@ First step (once the velocity climatology has been obtained), is to use meanC to
 
 See comments in meanC to adapt the code to read your velocity climatology. 
 
-Note that by changing monthvec whitin meanC, you can compute averages over certain months only, rather than the full yearly average that is computed when monthvec=1:12; 
+Note that by changing monthvec whitin meanC, you can compute averages over certain months only, rather than the full yearly average that is computed when monthvec=1:12 (default).
 
-meanC calls compute_C to compute each CG tensor. If you run out of memory or would like to use the parallel computing toolbox use compute_C_par instead. You will need to modify line in meanC where compute_C is called, to call compute_C_par.  
+meanC calls compute_C to compute each CG tensor. If you run out of memory or would like to use the parallel computing toolbox use compute_C_par instead. You will need to modify line in meanC where compute_C is called, to call compute_C_par instead.  
+
+Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points per velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine according to our sensitivity tests. However, if you believe N=1024 is a good resolution, you might want to test that your results do not change with N=2048. 
 
 compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool, or help matlabpool in older versions) in matlab; note this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster.      
 
@@ -76,16 +80,15 @@ Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default = [0 200]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. 
-There are two options for the tensorline initial conditions, select on within squeezeline (lines 43-44).
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 200]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, select on within squeezeline (lines 43-44).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
 
-Once finished, you can plot cLCS for each month with cLCScrho(monthvec). You will need to add the correct directory for where your CG tensors are found in line 15.  
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 15.  
 
-plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data, you will need to add your directory in line 5.
+plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. If not in cLCSs directory, you will need to add your directory in line 5.
 
 You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using m_map. 
 

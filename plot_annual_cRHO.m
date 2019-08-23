@@ -11,7 +11,8 @@ cx=[0.1 1.3];
 T2=-7;
 
 % choose directory where you would like to save your results, for now it uses pwd 
-dirr=[pwd,filesep];  
+dirr1=pwd;
+dirr=[dirr1,filesep];  
 
 
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] 

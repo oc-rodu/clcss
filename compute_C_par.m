@@ -4,8 +4,10 @@ disp([ ' =======================================================================
     ' =============== compute_C_par began  ',datestr(now),' =============== ';...
      ' ========================================================================= '])
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C_par(lon,lat,u,v,T,tspan,save_dirr)
-% lon = 1xNx    lat= 1xNy     u v in km/day  everything double
-% 
+% lon = 1xNx    lat= 1xNy everything double
+% tspan=1xNt  
+% u v should be Ny x Nx x Nt units should be km/day 
+%
 % Nota que cada component de la velocidad se supone que esta
 % arreglada tridimensionalmenete: Ny x Nx x Nt.  Al menos diariamente.  Un
 % paso de tiempo de 0.1 dias funciona bien con Runge-Kutta.  Pero mejor es
@@ -26,7 +28,8 @@ disp([ ' =======================================================================
 
 % grid
 %The higher the value of N the greater the resolution, 1024 is good for
-%the Gulf of Mexico which is roughly 1200x1600 km
+%the Gulf of Mexico which is roughly 1200x1600 km with a velocity of 4km
+%resolution and 
 N = 1024;
 % N=N*2; %this doubles the resolution of the C tensor, it will obviously be
 % slower to compute.
