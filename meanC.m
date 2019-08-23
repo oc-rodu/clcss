@@ -140,6 +140,7 @@ figure
 pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
 shading flat
 colormap shadden
+colorbar
 title(num2str(monthnum))
 drawnow
 end %T loop
@@ -170,6 +171,7 @@ figure
 pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
 shading flat
 colormap shadden
+colorbar
 title('yearly average')
 drawnow
 

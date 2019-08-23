@@ -43,8 +43,7 @@ parfor kk = 1:ind:nLCS
     [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
    
 
-    [x,y]=m_ll2xy(xs,ys);
-    colorline(x, y, zs,lw);
+  colorline(xs, ys, zs,lw);
 % h=colorline(x, y, zs,lw);
 % uistack(h,'bottom');
 

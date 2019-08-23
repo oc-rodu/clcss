@@ -6,7 +6,8 @@ disp(datestr(now))
 
 T2vec=-7;
 % choose directory where you would like to save your results, for now it uses pwd  
-dirr=[pwd,filesep];
+dirr1=pwd;
+dirr=[dirr1,filesep];
     
 disp('===========================================================================================')  
 disp('                         Just began yearly cLCS ')
@@ -23,7 +24,7 @@ N=length(Tvec1);
 C11=C11TOT/N;
 C22=C22TOT/N;
 C12=C12TOT/N;
-[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 2500]);
+[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 200]);
 
 save('cLCS_yearly','pxt','pyt')
 disp('  Just saved cLCS in')

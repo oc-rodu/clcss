@@ -128,8 +128,10 @@ lb2
 % comment if you don't want to plot
 figure
 % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
-pcolor(lonx0, latx0, log(sqrtlda2year/year_count))
+pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
+shading flat
 colormap shadden
+colorbar
 title('yearly average')
 drawnow
 
