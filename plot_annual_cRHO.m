@@ -7,7 +7,8 @@
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
 figure
 monthi=1;
-cx=[0.1 1.3];
+cx=[0.1 1.3];% I suggest  that values of 0.4 are visualized in light green so
+% values less than 0.4 are blanked
 T2=-7;
 
 % choose directory where you would like to save your results, for now it uses pwd 

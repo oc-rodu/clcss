@@ -9,7 +9,8 @@ function cLCScrho(monthvec)
 %     cLCScrho(kk)
 % end
 % see also crho
-cx=[0.1 1];
+cx=[0.2 1];% i suggest  that values of 0.4 are visualized in light green so
+% values less than 0.4 are blanked
 lw=1; %linewidth for cLCS, might want to adjust
 T2=-7;
 % 

@@ -17,6 +17,12 @@ switch nargin
         lw=varargin{1};
 end
 
+if numel(lon0)>1
+    lon0=min(lon0(:));
+end
+if numel(lat0)>1
+    lat0=min(lat0(:));
+end
 
 dirr2=pwd;
 cd(dirr)
@@ -30,14 +36,14 @@ end
 nLCS = size(aa.pxt,2);
 
 ind=1; % use ind>1 if you want to skip plotting come cLCS
-xx=aa.pxt;
-yy=aa.pyt;
-parfor kk = 1:ind:nLCS
-    xs=xx(:,kk);
-    ys=yy(:,kk);
+% xx=aa.pxt;
+% yy=aa.pyt;
+for kk = 1:ind:nLCS
+%      xs=xx(:,kk);
+%      ys=yy(:,kk);
  
-%     xs=aa.pxt(:,kk);
-%     ys=aa.pyt(:,kk);
+    xs=aa.pxt(:,kk);
+    ys=aa.pyt(:,kk);
 
 %    indz=sub2ind([mm,nn],round(ys),round(xs));  
 %    xs = interp1((1:Nxs0)', aa.xs0(:), xs(:)); % xs are the indices of x0/xs0 

@@ -17,6 +17,12 @@ switch nargin
         lw=varargin{1};
 end
 
+if numel(lon0)>1
+    lon0=min(lon0(:));
+end
+if numel(lat0)>1
+    lat0=min(lat0(:));
+end
 
 dirr2=pwd;
 cd(dirr)
@@ -30,13 +36,13 @@ end
 nLCS = size(aa.pxt,2);
 
 ind=1; % use ind>1 if you want to skip plotting come cLCS
-xx=aa.pxt;
-yy=aa.pyt;
-parfor kk = 1:ind:nLCS
-    xs=xx(:,kk);
-    ys=yy(:,kk);
-%     xs=aa.pxt(:,kk);
-%     ys=aa.pyt(:,kk);
+% xx=aa.pxt;
+% yy=aa.pyt;
+for kk = 1:ind:nLCS
+%     xs=xx(:,kk);
+%     ys=yy(:,kk);
+     xs=aa.pxt(:,kk);
+     ys=aa.pyt(:,kk);
 
     zs=interp2(x0,y0,z,xs,ys);% get crho along cLCS
 

@@ -8,7 +8,8 @@ function crho(monthvec)
 %     crho(kk)
 % end
 
-cx=[0.1 1.3];
+cx=[0.1 1.3]; %I suggest  that values of 0.4 are visualized in light green so
+% values less than 0.4 are blanked
 T2=-7;
 dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec
