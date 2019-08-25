@@ -13,6 +13,7 @@ dirr=[dirr1,filesep];
 for monthnum=monthvec%1:12;
 disp('===========================================================================================')  
 disp(['                         Just began new month ',num2str(monthnum) ])
+disp('                         
 ticmonth=tic;
 %choose one of the two following options:
 dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
@@ -20,6 +21,10 @@ dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
     
 % dirr2=pwd;
 cd(dirr2)
+disp('=============================================================')
+disp('             compute_squeeze_lines using data in:            ')
+disp(dirr2)
+disp('=============================================================')
 for T2=T2vec
 load([dirr2,filesep,'TOT-',...
     num2str(monthnum),'-',num2str(-T2)],...

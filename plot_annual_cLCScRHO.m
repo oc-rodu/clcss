@@ -16,6 +16,10 @@ for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
     monthnum=num2str(month);
     lb2
 dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
+disp('=============================================================')
+disp('             plot_annual_cLCScRHO using data in:             ')
+disp(dirr2)
+disp('=============================================================')
 load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
     num2str(-T2)])%
 lonmin=min(lonx0(:));%

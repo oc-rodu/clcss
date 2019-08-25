@@ -23,7 +23,7 @@ Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
 
 Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx" within this repository. 
 
-** Creating the velocity climatology**     
+** Creating the velocity climatology **     
 Once you have several years of data, you will need to create the velocity climatology. Two examples are provided, but if you prefer to compute it with you own code, the process is described below. 
 
 The code in compute_vel_climatology.m is an example that works with the data downloaded with get_hycom_global.m. However, if your arrays are too large, or if you are using many years, the strategy used in compute_vel_climatology.m may run out of memory, in that case see  compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast and works with large data sets. 
@@ -48,7 +48,8 @@ Jan 1, 2005
 
 to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology, and so on.
 
-The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs
+The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs you might want to test your work by replicating results from that paper.
+
 
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
@@ -86,9 +87,9 @@ Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
 
-Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 15.  
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 15. I recommend adding directory so you can plot from any directory.  
 
-plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. If not in cLCSs directory, you will need to add your directory in line 5.
+plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. If not in cLCSs directory, you will need to add your directory in line 5. I recommend adding directory so you can plot from any directory.
 
 You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using m_map. 
 
@@ -97,13 +98,17 @@ If you are not using m_map to plot, and would like to plot in lon lat directly, 
 Note: all plotting routines call one of add_squeezelines*. These routines can be slow as they interpolate (when using colored squeezeline) and plot one squeezeline at a time. Try using the parallel computing toolbox to accelerate the process (specially when using  add_colored_squeezelines.m and add_colored_squeezelines_lonlat.m). Just start a parpool or a matlabpool (depending on your Matlab version) and plot.
 
 ** Acknowledgments **
-Regarding funding, please see acknowledgments in https://www.nature.com/articles/s41598-018-23121-y
+Work by R. Duran was in support of the U.S. Department of Energy, National Energy Technology Laboratory’s ongoing Offshore Research program under RES contracts DE-FE0004000 and DE-FE1022409 
 
-This repository includes code by R. Duran, F.J. Beron-Vera and J.M. Olascoaga.
-squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D
-and added upon by RD.
+The work of F.J. Beron-Vera and M.J. Olascoaga was supported by the Gulf of Mexico Research Initiative as part of the Consortium for Advanced Research on Transport of Hydrocarbon in the Environment (CARTHE) and SENER–CONACyT grant 201441 as part of the Consorcio de Investigación del Golfo de México (CIGoM).
 
-Several programs by Jonathan Lilly are used for plotting, see http://www.jmlilly.net/jmlsoft.html  
+See also acknowledgments in https://www.nature.com/articles/s41598-018-23121-y and https://journals.ametsoc.org/doi/abs/10.1175/JPO-D-17-0207.1
+
+This repository includes code by R. Duran, F.J. Beron-Vera and J.M. Olascoaga. squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D and added upon by RD.
+
+Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.jmlilly.net/jmlsoft.html  
+
+For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
  
 Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. 
 
@@ -117,8 +122,9 @@ With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 i
 computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 
 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
 
-N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a model resolution of 4km, there was no improvement when the resolution was doubled (see appendix of paper). For a region of 4000x6000 km  and an ocean-model resolution of 9km, N=2*N; in compute_C worked fine. The velocity was 954x526 points (longitude x latitude) and N=2*N rsulted in a computational grid of 2048x1136, using 12 processors and Nseg=32 within compute_c_par and Matlab 2013a, each CG tensor took about 3 minutes, a full month (12 CG tensors) took 36 minutes.
-The same computation on Matlab 2018a took about the same time so it does not seem that JIT compilation (introduced in 2015b) makes a big difference, at least not over a single month (subsequent months may be faster as the code is reused).
+N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a model resolution of 4km, there was no improvement when the resolution was doubled (see appendix of paper). For guidelines on how to choose a resolution see section ''Computing monthly- and yearly-mean Cauchy-Green Tensors'' in this ReadMe.
 
-Computing cLCSs for one month with compute_squeeze_lines usually takes 1-10 minutes. 
+For a region of 4000x6000 km  and an ocean-model resolution of 9km, N=2*N; in compute_C worked fine. The velocity was 954x526 points (longitude x latitude) and N=2*N resulted in a computational grid of 2048x1136, using 12 processors and Nseg=32 within compute_c_par and Matlab 2013a, each CG tensor took about 3 minutes, a full month (12 CG tensors) took 36 minutes. The same computation on Matlab 2018a took about the same time so it does not seem that JIT compilation (introduced in 2015b) makes a big difference, at least not over a single month (subsequent months may be faster as the code is reused).
+
+Computing cLCSs for one month (or yearly-averaged CG) with compute_squeeze_lines usually takes anywhere from 0.1 to 20 minutes. 
 

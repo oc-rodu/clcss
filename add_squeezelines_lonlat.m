@@ -41,7 +41,7 @@ for kk = 1:ind:nLCS
 %     xs=xx(:,kk);
 %     ys=yy(:,kk);
     
-    xs=aa.pxt(:,kk);%#ok
+    xs=aa.pxt(:,kk);
     ys=aa.pyt(:,kk);
 
 

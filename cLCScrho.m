@@ -20,6 +20,11 @@ dirr=pwd;
 
 for monthnum=monthvec
 dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
+disp('=============================================================')
+disp('                   cLCScrho using data in:                   ')
+disp(dirr2)
+disp('=============================================================')
+
 load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
     num2str(-T2)])%#ok
 lonmin=min(lonx0(:));%#ok
@@ -29,13 +34,21 @@ latmax=max(latx0(:));
 z=log(sqrtlda2TOT/length(Tvec1));
 
 % % use following line if not using m_map ================================
+% % colored squeezelines
 % add_colored_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
-%     ,z,x0,y0,lonmin,latmin,lw)
+%     ,z,lonmin,latmin,lonmin,latmin,lw)
 % ========================================================================
 
 
-% use following linse if  using m_map ====================================
-m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin]...
+% % use following line if not using m_map ================================
+% % black squeezelines
+% add_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
+%     ,z,lonmin,latmin,lonmin,latmin,lw)
+% ========================================================================
+
+
+% use following lines if  using m_map ====================================
+m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
     ,'rectbox','on');
 add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
     ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin
@@ -43,11 +56,12 @@ add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
 m_coast('patch',0.55*[1 1 1],'edgecolor','black');
 % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
 m_grid('tickdir','out','yaxisloc','left');
-% ========================================================================
-
 colorbar
 colormap shadden
 % colormap bone
 caxis(cx)
+% ========================================================================
+
+
 
 end

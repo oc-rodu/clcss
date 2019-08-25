@@ -14,6 +14,10 @@ T2=-7;
 dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec
 dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
+disp('=============================================================')
+disp('                     crho using data in:                     ')
+disp(dirr2)
+disp('=============================================================')
 
 load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
     num2str(-T2)])%#ok

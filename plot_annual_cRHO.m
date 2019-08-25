@@ -18,11 +18,14 @@ dirr=[dirr1,filesep];
 
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] 
     monthnum=num2str(month);
-    disp('=================================')
     
     dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
 %   dirr2=[dirr,'ode23',filesep,num2str(monthnum)];
-      
+disp('=============================================================')
+disp('               plot_annual_cRHO using data in:               ')
+disp(dirr2)
+disp('=============================================================')
+
 z=log(sqrtlda2TOT/length(Tvec1));% cRHO
 disp(dirr2)
 disp(monthnum)
