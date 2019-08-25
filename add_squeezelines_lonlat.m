@@ -1,4 +1,5 @@
-function add_squeezelines_lonlat(dirr,filename,lon0,lat0,varargin)
+function add_squeezelines_lonlat...
+    (dirr,filename,lon0,lat0,varargin)
 % add_squeezelines(dirr,filename,lon0,lat0,linewidth)
 % loads LCS in file filename within directory dirr 
 % adds squeezelines to current figure plotting them in black

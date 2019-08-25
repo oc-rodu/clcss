@@ -36,14 +36,14 @@ z=log(sqrtlda2TOT/length(Tvec1));
 % % use following line if not using m_map ================================
 % % colored squeezelines
 % add_colored_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
-%     ,z,lonmin,latmin,lonmin,latmin,lw)
+%     ,z,x0,y0,lonmin,latmin,lw)
 % ========================================================================
 
 
 % % use following line if not using m_map ================================
 % % black squeezelines
 % add_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
-%     ,z,lonmin,latmin,lonmin,latmin,lw)
+%     ,lonmin,latmin,lw)
 % ========================================================================
 
 
