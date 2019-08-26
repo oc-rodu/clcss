@@ -7,6 +7,11 @@ If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail
 
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
+** Summary of steps **
+1) Load velocity climatology and compute time-mean Cauchy-Green tensors (meanC.m)
+2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
+3) Plot results (cLCScrho.m)
+
 
 **Downloading velocity data from HyCOM**    
 
@@ -116,11 +121,9 @@ Special thanks to Mainara Gouveia, National Institute for Space Research Brazil 
 ** Regarding  computation times and resolution for LCS computation **
 
 For reference:
-With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C,  and N=1024 (which results in a computational grid of 1024x798) within compute_C, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes.  
+With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C,  and N=1024 (which results in a computational grid of 798x1024) within compute_C, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
 
-With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 in Gulf of Mexico) 
-computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 
-6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
+With a more modern processor same RAM, again using interp3 and N=1024 one month using compute_C takes about 10 min. and using compute_C_par with 4 processors and Nseg=4 one month takes about 7 minutes, not a huge speed up. Still for large domains compute_C_par may be necessary.
 
 N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a model resolution of 4km, there was no improvement when the resolution was doubled (see appendix of paper). For guidelines on how to choose a resolution see section ''Computing monthly- and yearly-mean Cauchy-Green Tensors'' in this ReadMe.
 

@@ -1,8 +1,8 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C_par(lon,lat,u,v,T,tspan,save_dirr)
-disp([ ' ========================================================================= ';...
-    ' =============== compute_C_par began  ',datestr(now),' =============== ';...
-     ' ========================================================================= '])
+disp([ '  ========================================================================= ';...
+    '  =============== compute_C_par began  ',datestr(now),' =============== ';...
+     '  ========================================================================= '])
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C_par(lon,lat,u,v,T,tspan,save_dirr)
 % lon = 1xNx    lat= 1xNy everything double
 % tspan=1xNt  
@@ -65,8 +65,8 @@ else %either taller or square
    Ny0 = N;
    Nx0 = fix(N*fac);
 end
-disp(['======= Your computational grid for CG is '...
-    ,num2str(Ny0),' by ',num2str(Nx0),' ======='])
+disp(['  =========     Your computational grid for CG is '...
+    ,num2str(Ny0),' by ',num2str(Nx0),'     ========='])
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
 y0 = linspace(y0min, y0max, Ny0);
@@ -90,7 +90,8 @@ yNSWE0 = yNSWE0(:);
 
 % may help speeding up computation - if N = 2^n, n >= 11
 % Nseg = ceil((N/(2*256))^2);
- Nseg = ceil((N/(256))^2);
+% Nseg = ceil((N/(256))^2);
+Nseg=4;
 % Nseg=12; % for parallel loop, make Nseg something around 12-16 and a multiple of the number of processors
 %being used. So for example if number of processors is 4 then Nseg=12 is a
 %good option (4*3=12). However, if you have 4 processors but are low on RAM
@@ -99,7 +100,7 @@ yNSWE0 = yNSWE0(:);
 %domain is not too big. It will need less RAM with Nseg=64 or even Nseg=96;
 % to use more than 12 processors you might something like
 % parpool('local',32) <-- this would be for 32 processors
-disp(['Nseg is ',num2str(Nseg)])
+disp(['  Nseg is ',num2str(Nseg)])
 % you will need Nxy0 to be divisible by Nseg 
 % use matlab's factor function to see how Nxy0 factors
 % and make sure Nseg is a mutiple of some of those factors
@@ -121,10 +122,10 @@ tini=t(1);
 tend=t(end);
 
 tt=t(end)-t(1);
-disp(['Integration time limits are: ',num2str([tini tend]),...
+disp(['  Integration time limits are: ',num2str([tini tend]),...
     ', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
 % tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
-disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)])...
+disp(['  Tspan (data) limits are: ',num2str([tspan(1) tspan(end)])...
     ,', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
 % tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
 
@@ -162,7 +163,7 @@ tic
 % toc
 
 
-disp([num2str(toc/60),' min'])
+disp(['  ',num2str(toc/60),' min'])
    xNSWE(:,iseg) = xyNSWE(end,1:end/2)';
    yNSWE(:,iseg) = xyNSWE(end,end/2+1:end)';
 end
@@ -202,9 +203,9 @@ disp(' saved x0 y0 C11 C12 C22 note')
 
 end
 
-disp([ ' ========================================================================= ';...
-    ' ============== compute_C_par finished ',datestr(now),' ============== ';...
-     ' ========================================================================= '])
+disp([ '  ========================================================================= ';...
+    '  ============== compute_C_par finished ',datestr(now),' ============== ';...
+     '  ========================================================================= '])
 %--------------------------------------------------------------------------
 function out = uv(t, xyDxy, u, v, xspan, yspan, tspan)
 

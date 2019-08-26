@@ -33,14 +33,15 @@ lonmax=max(lonx0(:));
 latmax=max(latx0(:));
 z=log(sqrtlda2TOT/length(Tvec1));
 
-% % use following line if not using m_map ================================
+
+% % use following lines if not using m_map ================================
 % % colored squeezelines
 % add_colored_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
 %     ,z,x0,y0,lonmin,latmin,lw)
 % ========================================================================
 
 
-% % use following line if not using m_map ================================
+% % use following lines if not using m_map ================================
 % % black squeezelines
 % add_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
 %     ,lonmin,latmin,lw)
@@ -61,7 +62,6 @@ colormap shadden
 % colormap bone
 caxis(cx)
 % ========================================================================
-
 
 
 end
