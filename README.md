@@ -15,7 +15,7 @@ There are three main steps to the process:
 
 Each step is described below, there is additional information that may be important. 
 
-The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded if you'd like to run test by replicating results. See next section.
+The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded, you may want to run a test of the code by replicating results of that paper. See next section.
 
 **Downloading velocity data from HyCOM**    
 
@@ -57,8 +57,7 @@ Jan 1, 2005
 
 to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology, and so on.
 
-The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs you might want to test your work by replicating results from that paper.
-
+The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs you might want to use this climatology to test your work by replicating results from that paper.
 
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
