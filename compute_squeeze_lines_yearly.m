@@ -24,8 +24,9 @@ disp('==========================================================================
 
 
 for T2=T2vec
-load([dirr2,filesep,'TOT-yearly',num2str(-T2)],...
-    'C11TOT','C12TOT','C22TOT','x0','y0','Tvec1','count_year')
+load([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
+    ,'C11year','C12year','C22year','x0','y0','Tvec1','count_year')
+
 N=count_year;
 % N=length(Tvec1);
 % assert(N==count_year,'There is a problem, make sure meanC_year was run correctly')
