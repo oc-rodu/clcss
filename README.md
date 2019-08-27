@@ -7,35 +7,35 @@ If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail
 
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
-** Summary **
+** Summary and introductory remarks**
 There are three main steps to the process:
 1) Load velocity climatology and compute time-mean Cauchy-Green tensors (meanC.m)
 2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
 3) Plot results (cLCScrho.m and crho.m)
 
-Each step is described below, there is additional information that may be important. 
+Each step is described below.
 
-The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded, you may want to run a test of the code by replicating results of that paper. See next section.
+Overall, obtaining cLCS should be relatively straightforward. Generating you velocity climatology may be the more cubmersome part of the process, some tips are given in the next section. The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded, you may want to run a test of the code by replicating results of that paper. See next section.
 
 **Downloading velocity data from HyCOM**    
 
 First some cautions:
 
-* Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields can seriously complicate the process of creating a climatology.
+— Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields can seriously complicate the process of creating a climatology.
 
-* Save all fields for a year in the same file, just reading thousands of files can take hours. It is best to save one full year of data in one file. 
+— Save all fields for a year in the same file, just reading thousands of files can take hours. It is best to save one full year of data in one file. 
+
+— Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days in your climatology.
 
 
-The code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global.
-Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis
-Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
+The code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global. Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis. Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
 
-Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx" within this repository. 
+Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. 
 
 ** Creating the velocity climatology **     
-Once you have several years of data, you will need to create the velocity climatology. Two examples are provided, but if you prefer to compute it with you own code, the process is described below. 
+Once you have several years of data, you will need to create the velocity climatology. Two examples are provided, but if you prefer to compute it with your own code, the process is described below. 
 
-The code in compute_vel_climatology.m is an example that works with the data downloaded with get_hycom_global.m. However, if your arrays are too large, or if you are using many years, the strategy used in compute_vel_climatology.m may run out of memory, in that case see  compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast and works with large data sets. 
+The code in compute_vel_climatology.m is an example that works with the data downloaded with get_hycom_global.m. However, if your arrays are too large, or if you are using many years, the strategy used in compute_vel_climatology.m may run out of memory, in that case see compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast and works with large data sets. 
 
 
 The process to compute the climatology is as follows:
@@ -57,16 +57,16 @@ Jan 1, 2005
 
 to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology, and so on.
 
-The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs you might want to use this climatology to test your work by replicating results from that paper.
+The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs you might want to use this climatology to test your work by replicating results from that paper. The figures you produce may have minor differences with the ones published, for example, due to parameters like LCS length and initial conditions. There should, however, be a strong obvious resemblance between the transport patterns you get and those published.
 
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
 
-First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument. monthvec can be the number of a month (between 1 and 12) or a vector of months, for example monthvec=1:12; or monthvec=5:8;
+First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument. monthvec can be the number of one month (between 1 and 12) or a vector of months, for example monthvec=1:12; or monthvec=5:8;
 
-Note that by changing monthvec while calling meanC(monthvec), you can compute monthly averages for certain months only, and the average over full period given by monthvec. All monthly averages and the full yearly average is computed when monthvec=1:12.
+Note that when monthvec is a vector, meanC(monthvec), will compute monthly averages for each month in monthvec, and  at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". COmputing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function anymore, as the argument is fixed to monthvec=1:12.
 
-See comments in meanC to adapt the code to read your velocity climatology. 
+See comments in meanC or meanC_year to adapt the code to read your velocity climatology. 
 
 meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify line in meanC where compute_C is called, to call compute_C_par instead.  
 
@@ -74,11 +74,8 @@ Within compute_C or compute_C_par, you should check for the computational grid r
 
 compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool, or help matlabpool in older versions) in matlab; note this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster.      
 
-The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking.
- 
-** Computing year-mean Cauchy-Green tensor **
+The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular you will need to find which value for Nseg is best. If memeory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bit of testing to find an optimal value. The code will output computation times that will help you decide. 
 
-If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC. See comments in previous section regarding the use of compute_C_par or compute_C.
 
 **Plotting the results—c\rho**
 
@@ -95,15 +92,15 @@ Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
 
-Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 15. I recommend adding directory so you can plot from any directory.  
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 15. I recommend adding your directory for cLCSs so you can plot from whichver directory you are in (otherwise you depend on pwd).  
 
-plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. If not in cLCSs directory, you will need to add your directory in line 5. I recommend adding directory so you can plot from any directory.
+plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. I recommend adding your directory for cLCSs so you can plot from any directory.
 
-You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using m_map. 
+You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using the m_map toolbox. 
 
 If you are not using m_map to plot, and would like to plot in lon lat directly, use add_squeezelines_lonlat.m and add_colored_squeezelines_lonlat.m
 
-Note: all plotting routines call one of add_squeezelines*. These routines can be slow as they interpolate (when using colored squeezeline) and plot one squeezeline at a time. Try using the parallel computing toolbox to accelerate the process (specially when using  add_colored_squeezelines.m and add_colored_squeezelines_lonlat.m). Just start a parpool or a matlabpool (depending on your Matlab version) and plot.
+If you have a large domain or many squeezelines, the routines that interpolate (i.e. when using colored squeezeline) can be a bit slow, shouldn't be too bad. Didn't spend much time thinking how to speed this up, but if you have suggestions please email duranr.net at gmail.com
 
 ** Acknowledgments **
 Work by R. Duran was in support of the U.S. Department of Energy, National Energy Technology Laboratory’s ongoing Offshore Research program under RES contracts DE-FE0004000 and DE-FE1022409 
@@ -112,7 +109,7 @@ The work of F.J. Beron-Vera and M.J. Olascoaga was supported by the Gulf of Mexi
 
 See also acknowledgments in https://www.nature.com/articles/s41598-018-23121-y and https://journals.ametsoc.org/doi/abs/10.1175/JPO-D-17-0207.1
 
-This repository includes code by R. Duran, F.J. Beron-Vera and J.M. Olascoaga. squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D and added upon by RD.
+This repository includes code by RD, FJBV and JMO. squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D and added upon by RD.
 
 Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.jmlilly.net/jmlsoft.html  
 
@@ -121,7 +118,7 @@ For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
 Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. 
 
 
-** Regarding  computation times and resolution for LCS computation **
+** Regarding computation times and resolution for LCS computation **
 
 For reference:
 With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C,  and N=1024 (which results in a computational grid of 798x1024) within compute_C, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
@@ -132,5 +129,5 @@ N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a mo
 
 For a region of 4000x6000 km  and an ocean-model resolution of 9km, N=2*N; in compute_C worked fine. The velocity was 954x526 points (longitude x latitude) and N=2*N resulted in a computational grid of 2048x1136, using 12 processors and Nseg=32 within compute_c_par and Matlab 2013a, each CG tensor took about 3 minutes, a full month (12 CG tensors) took 36 minutes. The same computation on Matlab 2018a took about the same time so it does not seem that JIT compilation (introduced in 2015b) makes a big difference, at least not over a single month (subsequent months may be faster as the code is reused).
 
-Computing cLCSs for one month (or yearly-averaged CG) with compute_squeeze_lines usually takes anywhere from 0.1 to 20 minutes. 
+Computing cLCSs from one time-averaged CG tensor with compute_squeeze_lines is usually fast (less than a minute). Several tests suggest it may take up to about 20 minutes when your domain is large, and you request many squeezelines and long squeezelines. 
 

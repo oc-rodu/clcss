@@ -1,19 +1,17 @@
 % meanC_year
 % computes yearly average of CG tensor, instead of monthly averages 
-% which are done in meanC. meanC can be modified to compute monthly and
-% yearly averages at the same time but that will have to wait for now
-% to load your own velocity, you might need to revise line 25 to read your velocity
-% and lines 15--21 and 60--68. Check velocity dimensions in lines 35--36
-% to compute squeezelines see compute_squeeze_lines.
-
+% which are done in meanC. 
+% Revise line 14 to read your velocity; units should be m/s, it will 
+% be converted to km/day.
+% Check velocity dimensions in lines 24--25, should be Ny x Nx x Nt
+% to compute CLCS see compute_squeeze_lines.
+lb2
 disp(['starting meanC_year ' datestr(now)])
-clearvars
-
-T2=-7;% -7 is the value for the T described in paper, computation is probably not sensitive to this value.
-    
+lb2
+T2=-7;% -7 is the value for the T described in paper, computation is probably not sensitive to this value.  
 % choose directory where you would like to save your results, for now it uses pwd 
 dirr=[pwd,filesep];    
-load('mean_1994_2015') %load climatological velocity with variables: lon lat u v time 
+load('mean2003-2014','u','v','lon','lat') %load climatological velocity with variables: lon lat u v time 
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
     if iscolumn(lon) %lon lat must be row vectors
@@ -38,13 +36,15 @@ u(:,end-numBC:end,:)=0;v(:,end-numBC:end,:)=0;%east
 
 lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need double.
 
+if ~exist('time','var')
+    time=1:360; % appropriate time for 360-day climatology
+end
 dt=diff(time);% units should be day
 assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
 dataperday=1/dt(1);
 assert(round(dataperday)==dataperday,'dataperday should be an integer')
 ddt=dt(1);
 
-    close all
 ticyear=tic;
 
 dirr2=[dirr,'ode45',filesep,'fullyear'];
@@ -65,8 +65,11 @@ for Tind=1:length(Tvec1)
     numdays=abs(T2)*dataperday;
     timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
     tspan=time(timeindex); 
-    disp(['New iniday: ',num2str(iniday),' to ',num2str(min(timeindex))...
-        '  = = = = = = = = = = = = = = = = = ='])
+    disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
+    disp(['= = = = = = = = =          New iniday ',pad(num2str(iniday),3),' --- month ',pad(num2str(monthnum),2),...
+        '        = = = = = = = = ='])
+    disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
+
     disp(datestr(tspan))
     umonth=u(:,:,timeindex);
     vmonth=v(:,:,timeindex);
@@ -85,8 +88,6 @@ for Tind=1:length(Tvec1)
     ticC=tic;
     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
     %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
-    disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
-
 
 % % FTLE, rho, C, lambda_2 and their averaging. 
 detC = C11.*C22 - C12.^2;
@@ -102,14 +103,13 @@ C22year=C22year+C22;
 C12year=C12year+C12;
 count_year=count_year+1;
 
-
 end %ini day loop
 
 lb2
-disp(['Finished averaging CG, total time for full YEAR, was ',num2str(toc(ticyear)/60),' minutes'])
+disp(['Finished averaging CG, total time for full year was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
-note='to get average do e.g. sqrtlda2year/year_count which should be the same as lda2year/length(Tvec1)';
+note='to get average do e.g. sqrtlda2year/count_year which should be the same as sqrtlda2year/length(Tvec1)';
 save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','Tvec1','count_year')
@@ -120,18 +120,16 @@ whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','Tvec1','count_year')
 
 
-
-lb2
-disp(['total time for climatological year was ',num2str(toc(ticyear)/60),' minutes'])
-lb2
-
 % comment if you don't want to plot
 figure
-% [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
 pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
 shading flat
 colormap shadden
+caxis([0.3 1.3])
 colorbar
 title('yearly average')
 drawnow
 
+lb2
+disp(['finished meanC_year ' datestr(now)])
+lb2

@@ -1,6 +1,6 @@
 % compute_squeeze_lines_yearly
-% Load averaged C-G, and compute squeezelines
-% see also add_colored_squeezelines for plotting
+% Load yearly-averaged C-G, and compute squeezelines
+% see also cLCScrho_yearly for plotting
 
 disp(datestr(now))
 
@@ -26,20 +26,20 @@ disp('==========================================================================
 for T2=T2vec
 load([dirr2,filesep,'TOT-yearly',num2str(-T2)],...
     'C11TOT','C12TOT','C22TOT','x0','y0','Tvec1','count_year')
-N=length(Tvec1);
+N=count_year;
+% N=length(Tvec1);
 % assert(N==count_year,'There is a problem, make sure meanC_year was run correctly')
 C11=C11TOT/N;
 C22=C22TOT/N;
 C12=C12TOT/N;
-[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 200]);
+[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 1000]);
 
 save('cLCS_yearly','pxt','pyt')
-disp('  Just saved cLCS in')
-disp(pwd)
-disp(['  Search for ','cLCS_yearly.mat with variables :']) 
+disp([newline,'Just saved cLCS in',newline,pwd,newline])
+disp(['Search for ','cLCS_yearly.mat with variables :']) 
 whos('pxt','pyt')
 
 end %Tvec loop (usually only T=-7)
-disp(['Total time for year ',num2str(toc(ticmonth)/60),' min.'])
+disp(['Finished, total time for year was ',num2str(toc(ticmonth)/60),' min.'])
 disp('===========================================================================')  
 

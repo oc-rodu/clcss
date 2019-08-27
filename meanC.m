@@ -3,11 +3,11 @@ function meanC(monthvec)
 % meanC computes monthly-averaged Cauchy-Green tensors, and the average for
 % full period according to months in monthvec. 
 % For all twelve months use meanC(1:12) this produces monthly-averages 
-% and a yearly average.
-% Revise line 21 to read your velocity; units should be m/s, it will 
-% be converted to km/day below.
-% Check velocity-array dimensions in lines 26-27 should be Ny x Nx x Nt
-% to compute squeezelines see compute_squeeze_lines.
+% and a yearly average at the same time, without much overhead.
+% Revise line 20 to read your velocity; units should be m/s, it will 
+% be converted to km/day.
+% Check velocity-array dimensions in lines 30--31, should be Ny x Nx x Nt
+% to compute cLCS see compute_squeeze_lines.
 lb2
 disp(['starting meanC ' datestr(now)])
 lb2
@@ -154,6 +154,7 @@ end %month loop
 lb2
 disp(['total time for month(s) ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
+
 clear note
 note{1}='to get average do e.g. sqrtlda2year/count_year';
 if numel(monthvec)~=12 
@@ -173,7 +174,6 @@ whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','monthvec','count_year')
 
 figure
-% [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
 pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
 shading flat
 colormap shadden
