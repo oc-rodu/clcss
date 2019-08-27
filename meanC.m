@@ -1,19 +1,23 @@
-% meanC computes monthly- and yearly-averaged Cauchy-Green tensors
-% revise line 16 to read your velocity; units should be m/s, it will be converted to km/day below.
+function meanC(monthvec)
+% meanC(monthvec)
+% meanC computes monthly-averaged Cauchy-Green tensors, and the average for
+% full period according to months in monthvec. 
+% For all twelve months use meanC(1:12) this produces monthly-averages 
+% and a yearly average.
+% Revise line 21 to read your velocity; units should be m/s, it will 
+% be converted to km/day below.
 % Check velocity-array dimensions in lines 26-27 should be Ny x Nx x Nt
 % to compute squeezelines see compute_squeeze_lines.
 lb2
 disp(['starting meanC ' datestr(now)])
 lb2
-clearvars
 T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
-monthvec=1:12;% compute cLCSs for these months
 ticyear=tic;
 
 % choose directory where you would like to save your results, for now it uses pwd 
 dirr=[pwd,filesep];      
 % cd C:\Users\Rodrigo\Documents\HYCOM_climatology
-load('mean2003-2014') %load climatological velocity with variables: lon lat u v time
+load('mean2003-2014','u','v','lon','lat') %load climatological velocity with variables: lon lat u v time
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
     if iscolumn(lon) %lon lat must be row vectors
@@ -53,7 +57,6 @@ C11year=0;
 C22year=0;
 C12year=0;
 for monthnum=monthvec%1:12;
-    close all
 ticmonth=tic;
     %add correct ending to directory depending on integration method in compute_C
      
@@ -73,12 +76,14 @@ C12TOT=0;
 for Tind=1:length(Tvec)
     T=Tvec(Tind);
     iniday=abs(T); 
-    numdays=abs(T2)*dataperday;
+%     numdays=abs(T2)*dataperday;
     timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
     tspan=time(timeindex); 
-    disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
-    disp(['= = = = = = = = = =          New iniday ',pad(num2str(iniday),2),' --- month ',num2str(monthnum),...
-        '          = = = = = = = = = ='])
+    disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
+    disp(['= = = = = = = = =          New iniday ',pad(num2str(iniday),3),' --- month ',pad(num2str(monthnum),2),...
+        '        = = = = = = = = ='])
+    disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
+
     disp(datestr(tspan))
     umonth=u(:,:,timeindex);
     vmonth=v(:,:,timeindex);
@@ -93,10 +98,8 @@ for Tind=1:length(Tvec)
     umonth=umonth*86.4; % m/s --> km/day
     vmonth=vmonth*86.4;
     
-    ticC=tic;
     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
 %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
-    disp(['= = = = = = = = = =  Total time for compute_C was ',num2str(toc(ticC)/60),' min.  = = = = = = = = = ='])
 
 
 % % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum 
@@ -130,8 +133,8 @@ lb2
 note='to get monthly average do e.g. lda2TOT/length(Tvec1)';
 save([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)]...
     ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
-disp('just saved')
-disp([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)])
+disp([newline,'just saved'])
+disp([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2),newline])
 disp('with variables')
 whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 
@@ -144,30 +147,30 @@ shading flat
 colormap shadden
 colorbar
 caxis([0.3 1.3])
-title(num2str(monthnum))
+title(['month  ',num2str(monthnum)])
 drawnow
 end %T loop
 end %month loop
 lb2
-disp(['total time for months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
+disp(['total time for month(s) ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 clear note
-note{1}='to get average do e.g. sqrtlda2year/year_count';
-if numel(monthvec)~=12 %&& all(monthvec~=1:12)
+note{1}='to get average do e.g. sqrtlda2year/count_year';
+if numel(monthvec)~=12 
 warning('loop did not go through all 12 months, that is ok just check monthvec to see which months were averaged and saved under yearly-averaged-CG')
-note{2}='this is not a yearly average, see monthvec vector to check which months where averaged';
+note{2}='this is not a yearly average, see monthvec vector to check which month(s) where averaged';
 end 
 
 dirr2=[dirr,'ode45',filesep,'fullyear'];
 mkdir(dirr2)
 save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
-    'C22year','C12year','x0','y0','note','monthvec')
-disp('just saved')
-disp([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)])
+    'C22year','C12year','x0','y0','note','monthvec','count_year')
+disp([newline,'just saved'])
+disp([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2),newline])
 disp('with variables')
 whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
-    'C22year','C12year','x0','y0','note','monthvec')
+    'C22year','C12year','x0','y0','note','monthvec','count_year')
 
 figure
 % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
@@ -176,7 +179,7 @@ shading flat
 colormap shadden
 caxis([0.3 1.3])
 colorbar
-title('yearly average')
+title(['month(s) ',num2str(monthvec),' average'])
 drawnow
 
 lb2

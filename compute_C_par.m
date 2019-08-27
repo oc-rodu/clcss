@@ -1,8 +1,8 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C_par(lon,lat,u,v,T,tspan,save_dirr)
-disp([ '  ========================================================================= ';...
-    '  =============== compute_C_par began  ',datestr(now),' =============== ';...
-     '  ========================================================================= '])
+disp([ '       ========================================================================= ';...
+    '       =============== compute_C_par began  ',datestr(now),' =============== ';...
+     '       ========================================================================= '])
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C_par(lon,lat,u,v,T,tspan,save_dirr)
 % lon = 1xNx    lat= 1xNy everything double
 % tspan=1xNt  
@@ -65,7 +65,7 @@ else %either taller or square
    Ny0 = N;
    Nx0 = fix(N*fac);
 end
-disp(['  =========     Your computational grid for CG is '...
+disp(['       =========     Your computational grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),'     ========='])
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
@@ -100,7 +100,7 @@ Nseg=4;
 %domain is not too big. It will need less RAM with Nseg=64 or even Nseg=96;
 % to use more than 12 processors you might something like
 % parpool('local',32) <-- this would be for 32 processors
-disp(['  Nseg is ',num2str(Nseg)])
+disp(['       Nseg is ',num2str(Nseg)])
 % you will need Nxy0 to be divisible by Nseg 
 % use matlab's factor function to see how Nxy0 factors
 % and make sure Nseg is a mutiple of some of those factors
@@ -122,19 +122,17 @@ tini=t(1);
 tend=t(end);
 
 tt=t(end)-t(1);
-disp(['  Integration time limits are: ',num2str([tini tend]),...
+disp(['       Integration time limits are: ',num2str([tini tend]),...
     ', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
 % tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
-disp(['  Tspan (data) limits are: ',num2str([tspan(1) tspan(end)])...
+disp(['       Tspan (data) limits are: ',num2str([tspan(1) tspan(end)])...
     ,', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
 % tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
 
-
-% whos t  u v xspan yspan tspan
+tt=tic;
 parfor iseg = 1:Nseg % parfor is for parallel loop
 % disp(['iseg = ' num2str(iseg) '/' num2str(Nseg)])
    xyNSWE0 = [xNSWE0(:,iseg); yNSWE0(:,iseg)];
-% whos t xyNSWE0 u v xspan yspan tspan
 tic
 
 
@@ -142,31 +140,24 @@ tic
 %             [tini tend], xyNSWE0, ...
 %                 options, ...
 %            u, v, xspan, yspan, tspan);     
-% 
-% toc
 
 
    [~, xyNSWE] = ode45(@uv, ...
             [tini tend], xyNSWE0, ...
                 options, ...
            u, v, xspan, yspan, tspan);        
-%        xyNSWE=sol.y';
-% 
-% toc
-% disp(sol.stats)
 
 
 %     xyNSWE = ode3(@uv, ...
 %        t, xyNSWE0, ...
 %        u, v, xspan, yspan, tspan);
-% 
-% toc
 
 
-disp(['  ',num2str(toc/60),' min'])
+disp(['       ',num2str(toc/60),' min'])
    xNSWE(:,iseg) = xyNSWE(end,1:end/2)';
    yNSWE(:,iseg) = xyNSWE(end,end/2+1:end)';
 end
+disp(['       Integration for CG tensor took ',num2str(toc(tt)/60),' min'])
 
 xNSWE = xNSWE(:);
 yNSWE = yNSWE(:);
@@ -199,7 +190,7 @@ save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
-disp(' saved x0 y0 C11 C12 C22 note')
+disp('     saved variables: x0 y0 C11 C12 C22 note')
 
 end
 

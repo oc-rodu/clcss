@@ -11,9 +11,9 @@ dirr1=pwd;
 dirr=[dirr1,filesep];
     
 for monthnum=monthvec%1:12;
-disp('===========================================================================================')  
+disp('===========================================================================')  
 disp(['                         Just began new month ',num2str(monthnum) ])
-disp('                         
+disp('===========================================================================')                          
 ticmonth=tic;
 %choose one of the two following options:
 dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
@@ -21,10 +21,9 @@ dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
     
 % dirr2=pwd;
 cd(dirr2)
-disp('=============================================================')
-disp('             compute_squeeze_lines using data in:            ')
+disp('compute_squeeze_lines will be using data in:            ')
 disp(dirr2)
-disp('=============================================================')
+
 for T2=T2vec
 load([dirr2,filesep,'TOT-',...
     num2str(monthnum),'-',num2str(-T2)],...
@@ -34,16 +33,18 @@ N=length(Tvec1);
 C11=C11TOT/N;
 C22=C22TOT/N;
 C12=C12TOT/N;
-[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 200]);
-
+ArcLength=1000;
+disp([newline,'The length of squeezelines is ',num2str(ArcLength)])
+disp('===========================================================================')                          
+[pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 ArcLength]);
 save(['cLCS_',num2str(monthnum)],'pxt','pyt')
-disp('  Just saved cLCS in')
-disp(pwd)
-disp(['  Search for ','cLCS_',num2str(monthnum),'.mat with variables :']) 
+disp(['===========================================================================',newline])  
+disp(['Just saved cLCS in',newline,pwd,newline])
+disp(['Search for ','cLCS_',num2str(monthnum),'.mat with variables :']) 
 whos('pxt','pyt')
 
 end %Tvec loop (usually only T=-7)
-disp(['Total time for this month ',num2str(toc(ticmonth)/60),' min.'])
-disp('===========================================================================================')    
-
+disp([newline,'Total time for this month ',num2str(toc(ticmonth)/60),' min.',newline])
+disp('===========================================================================')  
+cd(dirr1)
 end %month loop

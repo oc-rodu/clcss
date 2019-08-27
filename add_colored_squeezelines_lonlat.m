@@ -8,8 +8,8 @@ function add_colored_squeezelines_lonlat...
 % lon0 and lat0 is just some longitude and latitude value (one number) in your domain
 % it is used to transform x y to lon lat. For example, use lon0=min(lonx0(:)); lat0=min(latx0(:)); 
 % see also add_squeezelines add_colored_squeezelines add_squeezelines_lonlat
-disp('             Begin adding squeezelines ...      =====================')
-disp(datestr(now))
+disp('   Begin adding squeezelines ...      =====================')
+ttic=tic;
 hold on
 switch nargin
     case 7
@@ -56,6 +56,6 @@ for kk = 1:ind:nLCS
 
 end
 drawnow
-disp('             Done  adding squeezelines ...       ====================')
-disp(datestr(now))
+disp('   Done  adding squeezelines ...      =====================')
+disp(['   adding squeezelines took ',num2str(toc(ttic)/60),' min'])
 cd(dirr2)

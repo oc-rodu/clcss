@@ -7,18 +7,18 @@ function crho(monthvec)
 % for kk=1:12
 %     crho(kk)
 % end
-
+figure
 cx=[0.1 1.3]; %I suggest  that values of 0.4 are visualized in light green so
 % values less than 0.4 are blanked
 T2=-7;
 dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec
 dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
+
 disp('=============================================================')
-disp('                     crho using data in:                     ')
+disp('crho is using data in:                   ')
 disp(dirr2)
 disp('=============================================================')
-
 load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
     num2str(-T2)])%#ok
 lonmin=min(lonx0(:));
@@ -39,5 +39,6 @@ colormap shadden
 % colormap bone
 
 caxis(cx)
+disp('=============================================================')
 
 end

@@ -9,13 +9,20 @@ T2vec=-7;
 dirr1=pwd;
 dirr=[dirr1,filesep];
     
-disp('===========================================================================================')  
+disp('===========================================================================')  
 disp('                         Just began yearly cLCS ')
+disp('===========================================================================')  
+
 ticmonth=tic;
 dirr2=[dirr,'ode45',filesep,'fullyear'];
 % dirr2=[dirr,'ode2',filesep,'fullyear'];    
-
 cd(dirr2)
+disp('compute_squeeze_lines_yearly will be using data in:            ')
+disp(dirr2)
+disp('===========================================================================')                          
+
+
+
 for T2=T2vec
 load([dirr2,filesep,'TOT-yearly',num2str(-T2)],...
     'C11TOT','C12TOT','C22TOT','x0','y0','Tvec1','count_year')
@@ -34,5 +41,5 @@ whos('pxt','pyt')
 
 end %Tvec loop (usually only T=-7)
 disp(['Total time for year ',num2str(toc(ticmonth)/60),' min.'])
-disp('===========================================================================================')    
+disp('===========================================================================')  
 

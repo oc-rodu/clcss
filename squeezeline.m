@@ -14,9 +14,9 @@ function [pxt,pyt] = squeezeline(C11,C12,C22,xi,yi,ArcLength,options)
 %  Alireza Hadjighasem 2018
 %  $Revision: 1.1 $  $Date: 20-Dec-2018 13:52:34 $ $Francisco J. Beron-Vera $
 %  modified by R. Duran -- July-August 2019.
-disp([ ' ===================================================================== ';...
-    ' ============== squeezeline began  ',datestr(now),' ============== ';...
-     ' ===================================================================== '])
+disp([ '   ===================================================================== ';...
+    '   ============== squeezeline began  ',datestr(now),' ============== ';...
+     '   ===================================================================== '])
 
 % compute tensor lines and eigenvalues
 detC = C11.*C22 - C12.^2;
@@ -40,8 +40,9 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-casse='regular'; % regular grid of ICs
-% casse='maxlda2'; % seed ICs at lambda_2 maxima
+% casse='regular'; % regular grid of ICs
+casse='maxlda2'; % seed ICs at lambda_2 maxima
+disp(['   Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
         % get ICs - within Nxb x Nyb boxes option 1 use lda2 maxima
@@ -130,13 +131,13 @@ tic
 [~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);
 % [~,F] = ode45(@fun,ArcLength,[x0(:);y0(:)],options);
 %F = ode4(@fun,ArcLength,[x0(:);y0(:)]);
-disp(['                squeezeline integration took ',num2str(toc/60),' min'])
+disp(['   squeezeline integration took ',num2str(toc/60),' min'])
 
 pxt = F(:,1:end/2);
 pyt = F(:,end/2+1:end);
-disp([ ' ===================================================================== ';...
-    ' ============== squeezeline ended  ',datestr(now),' ============== ';...
-     ' ===================================================================== '])
+disp([ '   ===================================================================== ';...
+    '   ============== squeezeline ended  ',datestr(now),' ============== ';...
+     '   ===================================================================== '])
 %-------------------------------------------------------------------------
 %-------------------------------------------------------------------------
 	function dy = fun(~,y)

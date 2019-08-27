@@ -7,11 +7,15 @@ If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail
 
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
-** Summary of steps **
+** Summary **
+There are three main steps to the process:
 1) Load velocity climatology and compute time-mean Cauchy-Green tensors (meanC.m)
 2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
-3) Plot results (cLCScrho.m)
+3) Plot results (cLCScrho.m and crho.m)
 
+Each step is described below, there is additional information that may be important. 
+
+The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded if you'd like to run test by replicating results. See next section.
 
 **Downloading velocity data from HyCOM**    
 
@@ -59,13 +63,13 @@ The velocity climatology used for https://www.nature.com/articles/s41598-018-231
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
 
-First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. 
+First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument. monthvec can be the number of a month (between 1 and 12) or a vector of months, for example monthvec=1:12; or monthvec=5:8;
+
+Note that by changing monthvec while calling meanC(monthvec), you can compute monthly averages for certain months only, and the average over full period given by monthvec. All monthly averages and the full yearly average is computed when monthvec=1:12.
 
 See comments in meanC to adapt the code to read your velocity climatology. 
 
-Note that by changing monthvec whitin meanC, you can compute averages over certain months only, rather than the full yearly average that is computed when monthvec=1:12 (default).
-
-meanC calls compute_C to compute each CG tensor. If you run out of memory or would like to use the parallel computing toolbox use compute_C_par instead. You will need to modify line in meanC where compute_C is called, to call compute_C_par instead.  
+meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify line in meanC where compute_C is called, to call compute_C_par instead.  
 
 Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points per velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine according to our sensitivity tests. However, if you believe N=1024 is a good resolution, you might want to test that your results do not change with N=2048. 
 

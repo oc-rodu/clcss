@@ -9,19 +9,19 @@ function cLCScrho(monthvec)
 %     cLCScrho(kk)
 % end
 % see also crho
+figure
 cx=[0.2 1];% i suggest  that values of 0.4 are visualized in light green so
 % values less than 0.4 are blanked
 lw=1; %linewidth for cLCS, might want to adjust
 T2=-7;
 % 
 % choose directory where you would like to save your results, for now it uses pwd  
-% dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';
 dirr=pwd;
 
 for monthnum=monthvec
 dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
 disp('=============================================================')
-disp('                   cLCScrho using data in:                   ')
+disp('cLCScrho is using data in:                   ')
 disp(dirr2)
 disp('=============================================================')
 
@@ -38,17 +38,17 @@ z=log(sqrtlda2TOT/length(Tvec1));
 % % colored squeezelines
 % add_colored_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
 %     ,z,x0,y0,lonmin,latmin,lw)
-% ========================================================================
+% %========================================================================
 
 
 % % use following lines if not using m_map ================================
 % % black squeezelines
 % add_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
 %     ,lonmin,latmin,lw)
-% ========================================================================
+% %========================================================================
 
 
-% use following lines if  using m_map ====================================
+% % use following lines if  using m_map ====================================
 m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
     ,'rectbox','on');
 add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
@@ -59,9 +59,9 @@ m_coast('patch',0.55*[1 1 1],'edgecolor','black');
 m_grid('tickdir','out','yaxisloc','left');
 colorbar
 colormap shadden
-% colormap bone
 caxis(cx)
-% ========================================================================
+% % ========================================================================
 
+disp('=============================================================')
 
 end

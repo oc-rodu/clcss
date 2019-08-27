@@ -15,9 +15,9 @@ function [C11,C22,C12,x0,y0,lon0,lat0]=...
 % ftle=log(lda2)/(2*abs(T));
 % see also compute_C_par which uses parallel integration
 
-disp([ '  ===================================================================== ';...
-    '  =============== compute_C began  ',datestr(now),' =============== ';...
-     '  ===================================================================== '])
+disp([ '     ===================================================================== ';...
+    '     =============== compute_C began  ',datestr(now),' =============== ';...
+     '     ===================================================================== '])
 
 % grid
 % The higher the value of N the greater the resolution, 1024 is good for
@@ -53,7 +53,7 @@ else % either taller or square
    Ny0 = N;
    Nx0 = fix(N*fac);
 end
-disp(['  =======     Your computational grid for CG is '...
+disp(['     =======     Your computational grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),'     ======='])
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
@@ -82,9 +82,9 @@ options=odeset('RelTol',1e-6,'AbsTol',1e-6);
 tini=t(1);
 tend=t(end);
 tt=t(end)-t(1);
-disp(['  Integration time limits are: ',num2str([tini tend]),...
+disp(['     Integration time limits are: ',num2str([tini tend]),...
     ', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
-disp(['  Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),...
+disp(['     Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),...
     ', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
 xyNSWE0=[xNSWE0;yNSWE0];
 
@@ -119,7 +119,7 @@ tic
 % disp(sol.stats)
 
 
-disp(['  Integration for CG tensor took',num2str(toc/60),' min'])
+disp(['     Integration for CG tensor took ',num2str(toc/60),' min'])
 
 xNSWE=xyNSWE(end,1:size(xyNSWE,2)/2);
 yNSWE=xyNSWE(end,size(xyNSWE,2)/2+1:end);
@@ -154,11 +154,11 @@ save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
 
-disp('  saved x0 y0 C11 C12 C22 note')
+disp('     saved variables: x0 y0 C11 C12 C22 note')
 end
-disp([ '  ===================================================================== ';...
-    '  ============== compute_C finished ',datestr(now),' ============== ';...
-     '  ===================================================================== '])
+disp([ '     ===================================================================== ';...
+    '     ============== compute_C finished ',datestr(now),' ============== ';...
+     '     ===================================================================== '])
 %--------------------------------------------------------------------------
 function out = uv(t, xyDxy, u, v, xspan, yspan, tspan)
 
