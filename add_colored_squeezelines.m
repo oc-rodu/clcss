@@ -35,7 +35,7 @@ end
 
 nLCS = size(aa.pxt,2);
 
-ind=1; % use ind>1 if you want to skip plotting come cLCS
+ind=1; % use ind>1 if you want to skip plotting some cLCS
 % xx=aa.pxt;
 % yy=aa.pyt;
 for kk = 1:ind:nLCS

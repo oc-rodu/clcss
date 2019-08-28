@@ -110,6 +110,8 @@ The work of F.J. Beron-Vera and M.J. Olascoaga was supported by the Gulf of Mexi
 See also acknowledgments in https://www.nature.com/articles/s41598-018-23121-y and https://journals.ametsoc.org/doi/abs/10.1175/JPO-D-17-0207.1
 
 This repository includes code by RD, FJBV and JMO. squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D and added upon by RD.
+Please see their license at https://github.com/LCSETH/Elliptic_LCS_2D/blob/master/license.txt
+
 
 Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.jmlilly.net/jmlsoft.html  
 
