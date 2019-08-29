@@ -5,6 +5,14 @@ This repository includes code to compute climatological Lagrangian Coherent Stru
 
 If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com to notify. Use same email if you have questions or comments. 
 
+If you use this code for you work, please cite:
+Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. https://bitbucket.org/rodu/clcss/src/master/ DOI:
+10.18141/1558781
+
+And the paper where the method is developed:
+Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lagrangian transport patterns from the ocean circulation: An application to the Gulf of
+Mexico. Scientific Reports, 8(1), 5218. https://www.nature.com/articles/s41598-018-23121-y
+
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
 ** Summary and introductory remarks**
@@ -86,7 +94,7 @@ Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 200]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, select on within squeezeline (lines 43-44).
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, select on within squeezeline (lines 43-44).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 

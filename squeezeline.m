@@ -87,10 +87,11 @@ case 'regular'
         Nkm=10; % get a squeezeline every 10km; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
-        % % or override with a fixed number, Nx and Ny between 70 to 100
-        % % might work well
-        % Nx=70;
-        % Ny=70;
+        % % or override with a fixed number, 
+        % % Nx and Ny about 25 seems to work well 
+        % % for GoM but it misses some maxima
+        % Nx=30;
+        % Ny=30;
         x0=linspace(minx,maxx,Nx);
         y0=linspace(miny,maxy,Ny);
         [x0,y0]=meshgrid(x0,y0);
