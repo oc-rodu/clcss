@@ -13,11 +13,14 @@ function [pxt,pyt] = squeezeline(C11,C12,C22,xi,yi,ArcLength,options)
 %
 %  Alireza Hadjighasem 2018
 %  $Revision: 1.1 $  $Date: 20-Dec-2018 13:52:34 $ $Francisco J. Beron-Vera $
-%  modified by R. Duran -- July-August 2019.
-disp([ '   ===================================================================== ';...
-    '   ============== squeezeline began  ',datestr(now),' ============== ';...
-     '   ===================================================================== '])
+% %  modified by R. Duran -- July-August 2019.
 
+% disp([ '   ===================================================================== ';...
+%     '   ============== squeezeline began  ',datestr(now),' ============== ';...
+%      '   ===================================================================== '])
+
+
+disp( ['   =========== squeezeline began  ',datestr(now),' =========== '])
 % compute tensor lines and eigenvalues
 detC = C11.*C22 - C12.^2;
 trC = C11 + C22;
@@ -40,8 +43,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-% casse='regular'; % regular grid of ICs
-casse='maxlda2'; % seed ICs at lambda_2 maxima
+casse='regular'; % regular grid of ICs
+% casse='maxlda2'; % seed ICs at lambda_2 maxima
 disp(['   Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
@@ -84,7 +87,7 @@ case 'regular'
         maxx=max(xi(:));
         miny=min(yi(:));
         maxy=max(yi(:));
-        Nkm=10; % get a squeezeline every 10km; modify this if you like.
+        Nkm=5; % get a squeezeline every 10km; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
         % % or override with a fixed number, 
@@ -136,9 +139,14 @@ disp(['   squeezeline integration took ',num2str(toc/60),' min'])
 
 pxt = F(:,1:end/2);
 pyt = F(:,end/2+1:end);
-disp([ '   ===================================================================== ';...
-    '   ============== squeezeline ended  ',datestr(now),' ============== ';...
-     '   ===================================================================== '])
+
+% disp([ '   ===================================================================== ';...
+%     '   ============== squeezeline ended  ',datestr(now),' ============== ';...
+%      '   ===================================================================== '])
+
+
+disp(['   =========== squeezeline ended  ',datestr(now),' =========== '])
+
 %-------------------------------------------------------------------------
 %-------------------------------------------------------------------------
 	function dy = fun(~,y)
