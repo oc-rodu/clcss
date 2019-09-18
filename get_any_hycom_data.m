@@ -56,6 +56,16 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 %   depth=[0 5];
 %   get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride,numdays,save_name)
 %   
+% EXAMPLE Tiger tail
+% data_url='http://tds.hycom.org/thredds/dodsC/GOMl0.04/expt_31.0/hrly';
+% variable={'u','v'};
+% model_bbox=[-98,-80,18,30.7];
+% temp_stride=3;
+% numdays=8*(24/temp_stride);
+% start='2010-05-10';
+% depth=0;
+% save_name='hycom_GoM_05102010_05172010';
+%
 %   % EXAMPLE: 2019 -- data for past days in GoM including any available forecasts:
 %   data_url='http://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000/data/hindcasts/2019';
 %   past_days=5; 
@@ -101,6 +111,7 @@ lon=ncread(data_url,'lon',lonli,numlon);
 lat=ncread(data_url,'lat',latli,numlat);
 end
 
+% try
 try
 time = ncread(data_url,'MT'); %days since 1900-12-31 00:00:00; could be hours depending on data, in which case divided by 24 to get days
 days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);%convert to 
@@ -110,6 +121,9 @@ time = ncread(data_url,'time')/24; %hours since 2000-01-01 00:00:00  divided by 
 days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);%convert to 
 %matlab datenum and then to datestr
 end
+% catch
+%     warning('could not download variable time, will continue without')
+% end
 
 for kk=1:size(days,1)
 if strcmp(start,days(kk,:))
@@ -147,7 +161,7 @@ end
 note{1}=['Data-file created with ',mfilename('fullpath'),'.m with data from ',data_url,' on ',date];
 note{2}=model_bbox;
 try
-time = ncread(data_url,'time',ind,numdays,temp_stride)/24;
+time = ncread(data_url,'MT',ind,numdays,temp_stride)/24;
 days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);
 note{3}='time is in days since 1900-12-31 00:00:00; use days=datestr(time+datenum(''1900-12-31'',''yyyy-mm-dd''),29);';%#ok
 catch

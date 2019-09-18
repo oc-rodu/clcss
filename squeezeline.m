@@ -20,7 +20,7 @@ function [pxt,pyt] = squeezeline(C11,C12,C22,xi,yi,ArcLength,options)
 %      '   ===================================================================== '])
 
 
-disp( ['   =========== squeezeline began  ',datestr(now),' =========== '])
+disp( ['      =========== squeezeline began   ',datestr(now),' =========== '])
 % compute tensor lines and eigenvalues
 detC = C11.*C22 - C12.^2;
 trC = C11 + C22;
@@ -43,9 +43,9 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-casse='regular'; % regular grid of ICs
-% casse='maxlda2'; % seed ICs at lambda_2 maxima
-disp(['   Will be using ',casse,' for initial conditions'])
+% casse='regular'; % regular grid of ICs
+casse='maxlda2'; % seed ICs at lambda_2 maxima
+disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
         % get ICs - within Nxb x Nyb boxes option 1 use lda2 maxima
@@ -87,7 +87,7 @@ case 'regular'
         maxx=max(xi(:));
         miny=min(yi(:));
         maxy=max(yi(:));
-        Nkm=5; % get a squeezeline every 10km; modify this if you like.
+        Nkm=5; % get a squeezeline every 5km; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
         % % or override with a fixed number, 
@@ -135,7 +135,7 @@ tic
 [~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);
 % [~,F] = ode45(@fun,ArcLength,[x0(:);y0(:)],options);
 %F = ode4(@fun,ArcLength,[x0(:);y0(:)]);
-disp(['   squeezeline integration took ',num2str(toc/60),' min'])
+disp(['      squeezeline integration took ',num2str(toc/60),' min'])
 
 pxt = F(:,1:end/2);
 pyt = F(:,end/2+1:end);
@@ -145,7 +145,7 @@ pyt = F(:,end/2+1:end);
 %      '   ===================================================================== '])
 
 
-disp(['   =========== squeezeline ended  ',datestr(now),' =========== '])
+disp(['      =========== squeezeline ended   ',datestr(now),' =========== '])
 
 %-------------------------------------------------------------------------
 %-------------------------------------------------------------------------
