@@ -133,7 +133,7 @@ Special thanks to Mainara Gouveia, National Institute for Space Research Brazil 
 ** Regarding computation times and resolution for LCS computation **
 
 For reference:
-With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
+With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C_par,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
 
 With a more modern processor same RAM, again using interp3 and N=1024 one month using compute_C takes about 10 min. and using compute_C_par with 4 processors and Nseg=4 one month takes about 7 minutes, not a huge speed up. Still for large domains compute_C_par may be necessary.
 
