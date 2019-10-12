@@ -6,10 +6,9 @@ This repository includes code to compute climatological Lagrangian Coherent Stru
 If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com to notify. Use same email if you have questions or comments. 
 
 If you use this code for you work, please cite:
-Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. https://bitbucket.org/rodu/clcss/src/master/ DOI:
-10.18141/1558781
+Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. https://bitbucket.org/rodu/clcss/src/master/ DOI: 10.18141/1558781
 
-And the paper where the method is developed:
+Please also cite the paper where the method is developed:
 Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lagrangian transport patterns from the ocean circulation: An application to the Gulf of
 Mexico. Scientific Reports, 8(1), 5218. https://www.nature.com/articles/s41598-018-23121-y
 
@@ -23,15 +22,15 @@ There are three main steps to the process:
 
 Each step is described below.
 
-Overall, obtaining cLCS should be relatively straightforward. Generating you velocity climatology may be the more cubmersome part of the process, some tips are given in the next section. The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded, you may want to run a test of the code by replicating results of that paper. See next section.
+Overall, obtaining cLCS should be relatively straightforward. Generating your velocity climatology may be the more cubmersome part of the process, some tips are given in the next section. The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded, you may want to run a test of the code by replicating results of that paper. See next section.
 
 **Downloading velocity data from HyCOM**    
 
 First some cautions:
 
-— Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields can seriously complicate the process of creating a climatology.
-
 — Save all fields for a year in the same file, just reading thousands of files can take hours. It is best to save one full year of data in one file. 
+
+— Use 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day, over several years, can complicate the process of creating a climatology.
 
 — Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days in your climatology.
 
@@ -70,39 +69,42 @@ The velocity climatology used for https://www.nature.com/articles/s41598-018-231
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
 
-First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument. monthvec can be the number of one month (between 1 and 12) or a vector of months, for example monthvec=1:12; or monthvec=5:8;
+First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument. monthvec can be a number for one month (any number between 1 and 12) or a vector of months, for example monthvec=1:12; or monthvec=5:8;
 
-Note that when monthvec is a vector, meanC(monthvec), will compute monthly averages for each month in monthvec, and  at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". COmputing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function anymore, as the argument is fixed to monthvec=1:12.
+Note that when monthvec is a vector, meanC(monthvec), will compute monthly averages for each month in monthvec, and  at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". Computing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function, as the argument is fixed to monthvec=1:12.
 
 See comments in meanC or meanC_year to adapt the code to read your velocity climatology. 
 
-meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify line in meanC where compute_C is called, to call compute_C_par instead.  
+meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, to call compute_C_par instead.  
 
-Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points per velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine according to our sensitivity tests. However, if you believe N=1024 is a good resolution, you might want to test that your results do not change with N=2048. 
+Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points per velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048. 
 
 compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool, or help matlabpool in older versions) in matlab; note this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster.      
 
-The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular you will need to find which value for Nseg is best. If memeory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bit of testing to find an optimal value. The code will output computation times that will help you decide. 
+The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular you will need to find which value for Nseg is best. If memory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bit of testing to find an optimal value. The code will output computation times that will help you decide. 
 
 
 **Plotting the results—c\rho**
 
 Once the monthly-averaged CG tensors have been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO which plots cRHO for all 12 months. You can also plot crho for individual months using crho(monthnum), use crho(1:12) to plot crho for all 12 months, each month in an individual figure.
+
 I recommend using m_map toolbox by Rich Pawlowicz for plotting, see comments in plot_annual_cRHO. 
 
 Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, select on within squeezeline (lines 43-44).
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, select one within squeezeline (lines 43-47).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
 
-Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 15. I recommend adding your directory for cLCSs so you can plot from whichver directory you are in (otherwise you depend on pwd).  
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 19, or so. I recommend adding your directory for cLCSs so you can plot from whichver directory you are in (otherwise you depend on pwd).  
 
-plot_annual_cLCScRHO.m replicates figure 2 (all months) of paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. I recommend adding your directory for cLCSs so you can plot from any directory.
+plot_annual_cLCScRHO.m replicates figure 2 (all months) of the paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. I recommend adding your directory for cLCSs so you can plot from any directory.
+
+If you have cLCS from different directories, you may want to adapt the code to accept the directory for the cLCS as an argument, or a case for the code to switch internally to the correct directory.
 
 You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using the m_map toolbox. 
 
