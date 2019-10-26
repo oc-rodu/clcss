@@ -131,10 +131,10 @@ disp(['Finished averaging CG, total time for full MONTH ',num2str(monthnum),' wa
 lb2
 
 note='to get monthly average do e.g. lda2TOT/length(Tvec1)';
-save([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2)]...
+save([dirr2,filesep,'TOT-',num2str(monthnum)]...
     ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 disp([newline,'just saved'])
-disp([dirr2,filesep,'TOT-',num2str(monthnum),'-',num2str(-T2),newline])
+disp([dirr2,filesep,'TOT-',num2str(monthnum),newline])
 disp('with variables')
 whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
 
@@ -164,11 +164,11 @@ end
 
 dirr2=[dirr,'ode45',filesep,'fullyear'];
 mkdir(dirr2)
-save([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
+save([dirr2,filesep,'yearly-averaged-CG']...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','monthvec','count_year')
 disp([newline,'just saved'])
-disp([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2),newline])
+disp([dirr2,filesep,'yearly-averaged-CG',newline])
 disp('with variables')
 whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','monthvec','count_year')

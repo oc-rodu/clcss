@@ -1,5 +1,5 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
-    compute_C(lon,lat,u,v,T,tspan,save_dirr)
+    compute_C(lon,lat,u,v,T,tspan,save_dirr,save_note)
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
 % lon = 1xNx    lat= 1xNy everything double
 % tspan=1xNt  
@@ -14,7 +14,9 @@ function [C11,C22,C12,x0,y0,lon0,lat0]=...
 % lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
 % ftle=log(lda2)/(2*abs(T));
 % see also compute_C_par which uses parallel integration
-
+% if save_dirr and save_note are included, data is saved in directory
+% save_dirr and the note describing the data will include the text in save_note
+% for example save_note='velocity from altimetry';
 disp([ '     ===================================================================== ';...
     '     =============== compute_C began  ',datestr(now),' =============== ';...
      '     ===================================================================== '])
@@ -145,10 +147,17 @@ C12 = dxdx0.*dxdy0 + dydx0.*dydy0;
 C22 = dxdy0.^2 + dydy0.^2;
 
 
-if nargin>6 %will save data in save_dirr
-note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmm) ',...
-    datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')]);
-
+if nargin>6 % will save data in save_dirr
+    if nargin==8
+    note=write_note(mfilename('fullpath'),save_dirr,{['period of integration (ddmm) ',...
+    datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')],save_note});
+    elseif nargin==7
+     note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmm) ',...
+    datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')]);   
+    elseif nargin>8
+        error('too many input arguments')
+    end
+        
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
 save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
