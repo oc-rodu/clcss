@@ -15,7 +15,7 @@ Mexico. Scientific Reports, 8(1), 5218. https://www.nature.com/articles/s41598-0
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
 ** Summary and introductory remarks**
-There are three main steps to the process:
+There are three main steps to the process once you have a velocity climatology:
 1) Load velocity climatology and compute time-mean Cauchy-Green tensors (meanC.m)
 2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
 3) Plot results (cLCScrho.m and crho.m)
@@ -34,8 +34,20 @@ First some cautions:
 
 — Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days in your climatology.
 
+My prefered method is using ncks from the nco operators (http://nco.sourceforge.net/) .
 
-The code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global. Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis. Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
+Here is an example I used recently to download data for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly it is one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
+
+ncks -d time,"1994-01-01 00:00:00","1994-12-31 23:00:00",8  -d depth,0.0 -d lon,-98.0,-80.0 -d lat,24.0,30.8  -v water_v,water_u  http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/1994 SSV_1994.nc
+
+For 1995 you would do
+
+ncks -d time,"1995-01-01 00:00:00","1995-12-31 23:00:00",8  -d depth,0.0 -d lon,-98.0,-80.0 -d lat,24.0,30.8  -v water_v,water_u  http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/1995 SSV_1995.nc
+
+… and so on. A similar command can be used for HyCOM GoM.
+
+
+Alternatively, the code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global. Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis. Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
 
 Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. 
 
