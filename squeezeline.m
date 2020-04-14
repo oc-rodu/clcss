@@ -87,7 +87,7 @@ case 'regular'
         maxx=max(xi(:));
         miny=min(yi(:));
         maxy=max(yi(:));
-        Nkm=5; % get a squeezeline every 5km; modify this if you like.
+        Nkm=15; % get a squeezeline every 5km; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
         % % or override with a fixed number, 
