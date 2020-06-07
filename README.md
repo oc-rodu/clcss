@@ -142,7 +142,7 @@ For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
 Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. 
 
 ** Copyright and Disclaimer **
-Copyright (c) 2019 Rodrigo Duran, Francisco Javier Beron-Vera and Josina Olascoaga, 
+Copyright (c) 2019 Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, 
 except copyright held by others, as noted in Acknowledgments.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
@@ -164,11 +164,12 @@ Please also see disclaimer in: https://www.nature.com/articles/s41598-018-23121-
 For reference:
 With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C_par,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
 
-With a more modern processor same RAM, again using interp3 and N=1024 one month using compute_C takes about 10 min. and using compute_C_par with 4 processors and Nseg=4 one month takes about 7 minutes, not a huge speed up. Still for large domains compute_C_par may be necessary.
+With a different processor, same RAM, again using interp3 and N=1024 one month using compute_C takes about 10 min. and using compute_C_par with 4 processors and Nseg=4 one month takes about 7 minutes, not a huge speed up. Still for large domains compute_C_par may be necessary.
 
 N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a model resolution of 4km, there was no improvement when the resolution was doubled (see appendix of paper). For guidelines on how to choose a resolution see section ''Computing monthly- and yearly-mean Cauchy-Green Tensors'' in this ReadMe.
 
 For a region of 4000x6000 km  and an ocean-model resolution of 9km, N=2*N; in compute_C worked fine. The velocity was 954x526 points (longitude x latitude) and N=2*N resulted in a computational grid of 2048x1136, using 12 processors and Nseg=32 within compute_c_par and Matlab 2013a, each CG tensor took about 3 minutes, a full month (12 CG tensors) took 36 minutes. The same computation on Matlab 2018a took about the same time so it does not seem that JIT compilation (introduced in 2015b) makes a big difference, at least not over a single month (subsequent months may be faster as the code is reused).
 
-Computing cLCSs from one time-averaged CG tensor with compute_squeeze_lines is usually fast (less than a minute). Several tests suggest it may take up to about 20 minutes when your domain is large, and you request many squeezelines and long squeezelines. 
+Computing cLCSs from one time-averaged CG tensor with compute_squeeze_lines is usually fast (less than a minute).Several tests suggest it may take up to about 20 minutes when your domain is large, and you request many squeezelines and long squeezelines. 
 
+So overall a modern laptop can compute a twelve-month climatology for a region the size of the Gulf of Mexico in less than two hours.
