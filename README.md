@@ -1,14 +1,11 @@
  **Intro.**
 
-This repository includes code to compute climatological Lagrangian Coherent Structures as described in https://www.nature.com/articles/s41598-018-23121-y   
-(paper is open access).
-
-If you intend to use this code, please email Rodrigo Duran  duranr.netl at gmail.com to notify. Use same email if you have questions or comments. 
+If you intend to use this code, please notify Rodrigo Duran  rodrigo at oceanresearch.xyz feel free to send questions or comments. 
 
 If you use this code for you work, please cite:
-Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. https://bitbucket.org/rodu/clcss/src/master/ DOI: 10.18141/1558781
+Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. DOI: 10.18141/1558781 https://bitbucket.org/rodu/clcss/src/master/ 
 
-Please also cite the paper where the method is developed:
+and the paper where the method is developed (paper is open access):
 Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lagrangian transport patterns from the ocean circulation: An application to the Gulf of
 Mexico. Scientific Reports, 8(1), 5218. https://www.nature.com/articles/s41598-018-23121-y
 
@@ -20,23 +17,23 @@ There are three main steps to the process once you have a velocity climatology:
 2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
 3) Plot results (cLCScrho.m and crho.m)
 
-Each step is described below.
+Each of these steps is described below, also described is how to download velocity data and produce a climatology.
 
-Overall, obtaining cLCS should be relatively straightforward. Generating your velocity climatology may be the more cubmersome part of the process, some tips are given in the next section. The velocity climatology used for the paper "Extracting quasi-steady Lagrangian transport patterns: An application to the Gulf of Mexico" can be downloaded, you may want to run a test of the code by replicating results of that paper. See next section.
+Overall, obtaining cLCS should be relatively straightforward. Once you have a velocity climatology, a modern laptop can compute a 12-month climatology for the Gulf of Mexico in about 2 hours. You might want to start by replicating the results of Duran et al (2018), by downloading the velocity climatology from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs (~500 Mb) and running the code below. The figures you produce may have minor differences with the ones published, for example, due to parameters like the length of LCS and the location of initial conditions. There should, however, be a strong and obvious resemblance between the transport patterns you get and those published.
 
-**Downloading velocity data from HyCOM**    
+**Downloading velocity data from HyCOM for the velocity climatology**    
 
 First some cautions:
 
-— Save all fields for a year in the same file, just reading thousands of files can take hours. It is best to save one full year of data in one file. 
+— Save all fields for a year in the same file, reading thousands of files can take hours. It is best to save one full year of data in one file. 
 
 — Use 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day, over several years, can complicate the process of creating a climatology.
 
-— Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days in your climatology.
+— Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days.
 
-My prefered method is using ncks from the nco operators (http://nco.sourceforge.net/) .
+My prefered method for downloading velocity data is using ncks from the nco operators (http://nco.sourceforge.net/) .
 
-Here is an example I used recently to download data for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly it is one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
+Here is an example I used recently to download data for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly and I wanted one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
 
 ncks -d time,"1994-01-01 00:00:00","1994-12-31 23:00:00",8  -d depth,0.0 -d lon,-98.0,-80.0 -d lat,24.0,30.8  -v water_v,water_u  http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/1994 SSV_1994.nc
 
@@ -44,18 +41,19 @@ For 1995 you would do
 
 ncks -d time,"1995-01-01 00:00:00","1995-12-31 23:00:00",8  -d depth,0.0 -d lon,-98.0,-80.0 -d lat,24.0,30.8  -v water_v,water_u  http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/1995 SSV_1995.nc
 
-… and so on. A similar command can be used for HyCOM GoM.
+… and so on. 
 
 
 Alternatively, the code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global. Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis. Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
 
-Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. 
+Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository; again using ncks is prefered. 
 
-** Creating the velocity climatology **     
-Once you have several years of data, you will need to create the velocity climatology. Two examples are provided, but if you prefer to compute it with your own code, the process is described below. 
+** Creating the velocity climatology **    
+(Skip this step if you already have a climatology.)
+ 
+Once you have several years of data, you can create the velocity climatology. Two examples are provided, but if you prefer to compute it with your own code, the process is described below. 
 
 The code in compute_vel_climatology.m is an example that works with the data downloaded with get_hycom_global.m. However, if your arrays are too large, or if you are using many years, the strategy used in compute_vel_climatology.m may run out of memory, in that case see compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast and works with large data sets. 
-
 
 The process to compute the climatology is as follows:
 1) Make sure you have one velocity field per day, and at least 360 days in each year. You may need to interpolate in time if you have time gaps in some years.
@@ -76,24 +74,22 @@ Jan 1, 2005
 
 to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology, and so on.
 
-The velocity climatology used for https://www.nature.com/articles/s41598-018-23121-y can be downloaded (~500 Mb) from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs you might want to use this climatology to test your work by replicating results from that paper. The figures you produce may have minor differences with the ones published, for example, due to parameters like LCS length and initial conditions. There should, however, be a strong obvious resemblance between the transport patterns you get and those published.
-
-
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
+(Start here if you already have a velocity climatology.)
 
-First step (once the velocity climatology has been obtained), is to use meanC to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument. monthvec can be a number for one month (any number between 1 and 12) or a vector of months, for example monthvec=1:12; or monthvec=5:8;
+First step, is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8;
 
-Note that when monthvec is a vector, meanC(monthvec), will compute monthly averages for each month in monthvec, and  at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". Computing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function, as the argument is fixed to monthvec=1:12.
+Note that when monthvec is a vector, meanC(monthvec), will compute monthly averages for each month in monthvec, and  at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed only when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". Computing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function, as the argument is fixed to monthvec=1:12.
 
 See comments in meanC or meanC_year to adapt the code to read your velocity climatology. 
 
-meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, to call compute_C_par instead.  
+meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, so that it will call compute_C_par instead.  
 
-Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points per velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048. 
+Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points (used to cpmpute CG tensors) per ocean velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine, according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048. 
 
-compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool (help parpool, or help matlabpool in older versions) in matlab; note this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster.      
+compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool in matlab (help parpool, or help matlabpool in older versions); note that this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster than compute_C_par.      
 
-The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular you will need to find which value for Nseg is best. If memory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bit of testing to find an optimal value. The code will output computation times that will help you decide. 
+The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular you will need to find which value for Nseg is best. If memory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bit of testing to find an optimal Nseg value; the code will output computation times that will help you decide. 
 
 
 **Plotting the results—c\rho**
