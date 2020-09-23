@@ -40,7 +40,7 @@ ind=1; % use ind>1 if you want to skip plotting some cLCS
 for kk = 1:ind:nLCS
 %     xs=xx(:,kk);
 %     ys=yy(:,kk);
-    xs=aa.pxt(:,kk);%#ok
+    xs=aa.pxt(:,kk);
     ys=aa.pyt(:,kk);
     
     [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);

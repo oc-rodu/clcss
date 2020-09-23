@@ -120,6 +120,15 @@ If you are not using m_map to plot, and would like to plot in lon lat directly, 
 
 If you have a large domain or many squeezelines, the routines that interpolate (i.e. when using colored squeezeline) can be a bit slow, shouldn't be too bad. Didn't spend much time thinking how to speed this up, but if you have suggestions please email duranr.net at gmail.com
 
+** The role of divergence **
+Code has been added to replicate Appendix A in the Supplemental Information  of Duran et al. (2018), the direct link is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf
+you might want to use colormaps found in https://www.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps
+
+To compute alpha (the Jacobian determinant) use F_div.m You will need to modify line 24 to load your climatological velocity, also make sure the grid (line 41--86) and the value of T are the same as in compute_C, this is so the dynamical systems are the same. 
+
+To compute the Eulerian divergence and then plot the monthly-mean divergence use compute_divergence.m and then run plot_monthly_mean_div.m
+
+
 ** Acknowledgments **
 Work by R. Duran was in support of the U.S. Department of Energy, National Energy Technology Laboratory’s ongoing Offshore Research program under RES contracts DE-FE0004000 and DE-FE1022409 
 
@@ -153,7 +162,8 @@ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
-Please also see disclaimer in: https://www.nature.com/articles/s41598-018-23121-y
+This project was funded by the Department of Energy, National Energy Technology Laboratory, an agency of the United States Government, through a support contract with AECOM. Neither the United States Government nor any agency thereof, nor any of their
+employees, nor AECOM, nor any of their employees, makes any warranty, expressed or implied, or assumes any legal liability or responsibility for the accuracy, completeness, or usefulness of any information, apparatus, product, or process disclosed, or represents that its use would not infringe privately owned rights. Reference herein to any specific commercial product, process, or service by trade name, trademark, manufacturer, or otherwise, does not necessarily constitute or imply its endorsement, recommendation, or favoring by the United States Government or any agency thereof. The views and opinions of authors expressed herein do not necessarily state or reflect those of the United States Government or any agency thereof.
 
 ** Regarding computation times and resolution for LCS computation **
 
