@@ -122,7 +122,7 @@ dataperday=1/dt(1);
 assert(round(dataperday)==dataperday,'dataperday should be an integer')
 ddt=dt(1);
 % time =====================
-dirr2=[dirr,'alongpath_div\'];
+dirr2=[dirr,'alongpath_div',filesep];
     mkdir(dirr2)
 % begin alpha computation =====================
 for monthnum=monthvec

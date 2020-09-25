@@ -126,6 +126,8 @@ you might want to use colormaps found in https://www.mathworks.com/matlabcentral
 
 To compute alpha (the Jacobian determinant) use F_div.m You will need to modify line 24 to load your climatological velocity, also make sure the grid (line 41--86) and the value of T are the same as in compute_C, this is so the dynamical systems are the same. 
 
+plot_lagrangian_div_histogram.m will plot change of area due to lagrangian divergence and the histograms for change of area due to Lagrangian divergence, similar to figures 2 and 3 of Appendix A (link to appendix is above, under section "The role of divergence")).
+
 To compute the Eulerian divergence and then plot the monthly-mean divergence use compute_divergence.m and then run plot_monthly_mean_div.m
 
 
