@@ -39,7 +39,6 @@ for monthj=[1 4 7 10 2 5 8 11 3 6 9 12]
     % hold on
     % m_plot(xc50,yc50,'g','Linewidth',0.9)
     
-    niceplot(16)
     if monthj == 3
         % use next line if usng m_map
         % m_grid('tickdir','out','yaxisloc','left');
