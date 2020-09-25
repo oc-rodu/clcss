@@ -22,6 +22,7 @@ ticyear=tic;
 dirr=[pwd,filesep];
 
 load('mean2003-2014','u','v','lon','lat') %load climatological velocity with variables: lon lat u v and time if available
+
 if nargin==0
     monthvec=1:12;
 end
@@ -166,6 +167,7 @@ for monthnum=monthvec
             tspan=tspan.';
         end
         t=flipud(tspan);
+        t = tspan(end):-.2:tspan(2);
         [x,y,t]=div_traj(umonth,vmonth,xspan,yspan,tspan,X0,Y0,t);
         disp(['Total time for div_traj was: minutes = ',num2str(toc(ticC)/60)])
         % Compute flow map ==============
@@ -241,14 +243,14 @@ for monthnum=monthvec
         num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
     disp('================================================')
     
-    figure
-    pcolor(lonx0,latx0,1-expintdivbar.(['month_',num2str(monthnum)]))
+    figure('numbertitle','off','name',['month_',num2str(monthnum)])
+    pcolor(lonx0,latx0,expintdivbar.(['month_',num2str(monthnum)])-1)
     shading flat
     colorbar
     axis image
-    cm bal
+    cmocean bal
     caxis([-0.05 0.05])
-    title(monthnum)
+    title(['month ',num2str(monthnum)])
     
 end
 %now save data

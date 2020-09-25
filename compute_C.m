@@ -77,10 +77,11 @@ yNSWE0 = yNSWE0(:);
 
 % Prepare Cauchy-Green tensor computation
 t0=tspan(end);
-t = t0:sign(T)*.1:tspan(1); %[t0+T t0]; length(t0+T:t0),
-%Following 3 lines are for ode45 or ode23, not needed if using ode2 or some
+t = t0:sign(T)*.2:tspan(1); %[t0+T t0]; length(t0+T:t0),
+%Following 3 lines are for ode45 or ode23, not needed if using ode4 or some
 %other simple ode function
-options=odeset('RelTol',1e-6,'AbsTol',1e-6);
+% options=odeset('RelTol',1e-6,'AbsTol',1e-6);
+
 tini=t(1);
 tend=t(end);
 tt=t(end)-t(1);
@@ -105,16 +106,16 @@ tic
 % % can use lower order, fixed step integrator if wanted, might be a bit
 % % faster, see other odeX integrators in repo
 
-%     xyNSWE = ode3(@uv, ...
-%        t, xyNSWE0, ...
-%        u, v, xspan, yspan, tspan);
+    xyNSWE = ode4(@uv, ...
+       t, xyNSWE0, ...
+       u, v, xspan, yspan, tspan);
 % 
 % toc
 
-  [~, xyNSWE] = ode45(@uv, ...
-            [tini tend], xyNSWE0, ...
-                options, ...
-           u, v, xspan, yspan, tspan);        
+%   [~, xyNSWE] = ode45(@uv, ...
+%             [tini tend], xyNSWE0, ...
+%                 options, ...
+%            u, v, xspan, yspan, tspan);        
 %        xyNSWE=sol.y';
 % 
 % toc
