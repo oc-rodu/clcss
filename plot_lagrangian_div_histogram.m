@@ -64,7 +64,8 @@ for monthj=[1 4 7 10 2 5 8 11 3 6 9 12]
     subplot(3,4,monthi)
     
     data=expintdivMonths.(['month_',num2str(monthj)])(:)-1;
-    dataall(monthj,:)=simple_stat(data);
+    st=stat2(data);
+    dataall(monthj,:)=st.Variables;
     lb2
     disp(mths{monthj})
     disp(dataall)

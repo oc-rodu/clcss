@@ -16,7 +16,7 @@ end
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
 
 figure('numbertitle','off','name','monthly div')
-
+oversecond2overday=86400;%factor to convert from 1/s to 1/day, change to one if you prefer 1/s
 monthi=1;
 for monthj=[1 4 7 10 2 5 8 11 3 6 9 12]  
     subplot(3,4,monthi)
@@ -24,12 +24,12 @@ for monthj=[1 4 7 10 2 5 8 11 3 6 9 12]
     %     m_proj('lambert','long',[-98,-81],'lat',[18.1 30.7],'rectbox','on');
     %     m_pcolor(lon,lat,div.(['m',num2str(monthj)]))
     
-    pcolor(lon,lat,div.(['m',num2str(monthj)]))
+    pcolor(lon,lat,div.(['m',num2str(monthj)])*oversecond2overday)
     
     shading flat
     colorbar off
     cmocean balance % download from https://www.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps
-    caxis(1.5e-8*[-1 1])
+    caxis(1.5e-8*[-1 1]*oversecond2overday)
     
     % use next line if usng m_map
     % m_coast('patch',0.655*[1 1 1],'edgecolor','none');
@@ -71,7 +71,7 @@ figure('numbertitle','off','name','yearly div')
 pcolor(lon,lat,nanmean(divergence,3))
 shading flat
 cmocean balance % download from https://www.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps
-caxis(1.5e-8*[-1 1])
+caxis(1.5e-8*[-1 1]*oversecond2overday)
 %     hold on
 % m_plot(xc50,yc50,'g','Linewidth',0.9)
     
