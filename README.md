@@ -5,9 +5,9 @@ If you intend to use this code, please notify Rodrigo Duran  rodrigo at oceanres
 If you use this code for you work, please cite:
 Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. DOI: 10.18141/1558781 https://bitbucket.org/rodu/clcss/src/master/ 
 
-and the paper where the method is developed (paper is open access):
-Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lagrangian transport patterns from the ocean circulation: An application to the Gulf of
-Mexico. Scientific Reports, 8(1), 5218. https://www.nature.com/articles/s41598-018-23121-y
+and cite the paper where the method is developed (paper is open access):
+
+Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lagrangian transport patterns from the ocean circulation: An application to the Gulf of Mexico. Scientific Reports, 8(1), 5218. https://www.nature.com/articles/s41598-018-23121-y
 
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
@@ -20,6 +20,8 @@ There are three main steps to the process once you have a velocity climatology:
 Each of these steps is described below, also described is how to download velocity data and produce a climatology.
 
 Overall, obtaining cLCS should be relatively straightforward. Once you have a velocity climatology, a modern laptop can compute a 12-month climatology for the Gulf of Mexico in about 2 hours. You might want to start by replicating the results of Duran et al (2018), by downloading the velocity climatology from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs (~500 Mb) and running the code below. The figures you produce may have minor differences with the ones published, for example, due to parameters like the length of LCS and the location of initial conditions. There should, however, be a strong and obvious resemblance between the transport patterns you get and those published.
+
+Another good first step is to read this post, which helps clarify what climatological Lagrangian Coherent Structures do, and how they can help in your research. It is not comprehensive but it should serve as a good introduction: http://oceanresearch.xyz/lagrangian-climatologies/
 
 **Downloading velocity data from HyCOM for the velocity climatology**    
 
