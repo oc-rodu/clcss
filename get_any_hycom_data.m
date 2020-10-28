@@ -9,6 +9,7 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 % if your variable is a surface variable i.e. has no depth, pass depth=[] an
 % empty array; if your variable has depth and you would like it at the
 % surface use depth=0;
+% use numdays=inf; for all available data.
 % Otherwise use depth=[shallow deep]; it will return all depths between
 % shallow and deep. Note that you will need to download variables without depth (like SSH) 
 % separately (i.e. they will have their own file).
@@ -41,6 +42,12 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 % data_url='http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/2015';
 % More recent (2018--present) HyCOM Global data:
 % data_url='http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_93.0/uv3z'
+% 
+% Forecast urls:
+% GoM:
+% data_url='https://tds.hycom.org/thredds/dodsC/GOMu0.04/expt_90.1m000/FMRC/GOMu0.04_901m000_FMRC_best.ncd';
+% Global:
+% data_url='http://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0/FMRC/GLBy0.08_930_FMRC_best.ncd';
 %
 %   % EXAMPLE BLOSOM data:
 %   clearvars
@@ -79,8 +86,15 @@ function get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride
 %   savename=['hycom_GoM_past_',num2str(past_days),'days'];
 %   get_any_hycom_data(data_url,variable,start,depth,model_bbox,temp_stride,numdays,savename)
 %
-% for another example 
-% see also get_hycom_global
+% EXAMPLE FORECAST GLobal:
+% data_url='http://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0/FMRC/GLBy0.08_930_FMRC_best.ncd';
+% date=datestr(now,1);
+% savename=['forecast_',date];
+% get_any_hycom_data(data_url,{'water_u','water_v'},...
+%     date,0,bbox,8,inf,savename) % 8 means 1 daily because data is 3-hourly
+% % 0 means at the surface, can change this to a depth
+%
+% see also get_hycom_global forecast_traps
 
 
 ticini=tic;
@@ -90,6 +104,10 @@ lat=ncread(data_url,'Latitude');
 catch %hycom global or hycom GoM expt 90.1
 lon=ncread(data_url,'lon');
 lat=ncread(data_url,'lat');
+end
+
+if max(lon)>180
+   model_bbox(1:2)= mod(model_bbox(1:2),360);
 end
 %Given a bounding box, get the indexes of interest
 %Determine the bounding box indexes.
@@ -111,19 +129,23 @@ lon=ncread(data_url,'lon',lonli,numlon);
 lat=ncread(data_url,'lat',latli,numlat);
 end
 
+% % try
 % try
-try
-time = ncread(data_url,'MT'); %days since 1900-12-31 00:00:00; could be hours depending on data, in which case divided by 24 to get days
-days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);%convert to 
-%matlab datenum and then to datestr
-catch %hycom global or hycom GoM expt 90.1
-time = ncread(data_url,'time')/24; %hours since 2000-01-01 00:00:00  divided by 24 to get days
-days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);%convert to 
-%matlab datenum and then to datestr
-end
-% catch
-%     warning('could not download variable time, will continue without')
+% time = ncread(data_url,'MT'); %days since 1900-12-31 00:00:00; could be hours depending on data, in which case divided by 24 to get days
+% days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);%convert to 
+% %matlab datenum and then to datestr
+% catch %hycom global or hycom GoM expt 90.1
+% time = ncread(data_url,'time')/24; %hours since 2000-01-01 00:00:00  divided by 24 to get days
+% days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);%convert to 
+% %matlab datenum and then to datestr
 % end
+% % catch
+% %     warning('could not download variable time, will continue without')
+% % end
+
+time=timevec(data_url);
+days=datestr(time,1);% remove the 1 if you want to use hours, but then the input argument start should include hours as well
+
 
 for kk=1:size(days,1)
 if strcmp(start,days(kk,:))
@@ -132,9 +154,12 @@ break,
 end
 end
 
-yyyy=(days(ind,1:4));%
-mm=(days(ind,6:7));%
-dd=(days(ind,9:10));%
+% yyyy=(days(ind,1:4));%
+% mm=(days(ind,6:7));%
+% dd=(days(ind,9:10));%
+
+time=timevec(data_url,ind,numdays,temp_stride);
+days=datestr(time,1);% remove the 1 if you want to use hours, but then the input argument start should include hours as well
 
 if ~isempty(depth)  %WITH DEPTH ================================================================================
 % now depth
@@ -147,7 +172,7 @@ end
 depth=z(depthi);
     tic
     disp('================================================')
-    disp(['About to download data for the following variables, data starting on ',num2str(yyyy),'-',num2str(mm),'-',num2str(dd)])
+    disp(['About to download data for the following variables, data starting on ',days(1,:)])
 for kk=1:length(variable)
     disp(variable{kk})
     ut=ncread(data_url,variable{kk},...
@@ -160,17 +185,17 @@ end
 
 note{1}=['Data-file created with ',mfilename('fullpath'),'.m with data from ',data_url,' on ',date];
 note{2}=model_bbox;
-try
-time = ncread(data_url,'MT',ind,numdays,temp_stride)/24;
-days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);
-note{3}='time is in days since 1900-12-31 00:00:00; use days=datestr(time+datenum(''1900-12-31'',''yyyy-mm-dd''),29);';%#ok
-catch
-time = ncread(data_url,'time',ind,numdays,temp_stride)/24; %hours since 2000-01-01 00:00:00
-days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);
-note{3}='time is in days since 2000-01-01 00:00:00; use days=datestr(time+datenum(''2000-01-01'',''yyyy-mm-dd''),29);';%#ok
-end
+% try
+% time = ncread(data_url,'MT',ind,numdays,temp_stride)/24;
+% days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);
+% note{3}='time is in days since 1900-12-31 00:00:00; use days=datestr(time+datenum(''1900-12-31'',''yyyy-mm-dd''),29);';%#ok
+% catch
+% time = ncread(data_url,'time',ind,numdays,temp_stride)/24; %hours since 2000-01-01 00:00:00
+% days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);
+% note{3}='time is in days since 2000-01-01 00:00:00; use days=datestr(time+datenum(''2000-01-01'',''yyyy-mm-dd''),29);';%#ok
+% end
 
-save([savename,'_',yyyy],'data','lon','lat','depth','time','days','note');
+save(savename,'data','lon','lat','depth','time','days','note');
 disp('Reading and saving total time (min):')
 disp(toc/60)
 
@@ -178,7 +203,7 @@ disp(toc/60)
 elseif isempty(depth) %VARIABLES WITH NO DEPTH LIKE SSH ================================================================================
     tic
    disp('================================================')
-    disp(['About to download data for the following variables, data starting on ',num2str(yyyy),'-',num2str(mm),'-',num2str(dd)])
+    disp(['About to download data for the following variables, data starting on ',days(1,:)])
 for kk=1:length(variable)
     disp(variable{kk})
     ut=ncread(data_url,variable{kk},...
@@ -196,21 +221,27 @@ note{3}='Surface variable';
 try
 time = ncread(data_url,'MT',ind,numdays,temp_stride)/24; %hours since 1900-12-31 00:00:00   divided by 24 to get days
 days=datestr(time+datenum('1900-12-31','yyyy-mm-dd'),29);
-note{4}='time is in days since 1900-12-31 00:00:00; use days=datestr(time+datenum(''1900-12-31'',''yyyy-mm-dd''),29);';%#ok
+note{4}='time is in days since 1900-12-31 00:00:00; use days=datestr(time+datenum(''1900-12-31'',''yyyy-mm-dd''),29);';
 catch
 time = ncread(data_url,'time',ind,numdays,temp_stride)/24; %hours since 2000-01-01 00:00:00  divided by 24 to get days
 days=datestr(time+datenum('2000-01-01','yyyy-mm-dd'),29);
-note{4}='time is in days since 2000-01-01 00:00:00; use days=datestr(time+datenum(''2000-01-01'',''yyyy-mm-dd''),29);';%#ok
+note{4}='time is in days since 2000-01-01 00:00:00; use days=datestr(time+datenum(''2000-01-01'',''yyyy-mm-dd''),29);';
 end
 
 
-save([savename,'_',yyyy],'data','lon','lat','time','days','note');
+save(savename,'data','lon','lat','time','days','note');
 disp('Reading and saving total time (min):')
 disp(toc/60)
 
 end %DEPTH ================================================================================
 
-
-
+disp('search for mat file:')
+disp(savename)
+disp('with variables')
+disp('data lon lat time days note')
+disp('data contains:')
+disp(data)
+disp('to load use:')
+disp(['load(''',savename,''')'])
 disp('Done getting any HyCOM data! Total time (min):')
 disp(toc(ticini)/60)

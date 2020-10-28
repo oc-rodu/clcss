@@ -43,8 +43,8 @@ u(:,end-numBC:end,:)=0;v(:,end-numBC:end,:)=0;%east
 
 if ~exist('time','var')
     dtt=1; % appropriate for one value daily, use dt=1/2 for 2 daily values
-    time=1:dtt:size(u,3); 
-end 
+    time=1:dtt:size(u,3);
+end
 
 dt=diff(time);% units should be day
 assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
@@ -150,6 +150,7 @@ for monthnum=monthvec%1:12;
         colorbar
         caxis([0.3 1.3])
         title(['month  ',num2str(monthnum)])
+        axis image
         drawnow
     end %T loop
 end %month loop
@@ -182,6 +183,7 @@ colormap shadden
 caxis([0.3 1.3])
 colorbar
 title(['month(s) ',num2str(monthvec),' average'])
+axis image
 drawnow
 
 lb2

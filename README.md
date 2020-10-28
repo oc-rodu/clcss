@@ -87,9 +87,9 @@ See comments in meanC or meanC_year to adapt the code to read your velocity clim
 
 meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, so that it will call compute_C_par instead.  
 
-Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points (used to cpmpute CG tensors) per ocean velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine, according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048. 
+Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points (i.e. the grid points used to compute CG tensors) per ocean velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine, according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048. 
 
-compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool in matlab (help parpool, or help matlabpool in older versions); note that this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster than compute_C_par.      
+compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool in matlab (help parpool, or help matlabpool in older Matlab versions); note that this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster than compute_C_par.      
 
 The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular you will need to find which value for Nseg is best. If memory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bit of testing to find an optimal Nseg value; the code will output computation times that will help you decide. 
 
@@ -98,13 +98,13 @@ The code in compute_C_par is optimized for speed when RAM memory is a problem, o
 
 Once the monthly-averaged CG tensors have been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO which plots cRHO for all 12 months. You can also plot crho for individual months using crho(monthnum), use crho(1:12) to plot crho for all 12 months, each month in an individual figure.
 
-I recommend using m_map toolbox by Rich Pawlowicz for plotting, see comments in plot_annual_cRHO. 
+I recommend using m_map toolbox by Rich Pawlowicz (https://www.eoas.ubc.ca/~rich/map.html) for plotting, see comments in plot_annual_cRHO. 
 
 Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, select one within squeezeline (lines 43-47).
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, use the default or select one within squeezeline (lines 43-47).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
@@ -151,7 +151,7 @@ For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
 Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. 
 
 ** Copyright and Disclaimer **
-Copyright (c) 2019 Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, 
+Copyright (c) 2019, 2020, Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, 
 except copyright held by others, as noted in Acknowledgments.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
