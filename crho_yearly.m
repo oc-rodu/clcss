@@ -2,7 +2,7 @@
 cx=[0.1 1];
 T2=-7;
 dirr2=pwd;%will need to adapt this directory
-load([dirr2,filesep,'TOT-yearly',num2str(-T2)],'C11TOT','C12TOT','C22TOT','x0','y0','lonx0','latx0')
+load([dirr2,filesep,'TOT-yearly'],'C11TOT','C12TOT','C22TOT','x0','y0','lonx0','latx0')
 lonmin=min(lonx0(:));
 latmin=min(latx0(:));
 lonmax=max(lonx0(:));

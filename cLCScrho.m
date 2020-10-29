@@ -13,7 +13,7 @@ figure
 cx=[0.2 1];% i suggest  that values of 0.4 are visualized in light green so
 % values less than 0.4 are blanked
 lw=1; %linewidth for cLCS, might want to adjust
-T2=-7;
+% T2=-7;
 % 
 % choose directory where you would like to save your results, for now it uses pwd  
 dirr=pwd;
@@ -25,8 +25,7 @@ disp('cLCScrho is using data in:                   ')
 disp(dirr2)
 disp('=============================================================')
 
-load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
-    num2str(-T2)])%#ok
+load([dirr2,filesep,'TOT-',num2str(monthnum)])%#ok
 lonmin=min(lonx0(:));%#ok
 latmin=min(latx0(:));%#ok
 lonmax=max(lonx0(:));
