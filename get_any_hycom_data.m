@@ -154,6 +154,10 @@ break,
 end
 end
 
+if ~exist('ind','var')
+    ind=1;
+   disp('desired date not found using first record instead') 
+end
 % yyyy=(days(ind,1:4));%
 % mm=(days(ind,6:7));%
 % dd=(days(ind,9:10));%

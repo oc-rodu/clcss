@@ -24,7 +24,7 @@ disp('==========================================================================
 
 
 for T2=T2vec
-load([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
+load([dirr2,filesep,'yearly-averaged-CG']...
     ,'C11year','C12year','C22year','x0','y0','Tvec1','count_year')
 
 N=count_year;
