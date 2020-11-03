@@ -85,6 +85,8 @@ Note that when monthvec is a vector, meanC(monthvec), will compute monthly avera
 
 See comments in meanC or meanC_year to adapt the code to read your velocity climatology. 
 
+A user reported problems when running compute_C with Matlab R2011b, it is possible that the way interp3 is used changed. I suggest using a newer version of Matlab or using ba_interp3 instead of interp3 in compute_C (or compute_C_par) e.g. see lines 188--194 of cmpute_C. ba_interp3 requires compiling, you can find the code and instructions in Matlab's file exchange.
+
 meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, so that it will call compute_C_par instead.  
 
 Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points (i.e. the grid points used to compute CG tensors) per ocean velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine, according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048. 

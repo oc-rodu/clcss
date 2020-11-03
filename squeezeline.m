@@ -13,7 +13,9 @@ function [pxt,pyt] = squeezeline(C11,C12,C22,xi,yi,ArcLength,options)
 %
 %  Alireza Hadjighasem 2018
 %  $Revision: 1.1 $  $Date: 20-Dec-2018 13:52:34 $ $Francisco J. Beron-Vera $
-% %  modified by R. Duran -- July-August 2019.
+% modified by R. Duran -- July-August 2019.
+% 11/2020 corected an minor error (initialization of tensforfield)
+%
 
 % disp([ '   ===================================================================== ';...
 %     '   ============== squeezeline began  ',datestr(now),' ============== ';...
@@ -130,7 +132,7 @@ eta_2( imag(eta_2)~=0 ) = NaN;
 %-- make sure that all tensor lines will launch in the same direction
 sgn_0  = sign( xi1_1b(1).*xi1_1b+xi1_2b(1).*xi1_2b );
 xi1_1b = sgn_0.*xi1_1b;   
-xi1_1b = sgn_0.*xi1_1b;
+xi1_2b = sgn_0.*xi1_2b;
 tic
 [~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);
 % [~,F] = ode45(@fun,ArcLength,[x0(:);y0(:)],options);
