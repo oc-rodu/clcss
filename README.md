@@ -38,7 +38,7 @@ I prefer using ncks from the nco operators to download data. To install ncks go 
 For example, for a region with longitude between -71 and -59 and latitude between 8 and 19 do:
 ./download_hycom.sh -71.0,-59.0 8.0,19.0
 
-This will download data from HyCOM Global for your region, one file per year. If some files do not download in the first attempt (internet fails or whatever), just run the script again with the same longitude and latitude range, and in the same directory, it will download the pending data. You can run the script as many times as necessary.
+This will download data from HyCOM Global for your region, one file per year. If some files do not download in the first attempt (internet fails or whatever), just run the script again with the same longitude and latitude range, and in the same directory, it will download the pending data. You can run the script as many times as necessary. Note that download_hycom.sh can be easily modified to download data from other sources provided it is available over opdendap.
 
 You can also use ncks manually, but it is more work (not recommended). Here is an example I used recently to download data from HyCOM Global for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly and I wanted one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
 
