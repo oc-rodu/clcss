@@ -33,9 +33,14 @@ First some cautions:
 
 — Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days.
 
-My prefered method for downloading velocity data is using ncks from the nco operators (http://nco.sourceforge.net/) .
+I prefer using ncks from the nco operators to download data. To install ncks go to http://nco.sourceforge.net/ and scroll down to “Pre-built Executables”, follow instructions for your operating system. Next run the script called download_hycom.sh (you will need the linux subsystem for Windows if using Windows, just search for it, should be straightforward to install).  
 
-Here is an example I used recently to download data for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly and I wanted one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
+For example, for a region with longitude between -71 and -59 and latitude between 8 and 19 do:
+./download_hycom.sh -71.0,-59.0 8.0,19.0
+
+This will download data from HyCOM Global for your region, one file per year. If some files do not download in the first attempt (internet fails or whatever), just run the script again with the same longitude and latitude range, and in the same directory, it will download the pending data. You can run the script as many times as necessary.
+
+You can also use ncks manually, but it is more work (not recommended). Here is an example I used recently to download data from HyCOM Global for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly and I wanted one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
 
 ncks -d time,"1994-01-01 00:00:00","1994-12-31 23:00:00",8  -d depth,0.0 -d lon,-98.0,-80.0 -d lat,24.0,30.8  -v water_v,water_u  http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/1994 SSV_1994.nc
 
@@ -45,10 +50,7 @@ ncks -d time,"1995-01-01 00:00:00","1995-12-31 23:00:00",8  -d depth,0.0 -d lon,
 
 … and so on. 
 
-
-Alternatively, the code in get_any_hycom_data.m will download data from HyCOM GoM or HyCOM Global. Use get_hycom_global.m to see an example and to download 22 years of HyCOM Global reanalysis. Just choose your region by setting model_bbox=[minLon maxLon minLat maxLat];
-
-Some users have reported problems using the Matlab code provided here to download HyCOM Global. It is possible that the problems are caused by a non-native NetCDF library within Matlab's path; try getting rid of that path. It is also possible that you are using a Matlab version that has a bug in its native NetCDF library; try updating Matlab. get_any_hycom_data.m worked fine for several users, but if you continue to have problems, consider downloading manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository; again using ncks is prefered. 
+Another option (much more work) is to download them manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. Again, using download_hycom.sh is much less work. 
 
 ** Creating the velocity climatology **    
 (Skip this step if you already have a climatology.)
@@ -150,7 +152,7 @@ Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.
 
 For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
  
-Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. 
+Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Special thanks to Justino Martinez 
 
 ** Copyright and Disclaimer **
 Copyright (c) 2019, 2020, Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, 
