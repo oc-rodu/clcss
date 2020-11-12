@@ -166,10 +166,10 @@ for monthnum=monthvec
         if isrow(tspan)% should be a column
             tspan=tspan.';
         end
-        t=flipud(tspan);
-        t = tspan(end):-.2:tspan(2);
+%         t=flipud(tspan);
+        t = tspan(end):sign(T)*.2:tspan(1);
         [x,y,t]=div_traj(umonth,vmonth,xspan,yspan,tspan,X0,Y0,t);
-        disp(['Total time for div_traj was: minutes = ',num2str(toc(ticC)/60)])
+        disp(['Total time for F_div was: minutes = ',num2str(toc(ticC)/60)])
         % Compute flow map ==============
         
         % Divergence along flow map ==============
