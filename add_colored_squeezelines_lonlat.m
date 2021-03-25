@@ -1,4 +1,4 @@
-function add_colored_squeezelines_lonlat...
+function h=add_colored_squeezelines_lonlat...
     (dirr,filename,z,x0,y0,lon0,lat0,varargin)
 % add_colored_squeezelines(dirr,filename,z,x0,y0,lon0,lat0,linewidth)
 % loads LCS in file filename within directory dirr 
@@ -50,7 +50,7 @@ for kk = 1:ind:nLCS
     [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
    
 
-  colorline(xs, ys, zs,lw);
+  h.(['c',num2str(kk)])=colorline(xs, ys, zs,lw);
 % h=colorline(x, y, zs,lw);
 % uistack(h,'bottom');
 

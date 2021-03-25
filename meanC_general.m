@@ -10,23 +10,19 @@ T2vec=-7;% -7 is the value for the T described in paper, however this variable a
 % test different values.
 monthvec=1:12;% compute cLCSs for these month
     % choose directory where you would like to save your results.  
-        %use following for linux
-        dirr=[pwd,'/'];
-        %use following for windows
-%       dirr=[pwd,'\'];
+        dirr=[pwd,filesep];
+        %dirr=[pwd,'\'];
 
 yearvec=2001:2015;% my data spans 2003:2014 so I named my climatology 2015 for ease of reading data.
 for yearnum=yearvec
     close all
     ticyear=tic;
     
-    %use following for linux
-    dirr2=[dirr,num2str(yearnum),'ode45/',num2str(monthnum)];
+
+    dirr2=[dirr,num2str(yearnum),'ode4',filesep,num2str(monthnum)];
 %   dirr2=[dirr,num2str(yearnum),'ode23/',num2str(monthnum)];
 
-%     %use following for windows
-%     dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];
-% %   dirr2=[dirr,num2str(yearnum),'ode23\',num2str(monthnum)];
+
  
 load(['vel',num2str(yearnum)]) %load velocity with variables: lon lat u v time
 

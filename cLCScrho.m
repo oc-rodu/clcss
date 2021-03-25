@@ -1,25 +1,33 @@
-function cLCScrho(monthvec)
+function hc=cLCScrho(monthvec)
 % cLCScrho(monthvec)
 % this  plots cLCS colores with cRHO
 % change directory so dirr matches where you monthly directories are (line 15)
 % monthvec is a vector of all months for which you want to plot cLCS
 % colored by crho.
+%
+% to move cLCS upwards in the plot for visibility, call cLCScrho with output:
+% hc=cLCScrho(monthvec)
+% and then do 
+% nn=fieldnames(hc);
+% for kk=1:length(nn), uistack(hc.(nn{kk}),'top'), end
+%
 % Example:
 % for kk=1:12
 %     cLCScrho(kk)
 % end
 % see also crho
 figure
-cx=[0.2 1];% i suggest  that values of 0.4 are visualized in light green so
+cx=[0.6 2.8];% i suggest  that values of 0.4 are visualized in light green so
 % values less than 0.4 are blanked
 lw=1; %linewidth for cLCS, might want to adjust
 % T2=-7;
 % 
 % choose directory where you would like to save your results, for now it uses pwd  
 dirr=pwd;
+dirr='C:\Users\Rodrigo\OneDrive\transit\work\forecast\clcs';
 
 for monthnum=monthvec
-dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
+dirr2=[dirr,filesep,'ode4',filesep,num2str(monthnum)];
 disp('=============================================================')
 disp('cLCScrho is using data in:                   ')
 disp(dirr2)
@@ -32,7 +40,9 @@ lonmax=max(lonx0(:));
 latmax=max(latx0(:));
 z=log(sqrtlda2TOT/length(Tvec1));
 
-
+name=['cLCS c\rho month ',num2str(monthnum)];
+figure('numbertitle','off','name',name)
+clf
 % % use following lines if not using m_map ================================
 % % colored squeezelines
 % add_colored_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
@@ -50,8 +60,8 @@ z=log(sqrtlda2TOT/length(Tvec1));
 % % use following lines if  using m_map ====================================
 m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
     ,'rectbox','on');
-add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
-    ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin
+hc=add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
+    ,z,x0,y0,lonmin,latmin,lw); %,x0,y0,lon0,lat0,varargin
 % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
 m_coast('patch',0.55*[1 1 1],'edgecolor','black');
 % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');

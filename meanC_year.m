@@ -11,7 +11,7 @@ lb2
 T2=-7;% -7 is the value for the T described in paper, computation is probably not sensitive to this value.  
 % choose directory where you would like to save your results, for now it uses pwd 
 dirr=[pwd,filesep];    
-load('mean2003-2014','u','v','lon','lat') %load climatological velocity with variables: lon lat u v time 
+load('hycom_clim','u','v','lon','lat') %load climatological velocity with variables: lon lat u v time 
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
     if iscolumn(lon) %lon lat must be row vectors
@@ -26,7 +26,7 @@ assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays'
 
 
 %prepare boundary conditions
-numBC=3;
+numBC=2;
 u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
 u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
 
@@ -47,7 +47,7 @@ ddt=dt(1);
 
 ticyear=tic;
 
-dirr2=[dirr,'ode45',filesep,'fullyear'];
+dirr2=[dirr,'ode4',filesep,'fullyear'];
 mkdir(dirr2)
 
 Tvec1=(T2:-2:-360)-1;

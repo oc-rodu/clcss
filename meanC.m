@@ -16,8 +16,10 @@ ticyear=tic;
 
 % choose directory where you would like to save your results, for now it uses pwd
 dirr=[pwd,filesep];
-% cd C:\Users\Rodrigo\Documents\HYCOM_climatology
-load('mean2003-2014','u','v','lon','lat') %load climatological velocity with variables: lon lat u v time
+
+% velocity should me in meters / second
+% time dimension should be third dimension
+load('C:\Users\Rodrigo\OneDrive\transit\work\forecast\hycom_clim','u','v','time','lon','lat') %load climatological velocity with variables: lon lat u v time
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
 if iscolumn(lon) %lon lat must be row vectors
@@ -30,10 +32,14 @@ end
 lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need double.
 
 
+if size(u,1)==length(lon)
 u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
 v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
+end
+
+
 %prepare boundary conditions
-numBC=3;
+numBC=2;
 u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
 u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
 
@@ -62,7 +68,7 @@ for monthnum=monthvec%1:12;
     ticmonth=tic;
     %add correct ending to directory depending on integration method in compute_C
     
-    dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
+    dirr2=[dirr,'ode4',filesep,num2str(monthnum)];
     mkdir(dirr2)
     
     
@@ -90,12 +96,9 @@ for monthnum=monthvec%1:12;
             umonth=u(:,:,timeindex);
             vmonth=v(:,:,timeindex);
             
-            iu=isnan(umonth);
-            iv=isnan(vmonth);
-            umonth(iu)=0;
-            umonth(iv)=0;
-            vmonth(iu)=0;
-            vmonth(iv)=0;
+            inan=isnan(umonth+vmonth);
+            umonth(inan)=0;
+            umonth(inan)=0;
             
             umonth=umonth*86.4; % m/s --> km/day
             vmonth=vmonth*86.4;
@@ -148,8 +151,8 @@ for monthnum=monthvec%1:12;
         shading flat
         colormap shadden
         colorbar
-        caxis([0.3 1.3])
-        title(['month  ',num2str(monthnum)])
+%         caxis([0.3 1.3])
+        title(['month average strength of attraction',num2str(monthnum)])
         axis image
         drawnow
     end %T loop
@@ -165,7 +168,7 @@ if numel(monthvec)~=12
     note{2}='this is not a yearly average, see monthvec vector to check which month(s) where averaged';
 end
 
-dirr2=[dirr,'ode45',filesep,'fullyear'];
+dirr2=[dirr,'ode4',filesep,'fullyear'];
 mkdir(dirr2)
 save([dirr2,filesep,'yearly-averaged-CG']...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
@@ -180,7 +183,7 @@ figure
 pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
 shading flat
 colormap shadden
-caxis([0.3 1.3])
+% caxis([0.3 1.3])
 colorbar
 title(['month(s) ',num2str(monthvec),' average'])
 axis image

@@ -14,7 +14,7 @@ disp('                         Just began yearly cLCS ')
 disp('===========================================================================')  
 
 ticmonth=tic;
-dirr2=[dirr,'ode45',filesep,'fullyear'];
+dirr2=[dirr,'ode4',filesep,'fullyear'];
 % dirr2=[dirr,'ode2',filesep,'fullyear'];    
 cd(dirr2)
 disp('compute_squeeze_lines_yearly will be using data in:            ')

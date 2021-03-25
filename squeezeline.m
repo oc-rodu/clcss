@@ -45,8 +45,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-% casse='regular'; % regular grid of ICs
-casse='maxlda2'; % seed ICs at lambda_2 maxima
+casse='regular'; % regular grid of ICs
+% casse='maxlda2'; % seed ICs at lambda_2 maxima
 disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
@@ -77,11 +77,7 @@ switch casse
         end
         x0=xs0;
         y0=ys0;
-        % % check what just happened
-%         figure
-%         pccolor(xi,yi,log(lda2)), caxis([0 5]), colormap shadden
-%         hold on
-%         plot(x0,y0,'k.','MarkerSize',12)
+
 
 case 'regular' 
         % get ICs option 2, use a regular grid
@@ -89,7 +85,7 @@ case 'regular'
         maxx=max(xi(:));
         miny=min(yi(:));
         maxy=max(yi(:));
-        Nkm=15; % get a squeezeline every 5km; modify this if you like.
+        Nkm=5; % get a squeezeline every 5km; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
         % % or override with a fixed number, 
@@ -101,6 +97,12 @@ case 'regular'
         y0=linspace(miny,maxy,Ny);
         [x0,y0]=meshgrid(x0,y0);
 end
+
+% % check what just happened
+%         figure
+%         pcolor(xi,yi,log(lda2)), caxis([0 5]), colormap shadden
+%         hold on
+%         plot(x0,y0,'k.','MarkerSize',12)
 
 if nargin < 7
 	options = odeset('RelTol', 1e-6, 'AbsTol', 1e-6);
@@ -134,8 +136,8 @@ sgn_0  = sign( xi1_1b(1).*xi1_1b+xi1_2b(1).*xi1_2b );
 xi1_1b = sgn_0.*xi1_1b;   
 xi1_2b = sgn_0.*xi1_2b;
 tic
-[~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);
-% [~,F] = ode45(@fun,ArcLength,[x0(:);y0(:)],options);
+% [~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);
+[~,F] = ode45(@fun,ArcLength,[x0(:);y0(:)],options);
 %F = ode4(@fun,ArcLength,[x0(:);y0(:)]);
 disp(['      squeezeline integration took ',num2str(toc/60),' min'])
 

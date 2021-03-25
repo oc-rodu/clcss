@@ -1,5 +1,6 @@
 #! /bin/bash
 
+#lon,-98.0,-80.0 -d lat,24.0,30.8
 lonRange=$1
 latRange=$2
 
@@ -20,7 +21,7 @@ do
     fi
 	
 done
-echo $c1 files have been found
+echo $c1 files have been found locally
 echo $c2 files have been downloaded
 
 

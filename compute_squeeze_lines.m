@@ -6,8 +6,8 @@ function compute_squeeze_lines(monthvec)
 disp(datestr(now))
 T2vec=-7;
 % choose directory where you would like to save your results, for now it uses pwd  
-% dirr1='C:\Users\Rodrigo\OneDrive\transit\clcss';
-dirr1=pwd;
+dirr1='C:\Users\Rodrigo\OneDrive\transit\work\forecast\clcs';
+% dirr1=pwd;
 dirr=[dirr1,filesep];
     
 for monthnum=monthvec%1:12;
@@ -16,7 +16,7 @@ disp(['                         Just began new month ',num2str(monthnum) ])
 disp('===========================================================================')                          
 ticmonth=tic;
 %choose one of the two following options:
-dirr2=[dirr,'ode45',filesep,num2str(monthnum)];
+dirr2=[dirr,'ode4',filesep,num2str(monthnum)];
 % dirr2=[dirr,'ode45',filesep,'fullyear'];
     
 % dirr2=pwd;

@@ -15,7 +15,7 @@ T2=-7;
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
     monthnum=num2str(month);
     lb2
-dirr2=[dirr,filesep,'ode45',filesep,num2str(monthnum)];
+dirr2=[dirr,filesep,'ode4',filesep,num2str(monthnum)];
 disp('=============================================================')
 disp('             plot_annual_cLCScRHO using data in:             ')
 disp(dirr2)
@@ -38,7 +38,7 @@ m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin]...
 % add_colored_squeezelines(dirr2,z,lonx0,latx0)
 
 % z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
-z=log(sqrtlda2TOT/length(Tvec1));
+z=log(sqrtlda2TOT/count_year);
 
 add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
     ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin

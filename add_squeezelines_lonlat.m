@@ -1,4 +1,4 @@
-function add_squeezelines_lonlat...
+function h=add_squeezelines_lonlat...
     (dirr,filename,lon0,lat0,varargin)
 % add_squeezelines(dirr,filename,lon0,lat0,linewidth)
 % loads LCS in file filename within directory dirr 
@@ -47,7 +47,7 @@ for kk = 1:ind:nLCS
 
 
     [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
-    plot(xs, ys,'k','LineWidth',lw)
+    h.(['c',num2str(kk)])=plot(xs, ys,'k','LineWidth',lw);
 %     h=plot(xs, ys,'k','LineWidth',lw);
 %     uistack(h,'bottom');
 

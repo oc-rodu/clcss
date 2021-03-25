@@ -81,13 +81,13 @@ to get the first day of climatology. Then repeat averaging all the Jan 2, from 1
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
 (Start here if you already have a velocity climatology.)
 
-First step, is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8;
+The first step is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8;
 
 Note that when monthvec is a vector, meanC(monthvec), will compute monthly averages for each month in monthvec, and  at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed only when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". Computing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function, as the argument is fixed to monthvec=1:12.
 
 See comments in meanC or meanC_year to adapt the code to read your velocity climatology. 
 
-A user reported problems when running compute_C with Matlab R2011b, it is possible that the way interp3 is used changed. I suggest using a newer version of Matlab or using ba_interp3 instead of interp3 in compute_C (or compute_C_par) e.g. see lines 188--194 of cmpute_C. ba_interp3 requires compiling, you can find the code and instructions in Matlab's file exchange.
+A user reported problems when running compute_C with Matlab R2011b, it is possible that the way interp3 is used changed. I suggest using a newer version of Matlab or using ba_interp3 instead of interp3 in compute_C (or compute_C_par), search for interp3 within compute_C. Using ba_interp3 requires compiling, you can find the code and instructions in Matlab's file exchange.
 
 meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, so that it will call compute_C_par instead.  
 
@@ -107,14 +107,14 @@ I recommend using m_map toolbox by Rich Pawlowicz (https://www.eoas.ubc.ca/~rich
 Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
-Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, use the default or select one within squeezeline (lines 43-47).
+Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your year-long climatology. 
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, use the default or select one within squeezeline (see lines 43-47, select either line 48 or line 49).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results—cLCS**
 
-Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 19, or so. I recommend adding your directory for cLCSs so you can plot from whichver directory you are in (otherwise you depend on pwd).  
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 19, or so. I recommend adding your directory for cLCSs so you can plot from whichever directory you are in (otherwise you depend on pwd).  
 
 plot_annual_cLCScRHO.m replicates figure 2 (all months) of the paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. I recommend adding your directory for cLCSs so you can plot from any directory.
 
@@ -124,15 +124,17 @@ You can also add squeezelines to any plot you create by using add_colored_squeez
 
 If you are not using m_map to plot, and would like to plot in lon lat directly, use add_squeezelines_lonlat.m and add_colored_squeezelines_lonlat.m
 
-If you have a large domain or many squeezelines, the routines that interpolate (i.e. when using colored squeezeline) can be a bit slow, shouldn't be too bad. Didn't spend much time thinking how to speed this up, but if you have suggestions please email duranr.net at gmail.com
+If you have a large domain or many squeezelines, the routines that interpolate (i.e. when using colored squeezeline) can be a bit slow, shouldn't be too bad. Didn't spend much time thinking how to speed this up, but if you have suggestions please email me.
 
 ** The role of divergence **
-Code has been added to replicate Appendix A in the Supplemental Information  of Duran et al. (2018), the direct link is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf
-you might want to use colormaps found in https://www.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps
+Code has been added to replicate Appendix A in the Supplemental Information  of Duran et al. (2018), the direct link to it is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf
+For the plotting you might want to use colormaps found in https://www.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps
+
 
 To compute alpha (the Jacobian determinant) use F_div.m You will need to modify line 24 to load your climatological velocity, also make sure the grid (line 41--86) and the value of T are the same as in compute_C, this is so the dynamical systems are the same. 
 
-plot_lagrangian_div_histogram.m will plot change of area due to lagrangian divergence and the histograms for change of area due to Lagrangian divergence, similar to figures 2 and 3 of Appendix A (link to appendix is above, under section "The role of divergence")).
+plot_lagrangian_div_histogram.m will plot change of area due to lagrangian divergence as a function of trajectory initial positions, and the histograms for change of area due to Lagrangian divergence, similar to figures 2 and 3 of Appendix A (link to appendix is above, under section "The role of divergence").
+
 
 To compute the Eulerian divergence and then plot the monthly-mean divergence use compute_divergence.m and then run plot_monthly_mean_div.m
 
@@ -142,17 +144,18 @@ Work by R. Duran was in support of the U.S. Department of Energy, National Energ
 
 The work of F.J. Beron-Vera and M.J. Olascoaga was supported by the Gulf of Mexico Research Initiative as part of the Consortium for Advanced Research on Transport of Hydrocarbon in the Environment (CARTHE) and SENER–CONACyT grant 201441 as part of the Consorcio de Investigación del Golfo de México (CIGoM).
 
-See also acknowledgments in https://www.nature.com/articles/s41598-018-23121-y and https://journals.ametsoc.org/doi/abs/10.1175/JPO-D-17-0207.1
+See also acknowledgments in https://www.nature.com/articles/s41598-018-23121-y 
 
 This repository includes code by RD, FJBV and JMO. squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D and added upon by RD.
 Please see their license at https://github.com/LCSETH/Elliptic_LCS_2D/blob/master/license.txt
 
+Patrick Wingo kindly provided download_hycom.sh 
 
 Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.jmlilly.net/jmlsoft.html  
 
 For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
  
-Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Special thanks to Justino Martinez 
+Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Also, special thanks to Justino Martinez, Instituto de Ciencias del Mar in Barcelona, for additional comments that helped improve the code. 
 
 ** Copyright and Disclaimer **
 Copyright (c) 2019, 2020, Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, 

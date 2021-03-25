@@ -22,13 +22,6 @@ disp([ '     ===================================================================
      '     ===================================================================== '])
 
 % grid
-% The higher the value of N the greater the resolution, 1024 is good for
-% the Gulf of Mexico which is roughly 1200x1600 km
-N = 1024;
-
-% N=N*2; % this doubles the resolution of the C tensor, 
-% it will obviously be slower to compute. 
-
  lon0min = min(lon(:)); % [deg]
  lon0max = max(lon(:)); % [deg]
  lat0min = min(lat(:)); % [deg]
@@ -47,14 +40,26 @@ y0max = y0max*1e-3;   % [km]
 xspan=xspan*1e-3; %[km]
 yspan=yspan*1e-3; %[km]
 
-fac = (x0max-x0min)/abs(y0max-y0min);
-if fac > 1 % wider rather than tall
-   Nx0 = N;
-   Ny0 = fix(N/fac);
-else % either taller or square
-   Ny0 = N;
-   Nx0 = fix(N*fac);
-end
+
+% % The higher the value of N the greater the resolution, 1024 is good for
+% % the Gulf of Mexico which is roughly 1200x1600 km
+% N = 1024;
+% % N=N/2;
+% % N=N*2; % this doubles the resolution of the C tensor, 
+% % it will obviously be slower to compute. 
+% fac = (x0max-x0min)/abs(y0max-y0min);
+% if fac > 1 % wider rather than tall
+%    Nx0 = N;
+%    Ny0 = fix(N/fac);
+% else % either taller or square
+%    Ny0 = N;
+%    Nx0 = fix(N*fac);
+% end
+
+% Alternatively just choose 2 points in computational grid per velocity grid point
+Nx0=numel(xspan)*2;
+Ny0=numel(yspan)*2;
+
 disp(['     =======     Your computational grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),'     ======='])
 Nxy0 = Nx0*Ny0;
@@ -77,7 +82,11 @@ yNSWE0 = yNSWE0(:);
 
 % Prepare Cauchy-Green tensor computation
 t0=tspan(end);
-t = t0:sign(T)*.2:tspan(1); %[t0+T t0]; length(t0+T:t0),
+% time step is fixed to 0.2 days, this should be fine for most
+% climatologies, but in very energetic currents consider dt=0.1 or less
+% a dt that evenly divides diff(tspan) is faster and more accurate
+dt=0.2;
+t = t0:sign(T)*dt:tspan(1); %[t0+T t0]; length(t0+T:t0),
 %Following 3 lines are for ode45 or ode23, not needed if using ode4 or some
 %other simple ode function
 % options=odeset('RelTol',1e-6,'AbsTol',1e-6);

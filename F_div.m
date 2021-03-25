@@ -76,7 +76,7 @@ else % either taller or square
 end
 disp(['======= Grid of initial conditions for Flow map is '...
     ,num2str(Ny0),' by ',num2str(Nx0),' ======='])
-Nxy0 = Nx0*Ny0;
+% Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0);
 y0 = linspace(y0min, y0max, Ny0);
 [lonx0,latx0]=xy2sph(x0*1e3, lon_origin, y0*1e3, lat_origin);
