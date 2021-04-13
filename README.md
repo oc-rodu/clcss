@@ -1,6 +1,6 @@
- **Intro.**
+ **Intro**
 
-If you intend to use this code, please notify Rodrigo Duran  rodrigo at oceanresearch.xyz feel free to send questions or comments. 
+If you intend to use this code, please notify Rodrigo Duran  rodrigo at oceanresearch.xyz   or feel free to send questions or comments. 
 
 If you use this code for you work, please cite:
 Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. DOI: 10.18141/1558781 https://bitbucket.org/rodu/clcss/src/master/ 
@@ -11,34 +11,38 @@ Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lag
 
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
-** Summary and introductory remarks**
-There are three main steps to the process once you have a velocity climatology:
-1) Load velocity climatology and compute time-mean Cauchy-Green tensors (meanC.m)
+**Summary and introductory remarks**
+
+There are three main steps to getting cLCS once you have a velocity climatology:
+1) Load your velocity climatology and compute the time-mean Cauchy-Green tensors (meanC.m)
 2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
 3) Plot results (cLCScrho.m and crho.m)
 
 Each of these steps is described below, also described is how to download velocity data and produce a climatology.
 
-Overall, obtaining cLCS should be relatively straightforward. Once you have a velocity climatology, a modern laptop can compute a 12-month climatology for the Gulf of Mexico in about 2 hours. You might want to start by replicating the results of Duran et al (2018), by downloading the velocity climatology from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs (~500 Mb) and running the code below. The figures you produce may have minor differences with the ones published, for example, due to parameters like the length of LCS and the location of initial conditions. There should, however, be a strong and obvious resemblance between the transport patterns you get and those published.
+Overall, obtaining cLCS should be relatively straightforward. 
 
-Another good first step is to read this post, which helps clarify what climatological Lagrangian Coherent Structures do, and how they can help in your research. It is not comprehensive but it should serve as a good introduction: http://oceanresearch.xyz/lagrangian-climatologies/
+Once you have a velocity climatology, a modern laptop can compute a 12-month climatology for the Gulf of Mexico in about 2 hours. You might want to start by replicating the results of Duran et al (2018), by downloading the velocity climatology from https://drive.google.com/open?id=0BzzNV80QAsokekNnNzBLbVM3WGs (~500 Mb) and running the code below. The figures you produce may have minor differences with the ones published, for example, due to parameters like the length of LCS and the location of initial conditions. There should, however, be a strong and obvious resemblance between the transport patterns you get and those published.
+
+Another good first step is to read this post, which helps clarify what climatological Lagrangian Coherent Structures do, and how they can help in your research. It is not comprehensive but it should serve as a good introduction: 
+http://oceanresearch.xyz/lagrangian-climatologies/
 
 **Downloading velocity data from HyCOM for the velocity climatology**    
 
 First some cautions:
 
-— Save all fields for a year in the same file, reading thousands of files can take hours. It is best to save one full year of data in one file. 
+* Save your data in one netcdf file per year, reading thousands of files can take hours. It is best to save one full year of data in one file. 
 
-— Use 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day, over several years, can complicate the process of creating a climatology.
+* Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day over several years, could potentially complicate the process of creating a climatology. If you already have data with more than one velocity per day give it a try, it might not take too long. 
 
-— Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days.
+* Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days.
 
-I prefer using ncks from the nco operators to download data. To install ncks go to http://nco.sourceforge.net/ and scroll down to “Pre-built Executables”, follow instructions for your operating system. Next run the script called download_hycom.sh (you will need the linux subsystem for Windows if using Windows, just search for it, should be straightforward to install).  
+I prefer using ncks from the nco operators to download data. To install ncks go to http://nco.sourceforge.net/ and scroll down to "Pre-built Executables", follow instructions for your operating system. Next run the script called download_hycom.sh (you will need the linux subsystem for Windows if using Windows, just search for it, should be straightforward to install).  
 
 For example, for a region with longitude between -71 and -59 and latitude between 8 and 19 do:
 ./download_hycom.sh -71.0,-59.0 8.0,19.0
 
-This will download data from HyCOM Global for your region, one file per year. If some files do not download in the first attempt (internet fails or whatever), just run the script again with the same longitude and latitude range, and in the same directory, it will download the pending data. You can run the script as many times as necessary. Note that download_hycom.sh can be easily modified to download data from other sources provided it is available over opdendap.
+This will download data from HyCOM Global for your region, one file per year. If some files do not download in the first attempt (internet fails etc), just run the script again with the same longitude and latitude range and in the same directory, it will download the pending data. You can run the script as many times as necessary. Note that download_hycom.sh can be easily modified to download data from other sources provided it is available over opdendap.
 
 You can also use ncks manually, but it is more work (not recommended). Here is an example I used recently to download data from HyCOM Global for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly and I wanted one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
 
@@ -48,19 +52,18 @@ For 1995 you would do
 
 ncks -d time,"1995-01-01 00:00:00","1995-12-31 23:00:00",8  -d depth,0.0 -d lon,-98.0,-80.0 -d lat,24.0,30.8  -v water_v,water_u  http://tds.hycom.org/thredds/dodsC/GLBv0.08/expt_53.X/data/1995 SSV_1995.nc
 
-… and so on. 
+... and so on. 
 
-Another option (much more work) is to download them manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. Again, using download_hycom.sh is much less work. 
+Another option (much more work) is to download them manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. Again, using download_hycom.sh is best. 
 
-** Creating the velocity climatology **    
-(Skip this step if you already have a climatology.)
+**Creating the velocity climatology**    
+(Skip this step if you already have a velocity climatology.)
  
-Once you have several years of data, you can create the velocity climatology. Two examples are provided, but if you prefer to compute it with your own code, the process is described below. 
+Once you have several years of data, you can create the velocity climatology. The recommended option is to use create_clim.m, but if you prefer to compute it with your own code, the process is described below (see create_clim.m for more details). See comments in create_clim.m for some modifications (e.g. the name of u,v components and name of climatology).
 
-The code in compute_vel_climatology.m is an example that works with the data downloaded with get_hycom_global.m. However, if your arrays are too large, or if you are using many years, the strategy used in compute_vel_climatology.m may run out of memory, in that case see compute_vel_climatology_large.m for an example of an alternative strategy that is also reasonably fast and works with large data sets. 
 
 The process to compute the climatology is as follows:
-1) Make sure you have one velocity field per day, and at least 360 days in each year. You may need to interpolate in time if you have time gaps in some years.
+1) You may need to interpolate in time if you have time gaps in some years. Also, I interpolate the 365 or 366 days in each year to a vector spanning Jan 1 to Dec 31 of that year, but with only 360 points (days). Thus, each month will have 30 days.
 
 2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
 
@@ -76,7 +79,7 @@ Jan 1, 1995
 
 Jan 1, 2005
 
-to get the first day of climatology. Then repeat averaging all the Jan 2, from 1993 to 2005, to get second day of climatology, and so on.
+to get the first day of climatology, and so on.
 
 **Computing monthly- and yearly-mean Cauchy-Green Tensors**
 (Start here if you already have a velocity climatology.)
@@ -98,7 +101,7 @@ compute_C_par uses a parfor loop to compute trajectories, so before running this
 The code in compute_C_par is optimized for speed when RAM memory is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular you will need to find which value for Nseg is best. If memory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bit of testing to find an optimal Nseg value; the code will output computation times that will help you decide. 
 
 
-**Plotting the results—c\rho**
+**Plotting the results for c\rho**
 
 Once the monthly-averaged CG tensors have been computed, visualize the results by plotting c\rho (which is very similar to cFTLE) with plot_annual_cRHO which plots cRHO for all 12 months. You can also plot crho for individual months using crho(monthnum), use crho(1:12) to plot crho for all 12 months, each month in an individual figure.
 
@@ -112,7 +115,7 @@ compute_squeeze_lines will call the code to compute squeezelines which is squeez
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
-**Plotting the results—cLCS**
+**Plotting the results for cLCS**
 
 Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 19, or so. I recommend adding your directory for cLCSs so you can plot from whichever directory you are in (otherwise you depend on pwd).  
 
@@ -126,40 +129,39 @@ If you are not using m_map to plot, and would like to plot in lon lat directly, 
 
 If you have a large domain or many squeezelines, the routines that interpolate (i.e. when using colored squeezeline) can be a bit slow, shouldn't be too bad. Didn't spend much time thinking how to speed this up, but if you have suggestions please email me.
 
-** The role of divergence **
-Code has been added to replicate Appendix A in the Supplemental Information  of Duran et al. (2018), the direct link to it is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf
-For the plotting you might want to use colormaps found in https://www.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps
+**The role of divergence**
 
+The role of the velocity divergence can be quantified, thus gaining an understanding that the vertical velocity has on cLCS even though we only use a two-dimensional velocity. To this purpose, the code needed to replicate Appendix A in the Supplemental Information  of Duran et al. (2018)is available. The direct link to the Supplemental Information is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf see Appendix A "The role of divergence".
 
 To compute alpha (the Jacobian determinant) use F_div.m You will need to modify line 24 to load your climatological velocity, also make sure the grid (line 41--86) and the value of T are the same as in compute_C, this is so the dynamical systems are the same. 
 
-plot_lagrangian_div_histogram.m will plot change of area due to lagrangian divergence as a function of trajectory initial positions, and the histograms for change of area due to Lagrangian divergence, similar to figures 2 and 3 of Appendix A (link to appendix is above, under section "The role of divergence").
-
+plot_lagrangian_div_histogram.m will plot change of area due to lagrangian divergence as a function of trajectory initial positions, and the histograms for change of area due to Lagrangian divergence, similar to figures 2 and 3 of Appendix A.
 
 To compute the Eulerian divergence and then plot the monthly-mean divergence use compute_divergence.m and then run plot_monthly_mean_div.m
 
+For the plotting you might want to use colormaps found in https://www.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps
 
-** Acknowledgments **
-Work by R. Duran was in support of the U.S. Department of Energy, National Energy Technology Laboratory’s ongoing Offshore Research program under RES contracts DE-FE0004000 and DE-FE1022409 
 
-The work of F.J. Beron-Vera and M.J. Olascoaga was supported by the Gulf of Mexico Research Initiative as part of the Consortium for Advanced Research on Transport of Hydrocarbon in the Environment (CARTHE) and SENER–CONACyT grant 201441 as part of the Consorcio de Investigación del Golfo de México (CIGoM).
+**Acknowledgments**
+Work by R. Duran was in support of the U.S. Department of Energy, National Energy Technology Laboratory's ongoing Offshore Research program under RES contracts DE-FE0004000 and DE-FE1022409 
+
+The work of F.J. Beron-Vera and M.J. Olascoaga was supported by the Gulf of Mexico Research Initiative as part of the Consortium for Advanced Research on Transport of Hydrocarbon in the Environment (CARTHE) and SENER/CONACyT grant 201441 as part of the Consorcio de Investigacion del Golfo de Mexico (CIGoM).
 
 See also acknowledgments in https://www.nature.com/articles/s41598-018-23121-y 
 
-This repository includes code by RD, FJBV and JMO. squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D and added upon by RD.
-Please see their license at https://github.com/LCSETH/Elliptic_LCS_2D/blob/master/license.txt
+This repository includes code by RD, FJBV and JMO. squeezeline.m was adapted by FJBV from code in https://github.com/LCSETH/Elliptic_LCS_2D and added upon by RD. Please see their license at https://github.com/LCSETH/Elliptic_LCS_2D/blob/master/license.txt
 
-Patrick Wingo kindly provided download_hycom.sh 
+Patrick Wingo (NETL-DOE) kindly provided download_hycom.sh 
 
 Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.jmlilly.net/jmlsoft.html  
 
 For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
  
-Special thanks to Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Also, special thanks to Justino Martinez, Instituto de Ciencias del Mar in Barcelona, for additional comments that helped improve the code. 
+Special thanks to Dr. Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Also, special thanks to Dr. Justino Martinez, Instituto de Ciencias del Mar in Barcelona, for additional comments and ideas that helped improve the code. 
 
-** Copyright and Disclaimer **
-Copyright (c) 2019, 2020, Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, 
-except copyright held by others, as noted in Acknowledgments.
+**Copyright and Disclaimer**
+
+Copyright (c) 2019, 2020, 2021 Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, except copyright held by others, as noted in Acknowledgments.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
 AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
@@ -176,10 +178,10 @@ POSSIBILITY OF SUCH DAMAGE.
 This project was funded by the Department of Energy, National Energy Technology Laboratory, an agency of the United States Government, through a support contract with AECOM. Neither the United States Government nor any agency thereof, nor any of their
 employees, nor AECOM, nor any of their employees, makes any warranty, expressed or implied, or assumes any legal liability or responsibility for the accuracy, completeness, or usefulness of any information, apparatus, product, or process disclosed, or represents that its use would not infringe privately owned rights. Reference herein to any specific commercial product, process, or service by trade name, trademark, manufacturer, or otherwise, does not necessarily constitute or imply its endorsement, recommendation, or favoring by the United States Government or any agency thereof. The views and opinions of authors expressed herein do not necessarily state or reflect those of the United States Government or any agency thereof.
 
-** Regarding computation times and resolution for LCS computation **
+**Regarding computation times and resolution for LCS computation**
 
 For reference:
-With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C_par,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 C-G tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
+With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C_par,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 CG tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
 
 With a different processor, same RAM, again using interp3 and N=1024 one month using compute_C takes about 10 min. and using compute_C_par with 4 processors and Nseg=4 one month takes about 7 minutes, not a huge speed up. Still for large domains compute_C_par may be necessary.
 
