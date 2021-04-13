@@ -67,7 +67,7 @@ The process to compute the climatology is as follows:
 
 2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
 
-For example, if your data spans years 1993 to 2005, average:
+For example, if your data spans years 1994 to 2015, average:
 
 Jan 1, 1994
 
