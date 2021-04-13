@@ -31,9 +31,9 @@ http://oceanresearch.xyz/lagrangian-climatologies/
 
 First some cautions:
 
-* Save your data in one netcdf file per year, reading thousands of files can take hours. It is best to save one full year of data in one file. 
+* Save your data in one netcdf file per year, just reading thousands of files can take hours. It is best to save one full year of data in one file. 
 
-* Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day over several years, could potentially complicate the process of creating a climatology. If you already have data with more than one velocity per day give it a try, it might not take too long. 
+* Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day over several years, could potentially complicate the process of creating a climatology. If you already have data with more than one velocity per day give it a try, it might work. 
 
 * Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days.
 
@@ -42,7 +42,7 @@ I prefer using ncks from the nco operators to download data. To install ncks go 
 For example, for a region with longitude between -71 and -59 and latitude between 8 and 19 do:
 ./download_hycom.sh -71.0,-59.0 8.0,19.0
 
-This will download data from HyCOM Global for your region, one file per year. If some files do not download in the first attempt (internet fails etc), just run the script again with the same longitude and latitude range and in the same directory, it will download the pending data. You can run the script as many times as necessary. Note that download_hycom.sh can be easily modified to download data from other sources provided it is available over opdendap.
+This will download data from HyCOM Global for your region, one file per year from 1994 through 2015. If some files do not download in the first attempt (internet fails etc), just run the script again with the same longitude and latitude range and in the same directory, it will download pending files. You can run the script as many times as necessary, until all files have been downloaded. Note that download_hycom.sh can be easily modified to download data from other sources provided it is available over opdendap.
 
 You can also use ncks manually, but it is more work (not recommended). Here is an example I used recently to download data from HyCOM Global for sea surface velocity for 1994. I download one velocity every eight time records, since the data is 3-hourly and I wanted one data per 24 hours (3*8=24). Just change your lon lat ranges to match your domain and do:
 
@@ -63,13 +63,11 @@ Once you have several years of data, you can create the velocity climatology. Th
 
 
 The process to compute the climatology is as follows:
-1) You may need to interpolate in time if you have time gaps in some years. Also, I interpolate the 365 or 366 days in each year to a vector spanning Jan 1 to Dec 31 of that year, but with only 360 points (days). Thus, each month will have 30 days.
+1) You may need to interpolate in time if you have time gaps in some years. Also, I interpolate the 365 or 366 days in each year to a vector spanning Jan 1 to Dec 31 of that year, but with only 360 points (days), so that each month will have 30 days and each year will have 360 days.
 
 2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
 
 For example, if your data spans years 1993 to 2005, average:
-
-Jan 1, 1993
 
 Jan 1, 1994
 
@@ -77,11 +75,11 @@ Jan 1, 1995
 
 ...
 
-Jan 1, 2005
+Jan 1, 2015
 
 to get the first day of climatology, and so on.
 
-**Computing monthly- and yearly-mean Cauchy-Green Tensors**
+**Computing monthly- and yearly-mean Cauchy-Green Tensors** 
 (Start here if you already have a velocity climatology.)
 
 The first step is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8;
@@ -110,6 +108,7 @@ I recommend using m_map toolbox by Rich Pawlowicz (https://www.eoas.ubc.ca/~rich
 Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
+
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your year-long climatology. 
 compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, use the default or select one within squeezeline (see lines 43-47, select either line 48 or line 49).
 
@@ -131,9 +130,9 @@ If you have a large domain or many squeezelines, the routines that interpolate (
 
 **The role of divergence**
 
-The role of the velocity divergence can be quantified, thus gaining an understanding that the vertical velocity has on cLCS even though we only use a two-dimensional velocity. To this purpose, the code needed to replicate Appendix A in the Supplemental Information  of Duran et al. (2018)is available. The direct link to the Supplemental Information is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf see Appendix A "The role of divergence".
+The role of the velocity divergence can be quantified, thus gaining an understanding on the effect that the vertical velocity has on cLCS, even though we only use a two-dimensional velocity. To this purpose, included is the code needed to replicate Appendix A in the Supplemental Information  of Duran et al. (2018)is available. The direct link to the Supplemental Information is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf see Appendix A "The role of divergence". Please start by reading Appendix A.
 
-To compute alpha (the Jacobian determinant) use F_div.m You will need to modify line 24 to load your climatological velocity, also make sure the grid (line 41--86) and the value of T are the same as in compute_C, this is so the dynamical systems are the same. 
+To compute \alpha (the Jacobian determinant) use F_div.m You will need to modify line 24 to load your climatological velocity, also make sure the grid (line 41--86) and the value of T are the same as in compute_C, this is so the dynamical systems are the same. 
 
 plot_lagrangian_div_histogram.m will plot change of area due to lagrangian divergence as a function of trajectory initial positions, and the histograms for change of area due to Lagrangian divergence, similar to figures 2 and 3 of Appendix A.
 
@@ -143,6 +142,7 @@ For the plotting you might want to use colormaps found in https://www.mathworks.
 
 
 **Acknowledgments**
+
 Work by R. Duran was in support of the U.S. Department of Energy, National Energy Technology Laboratory's ongoing Offshore Research program under RES contracts DE-FE0004000 and DE-FE1022409 
 
 The work of F.J. Beron-Vera and M.J. Olascoaga was supported by the Gulf of Mexico Research Initiative as part of the Consortium for Advanced Research on Transport of Hydrocarbon in the Environment (CARTHE) and SENER/CONACyT grant 201441 as part of the Consorcio de Investigacion del Golfo de Mexico (CIGoM).
