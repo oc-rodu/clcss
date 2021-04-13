@@ -81,7 +81,10 @@ v=vt./count;
 time=1:360;
 lon=ncread(files{kk},'lon');
 lat=ncread(files{kk},'lat');
-note=write_note(mfilename('fullpath'),dirr,note1,files);
+note{1}={['Climatology created with ',mfilename('fullpath'),'.m']; ['from data in  ',dirr];['on ',datestr(now)]};
+note{2}=note1;
+note{3}=['Files processed:';files(:)];
+
 nname='hycom_clim'; % modify climatology name here ==============================
 save([dirr,filesep,nname],'u','v','time','lat','lon','note')
 disp(' ')
