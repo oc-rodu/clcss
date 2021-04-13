@@ -34,15 +34,16 @@ vy2=0;
 count=0;
 c2=0;
 cnote=1;
-%  lon=ncread(files{1},'lon');
-%  lat=ncread(files{1},'lat');
+
+
 note1{cnote}='each year is interpolated to time=1:360 spanning 01-Jan-yyyy 12:00:00 to 31-Dec-yyyy 00:00:00, unless otherwise noted';
 for kk=1:tot
     disp(kk)
    count=count+1;
-   u=squeeze(ncread(files{kk},'water_u'));
-   v=squeeze(ncread(files{kk},'water_v'));
-   t=timevec(files{kk});
+   file=d(kk).name;
+   u=squeeze(ncread(file,'water_u'));
+   v=squeeze(ncread(file,'water_v'));
+   t=timevec(file);
    a=datestr(t(1));
    b=datestr(t(end));
    yy=a(8:11);
@@ -79,11 +80,12 @@ end
 u=ut./count;
 v=vt./count;
 time=1:360;
-lon=ncread(files{kk},'lon');
-lat=ncread(files{kk},'lat');
+lon=ncread(file,'lon');
+lat=ncread(file,'lat');
 note{1}={['Climatology created with ',mfilename('fullpath'),'.m']; ['from data in  ',dirr];['on ',datestr(now)]};
 note{2}=note1;
-note{3}=['Files processed:';files(:)];
+files={ d(:).name}';
+note{3}=['Files processed are:'; files];
 
 nname='hycom_clim'; % modify climatology name here ==============================
 save([dirr,filesep,nname],'u','v','time','lat','lon','note')
