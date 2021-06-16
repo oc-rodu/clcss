@@ -4,7 +4,7 @@
 %
 clearvars
 ttt=tic;
-dirr='C:\Users\Rodrigo\OneDrive\transit\work\forecast';
+dirr='C:\Users\Rodrigo\OneDrive\transit\work\forecast'; % change to your directory =======================================
 
 disp('====================================')
 disp('     ==========================     ')
@@ -14,7 +14,7 @@ warning('This code assumes vel has 3 dimenions and time is the third dimension; 
 disp('     ==========================     ')
 disp('====================================')
 
-d=dir('*.nc');% only your velocity files should be the netcdf files in dirr
+d=dir('*.nc');% only your velocity files should be the netcdf files in dirr =====================================
 tot=length(d);
 disp(' ')
 disp('====================================')
@@ -41,8 +41,8 @@ for kk=1:tot
     disp(kk)
    count=count+1;
    file=d(kk).name;
-   u=squeeze(ncread(file,'water_u'));
-   v=squeeze(ncread(file,'water_v'));
+   u=squeeze(ncread(file,'water_u'));% change if your variable names are different =======================================
+   v=squeeze(ncread(file,'water_v'));% change if your variable names are different =======================================
    t=timevec(file);
    a=datestr(t(1));
    b=datestr(t(end));
@@ -80,8 +80,8 @@ end
 u=ut./count;
 v=vt./count;
 time=1:360;
-lon=ncread(file,'lon');
-lat=ncread(file,'lat');
+lon=ncread(file,'lon'); % change if your variable names are different =======================================
+lat=ncread(file,'lat'); % change if your variable names are different =======================================
 note{1}={['Climatology created with ',mfilename('fullpath'),'.m']; ['from data in  ',dirr];['on ',datestr(now)]};
 note{2}=note1;
 files={ d(:).name}';
