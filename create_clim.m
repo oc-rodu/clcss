@@ -17,12 +17,12 @@ disp('====================================')
 d=dir('*.nc');
 tot=length(d);
 disp(' ')
-disp('     ==========================     ')
+disp('====================================')
 disp(['Processing ',num2str(tot),' netcdf files spanning:'])
 disp(d(1).name)
 disp(' . . .')
 disp(d(end).name)
-disp('     ==========================     ')
+disp('====================================')
 disp(' ')
 
 
