@@ -14,7 +14,7 @@ warning('This code assumes vel has 3 dimenions and time is the third dimension; 
 disp('     ==========================     ')
 disp('====================================')
 
-d=dir('*.nc');
+d=dir('*.nc');% only your velocity files should be the netcdf files in dirr
 tot=length(d);
 disp(' ')
 disp('====================================')
