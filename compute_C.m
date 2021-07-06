@@ -83,12 +83,11 @@ yNSWE0 = yNSWE0(:);
 % Prepare Cauchy-Green tensor computation
 t0=tspan(end);
 % time step is fixed to 0.2 days, this should be fine for most
-% climatologies, but in very energetic currents consider dt=0.1 or less
+% climatologies, but in very energetic currents consider dt=0.1 or less (make sure the CFL condition is satisfied)
 % a dt that evenly divides diff(tspan) is faster and more accurate
-dt=0.2;
-t = t0:sign(T)*dt:tspan(1); %[t0+T t0]; length(t0+T:t0),
-%Following 3 lines are for ode45 or ode23, not needed if using ode4 or some
-%other simple ode function
+dt=0.2; % consider tt=linspace(tspan(1),tspan(end),30*5); dt=tt(2)-tt(1); % this will create 5 points between within each day (there are 30 days)
+t = t0:sign(T)*dt:tspan(1); % [t0+T t0]; length(t0+T:t0),
+% the following line is for ode45 or ode23, it is commented because it is not needed if using ode4 or some other simple ode function
 % options=odeset('RelTol',1e-6,'AbsTol',1e-6);
 
 tini=t(1);
@@ -104,8 +103,8 @@ xyNSWE0=[xNSWE0;yNSWE0];
 
 tic
 
-% % can use lower order, variable step integrator if wanted, might be a bit
-% % faster:
+% % can use lower order, variable step integrator if wanted
+% % 
 
 %          [~, xyNSWE] = ode23(@uv, ...
 %             [tini tend], xyNSWE0, ...

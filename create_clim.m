@@ -1,6 +1,6 @@
 % create_clim cretes velocity climatology from yearly netcdf files
-% modify name of u and v variables in lines  43,44
-% modify climatology name in line 85
+% modify name of u and v variables in lines  44,45
+% modify climatology name in line 90, see also lines 83,84
 %
 clearvars
 ttt=tic;
@@ -46,7 +46,7 @@ for kk=1:tot
    t=timevec(file);
    a=datestr(t(1));
    b=datestr(t(end));
-   yy=a(8:11);
+   yy=a(8:11); %select the year indices here
    c2=c2+length(t);
 %    datestr(t([1 end]))
   
@@ -55,16 +55,16 @@ for kk=1:tot
    if ti(end)>t(end)+2*eps(t(end)) %avoid nan when missing value at end
    cnote=cnote+1;
    ti=gimme_datevec(['01-Jan-',yy,' 12:00:00'],datestr(t(end)),360);
-   nn=['year ',yy,' had to change end point of ti to ',datestr(t(end)),'; consider loading next year and interpolating to get rid of missing values'];
+   nn=['year ',yy,' had to change end point of ti to ',datestr(t(end)),'; consider loading next year and interpolating to get rid of missing values at the end of current year'];
    note1{cnote}=nn;
    disp(nn)
    disp('================')
    end
    
    if ti(1)>t(1)+2*eps(ti(1)) %avoid nan when missing value at beggining
-         cnote=cnote+1;
+   cnote=cnote+1;
    ti=gimme_datevec(datestr(t(1)),['31-Dec-',yy,' 00:00:00'],360);
-   nn=['year ',yy,' had to change initial point of ti to ',datestr(t(1)),'; consider loading previous year and interpolating to get rid of missing values'];
+   nn=['year ',yy,' had to change initial point of ti to ',datestr(t(1)),'; consider loading previous year and interpolating to get rid of missing values at beginning of current year'];
    note1{cnote}=nn;
    disp(nn)
    disp('================')
@@ -80,9 +80,9 @@ end
 u=ut./count;
 v=vt./count;
 time=1:360;
-lon=ncread(file,'lon'); % change if your variable names are different =======================================
-lat=ncread(file,'lat'); % change if your variable names are different =======================================
-note{1}={['Climatology created with ',mfilename('fullpath'),'.m']; ['from data in  ',dirr];['on ',datestr(now)]};
+lon=double(ncread(file,'lon')); % change if your variable names are different =======================================
+lat=double(ncread(file,'lat')); % change if your variable names are different =======================================
+note{1}={['Climatology created with ',mfilename('fullpath'),'.m']; ['from data in ',dirr];['on ',datestr(now)]};
 note{2}=note1;
 files={ d(:).name}';
 note{3}=['Files processed are:'; files];
@@ -96,7 +96,7 @@ disp([nname,'.mat, data saved in:'])
 disp(dirr)
 whos('u','v','time','lat','lon','note')
 disp(' ')
-disp(['it took me ',num2str(toc(ttt)/60), 'min'])
+disp(['it took me ',num2str(toc(ttt)/60), ' minutes'])
 disp('===========================================')
 disp(' ')
 disp(note{1})

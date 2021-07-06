@@ -6,8 +6,8 @@ function compute_squeeze_lines(monthvec)
 disp(datestr(now))
 T2vec=-7;
 % choose directory where you would like to save your results, for now it uses pwd  
-dirr1='C:\Users\Rodrigo\OneDrive\transit\work\forecast\clcs';
-% dirr1=pwd;
+% dirr1='C:\Users\Rodrigo\OneDrive\transit\work\forecast\clcs';
+dirr1=pwd;
 dirr=[dirr1,filesep];
     
 for monthnum=monthvec%1:12;
@@ -21,10 +21,10 @@ dirr2=[dirr,'ode4',filesep,num2str(monthnum)];
     
 % dirr2=pwd;
 cd(dirr2)
+
 disp('compute_squeeze_lines will be using data in:            ')
 disp(dirr2)
 
-for T2=T2vec
 load([dirr2,filesep,'TOT-',...
     num2str(monthnum)],...
     'C11TOT','C12TOT','C22TOT','x0','y0','Tvec1')
@@ -43,7 +43,7 @@ disp(['Just saved cLCS in',newline,pwd,newline])
 disp(['Search for ','cLCS_',num2str(monthnum),'.mat with variables :']) 
 whos('pxt','pyt')
 
-end %Tvec loop (usually only T=-7)
+
 disp([newline,'Total time for this month ',num2str(toc(ticmonth)/60),' min.',newline])
 disp('===========================================================================')  
 cd(dirr1)

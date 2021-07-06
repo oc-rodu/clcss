@@ -37,10 +37,10 @@ m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin]...
 % z=ftleTOT/length(Tvec1);  %ftleTOT has been divided by 2T already and it is the log of lda2 already: ftle=log(lda2)/(2*abs(T2));
 % add_colored_squeezelines(dirr2,z,lonx0,latx0)
 
-% z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
-z=log(sqrtlda2TOT/count_year);
+z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
 
-add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
+
+add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
     ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin
 % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
 m_coast('patch',0.55*[1 1 1],'edgecolor','black');
@@ -52,11 +52,10 @@ colormap shadden
 
 caxis(cx) 
 
-if month ==3%2
+if month == 3%2
 m_grid('tickdir','out','yaxisloc','left');
 else
 m_grid('tickdir','out','yticklabels','','xticklabels','');
-
 end
 
 m_text(lonmin+.5,latmin+.5,mths{month},'fontsize',22.5,'fontweight','bold','color',0*[1 1 1])

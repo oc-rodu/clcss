@@ -21,7 +21,7 @@ dirr=[pwd,filesep];
 % time dimension should be third dimension
 load('C:\Users\Rodrigo\OneDrive\transit\work\forecast\hycom_clim','u','v','time','lon','lat') %load climatological velocity with variables: lon lat u v time
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
-
+warning('================== meanC assumes velocity is in meters/second ==================')
 if iscolumn(lon) %lon lat must be row vectors
     lon=lon.';
 end
@@ -53,7 +53,7 @@ if ~exist('time','var')
 end
 
 dt=diff(time);% units should be day
-assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
+assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt, see create_clim.m')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
 dataperday=1/dt(1);
 assert(round(dataperday)==dataperday,'dataperday should be an integer')
 ddt=dt(1);
@@ -138,7 +138,7 @@ for monthnum=monthvec%1:12;
         note='to get monthly average do e.g. lda2TOT/length(Tvec1)';
         save([dirr2,filesep,'TOT-',num2str(monthnum)]...
             ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
-        disp([newline,'just saved'])
+        disp([newline,'just saved'])%sqrtlda2TOT                                          
         disp([dirr2,filesep,'TOT-',num2str(monthnum),newline])
         disp('with variables')
         whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
@@ -152,7 +152,7 @@ for monthnum=monthvec%1:12;
         colormap shadden
         colorbar
 %         caxis([0.3 1.3])
-        title(['month average strength of attraction',num2str(monthnum)])
+        title(['monthly average strength of attraction c\rho ',num2str(monthnum)])
         axis image
         drawnow
     end %T loop

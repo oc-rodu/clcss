@@ -82,9 +82,9 @@ to get the first day of climatology, and so on.
 **Computing monthly- and yearly-mean Cauchy-Green Tensors** 
 (Start here if you already have a velocity climatology.)
 
-The first step is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8;
+The first step is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8; It takes a few minutes to compute a monthly mean CG.
 
-Note that when monthvec is a vector, meanC(monthvec), will compute monthly averages for each month in monthvec, and  at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed only when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". Computing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function, as the argument is fixed to monthvec=1:12.
+Note that when monthvec is a vector, meanC(monthvec) will compute monthly averages for each month in monthvec, and at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed only when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". In any case, the data in the yearly average includes which  months were averaged. Computing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function, as the argument is fixed to monthvec=1:12.
 
 See comments in meanC or meanC_year to adapt the code to read your velocity climatology. 
 
@@ -110,7 +110,7 @@ Use crho_yearly to plot the yearly-averaged c\rho.
 **Computing cLCS**
 
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your year-long climatology. 
-compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m (default ArcLength = [0 1000]) determines the length of your squeezeline. The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline initial conditions, use the default or select one within squeezeline (see lines 43-47, select either line 48 or line 49).
+compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m determines the length of your squeezeline (default ArcLength = [0 1000]). The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline integration initial conditions, use the default or select one within squeezeline (see lines 43-47, select either line 48 or line 49).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
@@ -157,7 +157,7 @@ Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.
 
 For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
  
-Special thanks to Dr. Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Also, special thanks to Dr. Justino Martinez, Instituto de Ciencias del Mar in Barcelona, for additional comments and ideas that helped improve the code. 
+Special thanks to Dr. Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Also, special thanks to Dr. Justino Martinez, Instituto de Ciencias del Mar in Barcelona, for additional comments and ideas that improved the code. Also, Dr. Gaby Mayorga-Adame, National Oceanography Center in UK, provided code for NEMO and several improvements. 
 
 **Copyright and Disclaimer**
 
@@ -180,8 +180,10 @@ employees, nor AECOM, nor any of their employees, makes any warranty, expressed 
 
 **Regarding computation times and resolution for LCS computation**
 
-For reference:
-With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C_par,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 CG tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. 
+Summary: A typical domain will need about an hour to compute all twelve CG tensors, and about another 10 minutes to compute all twelve monthly cLCS from there. More details and several examples are given below.
+
+
+With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C_par,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 CG tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. In a different computer and without using parallel code, a computational grid of 750 by 594 took only 3.3 minutes pero month.
 
 With a different processor, same RAM, again using interp3 and N=1024 one month using compute_C takes about 10 min. and using compute_C_par with 4 processors and Nseg=4 one month takes about 7 minutes, not a huge speed up. Still for large domains compute_C_par may be necessary.
 
