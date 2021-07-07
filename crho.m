@@ -7,7 +7,6 @@ function crho(monthvec)
 % for kk=1:12
 %     crho(kk)
 % end
-figure
 cx=[0.1 1.3]; %I suggest  that values of 0.4 are visualized in light green so
 % values less than 0.4 are blanked
 % T2=-7;
@@ -24,6 +23,7 @@ lonmin=min(lonx0(:));
 latmin=min(latx0(:));
 lonmax=max(lonx0(:));
 latmax=max(latx0(:));
+figure
 m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin]...
     ,'rectbox','on');
 z=log(sqrtlda2TOT/length(Tvec1));

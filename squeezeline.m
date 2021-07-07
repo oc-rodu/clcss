@@ -45,8 +45,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-casse='regular'; % regular grid of ICs
-% casse='maxlda2'; % seed ICs at lambda_2 maxima
+% casse='regular'; % regular grid of ICs
+casse='maxlda2'; % seed ICs at lambda_2 maxima
 disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
