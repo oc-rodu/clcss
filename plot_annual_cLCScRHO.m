@@ -8,8 +8,9 @@ figure
 monthi=1;
 datestr(now)
 tic
-% cx=[0.4 1.3];
-cx=[0.1 1];
+cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
+% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
+% cx=[0.1 1]; 
 lw=0.55;
 T2=-7;
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
@@ -35,10 +36,7 @@ m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin]...
     ,'rectbox','on');
 % choose z =================================
 % z=ftleTOT/length(Tvec1);  %ftleTOT has been divided by 2T already and it is the log of lda2 already: ftle=log(lda2)/(2*abs(T2));
-% add_colored_squeezelines(dirr2,z,lonx0,latx0)
-
-z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
-
+z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC)); is the largest eigenvalue of CG
 
 add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
     ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin

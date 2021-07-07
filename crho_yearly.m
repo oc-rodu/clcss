@@ -1,5 +1,6 @@
 % crho_yearly
-cx=[0.1 1];
+cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
+% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
 T2=-7;
 dirr2=pwd;%will need to adapt this directory
 load([dirr2,filesep,'TOT-yearly'],'C11TOT','C12TOT','C22TOT','x0','y0','lonx0','latx0')
