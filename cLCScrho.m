@@ -14,7 +14,6 @@ function hc=cLCScrho(monthvec)
 % Example:
 % cLCScrho(1:12) % plots all 12 months
 % see also crho
-figure
 cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
 
