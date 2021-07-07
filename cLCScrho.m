@@ -12,9 +12,7 @@ function hc=cLCScrho(monthvec)
 % for kk=1:length(nn), uistack(hc.(nn{kk}),'top'), end
 %
 % Example:
-% for kk=1:12
-%     cLCScrho(kk)
-% end
+% cLCScrho(1:12) % plots all 12 months
 % see also crho
 figure
 cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
