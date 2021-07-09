@@ -14,7 +14,7 @@ function [pxt,pyt] = squeezeline(C11,C12,C22,xi,yi,ArcLength,options)
 %  Alireza Hadjighasem 2018
 %  $Revision: 1.1 $  $Date: 20-Dec-2018 13:52:34 $ $Francisco J. Beron-Vera $
 % modified by R. Duran -- July-August 2019.
-% 11/2020 corected an minor error (initialization of tensforfield)
+% RD 11/2020 corected a minor error in the initialization of tensforfield
 %
 
 % disp([ '   ===================================================================== ';...
@@ -53,6 +53,9 @@ switch casse
         % get ICs - within Nxb x Nyb boxes option 1 use lda2 maxima
         Nxb = 25; % boxes in x
         Nyb = 25; % boxes in y
+        disp(['      Dividing domain in ',...
+            num2str(Nxb),'x',num2str(Nyb),...
+            ' boxes for lda2 max search'])
         lda2(isnan(xi2x) | isnan(xi2y)) = NaN; % NaN's on land
         [X0, Y0] = meshgrid(xi, yi);
         X0 = X0(:);
@@ -85,7 +88,7 @@ case 'regular'
         maxx=max(xi(:));
         miny=min(yi(:));
         maxy=max(yi(:));
-        Nkm=5; % get a squeezeline every 5km; modify this if you like.
+        Nkm=25; % get a squeezeline every 25km; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
         % % or override with a fixed number, 

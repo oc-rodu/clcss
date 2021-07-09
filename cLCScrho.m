@@ -58,7 +58,7 @@ clf
 % % use following lines if  using m_map ====================================
 m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
     ,'rectbox','on');
-hc=add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
+hc=add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
     ,z,x0,y0,lonmin,latmin,lw); %,x0,y0,lon0,lat0,varargin
 % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
 m_coast('patch',0.55*[1 1 1],'edgecolor','black');
