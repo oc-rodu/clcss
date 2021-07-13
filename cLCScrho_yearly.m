@@ -9,7 +9,7 @@ disp('cLCScrho_yearly using data in:               ')
 disp(dirr2)
 disp('=============================================================')          
 
-load([dirr2,filesep,'yearly-averaged-CG','-',num2str(-T2)]...
+load([dirr2,filesep,'yearly-averaged-CG']...
     ,'C11year','C12year','C22year','x0','y0','lonx0','latx0','Tvec1')
 lonmin=min(lonx0(:));
 latmin=min(latx0(:));
