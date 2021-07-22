@@ -116,7 +116,7 @@ Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results for cLCS**
 
-Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 19, or so. I recommend adding your directory for cLCSs so you can plot from whichever directory you are in (otherwise you depend on pwd).  
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 19, or so. I recommend adding your directory for cLCSs so you can plot from whichever directory you are in (otherwise you depend on pwd).  To plot the yearly-averaged results use cLCScrho_yearly.m for cLCS or crho_yearly.m for the climatological strength of attraction.
 
 plot_annual_cLCScRHO.m replicates figure 2 (all months) of the paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. I recommend adding your directory for cLCSs so you can plot from any directory.
 
@@ -128,7 +128,7 @@ If you are not using m_map to plot, and would like to plot in lon lat directly, 
 
 If you have a large domain or many squeezelines, the routines that interpolate (i.e. when using colored squeezeline) can be a bit slow, shouldn't be too bad. Didn't spend much time thinking how to speed this up, but if you have suggestions please email me.
 
-**The role of divergence**
+**The role of horizontal divergence**
 
 The role of the velocity divergence can be quantified, thus gaining an understanding on the effect that the vertical velocity has on cLCS, even though we only use a two-dimensional velocity. To this purpose, included is the code needed to replicate Appendix A in the Supplemental Information  of Duran et al. (2018)is available. The direct link to the Supplemental Information is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf see Appendix A "The role of divergence". Please start by reading Appendix A.
 

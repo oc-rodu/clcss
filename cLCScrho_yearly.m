@@ -1,7 +1,8 @@
 % cLCScrho_yearly
-cx=[0.1 1];
+cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
+% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
+
 lw=1; %linewidth for cLCS might want to adjust
-T2=-7;
 dirr2=pwd;%may need to adapt this directory
 
 disp('=============================================================')
@@ -10,7 +11,7 @@ disp(dirr2)
 disp('=============================================================')          
 
 load([dirr2,filesep,'yearly-averaged-CG']...
-    ,'C11year','C12year','C22year','x0','y0','lonx0','latx0','Tvec1')
+    ,'sqrtlda2year','x0','y0','lonx0','latx0','Tvec1')
 lonmin=min(lonx0(:));
 latmin=min(latx0(:));
 lonmax=max(lonx0(:));
@@ -18,14 +19,14 @@ latmax=max(latx0(:));
 z=log(sqrtlda2year/length(Tvec1));
 
 
-% % use following lines if not using m_map ================================
+% % use following lines if not using m_map (colored lines) ================================
 % % colored squeezelines
 % add_colored_squeezelines_lonlat(dirr2,'cLCS_yearly'...
 %     ,z,x0,y0,lonmin,latmin,lw)
 % %========================================================================
 
 
-% % use following lines if not using m_map ================================
+% % use following lines if not using m_map (black lines) ================================
 % % black squeezelines
 % add_squeezelines_lonlat(dirr2,'cLCS_yearly'...
 %     ,lonmin,latmin,lw)
