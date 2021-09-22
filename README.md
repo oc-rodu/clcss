@@ -54,19 +54,18 @@ ncks -d time,"1995-01-01 00:00:00","1995-12-31 23:00:00",8  -d depth,0.0 -d lon,
 
 ... and so on. 
 
-Another option (much more work) is to download them manually, there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. Again, using download_hycom.sh is best. 
+Another option (much more work) is to download the data manually (without ncks), there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. Again, using download_hycom.sh is best. 
 
 **Creating the velocity climatology**    
 (Skip this step if you already have a velocity climatology.)
  
-Once you have several years of data, you can create the velocity climatology. The recommended option is to use create_clim.m, but if you prefer to compute it with your own code, the process is described below (see create_clim.m for more details). See comments in create_clim.m for some modifications (e.g. the name of u,v components and name of climatology).
+Once you have several years of data, you can create the velocity climatology. The recommended option is to use create_clim.m, but if you prefer to compute it with your own code, the process is described below (see create_clim.m for more details). See comments in create_clim.m for some modifications that may be necessary (e.g. the name of u,v components, name of climatology).
 
 
 The process to compute the climatology is as follows:
 1) You may need to interpolate in time if you have time gaps in some years. Also, I interpolate the 365 or 366 days in each year to a vector spanning Jan 1 to Dec 31 of that year, but with only 360 points (days), so that each month will have 30 days and each year will have 360 days.
 
-2) From the time series for each year, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. The climatology should be 360 days long if you used one velocity per day and 360 days in the year.
-
+2) Once you have several 360-day years, average all the first days to get the first day of the climatology, average all second days to get second day of climatology and so on. 
 For example, if your data spans years 1994 to 2015, average:
 
 Jan 1, 1994
@@ -88,11 +87,11 @@ Note that when monthvec is a vector, meanC(monthvec) will compute monthly averag
 
 See comments in meanC or meanC_year to adapt the code to read your velocity climatology. 
 
-A user reported problems when running compute_C with Matlab R2011b, it is possible that the way interp3 is used changed. I suggest using a newer version of Matlab or using ba_interp3 instead of interp3 in compute_C (or compute_C_par), search for interp3 within compute_C. Using ba_interp3 requires compiling, you can find the code and instructions in Matlab's file exchange.
+A user reported problems when running compute_C with Matlab R2011b, it is possible that the way interp3 is used has changed. I suggest using a newer version of Matlab or using ba_interp3 instead of interp3 in compute_C (or compute_C_par), search for interp3 within compute_C. Using ba_interp3 requires compiling, you can find the code and instructions in Matlab's file exchange.
 
 meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, so that it will call compute_C_par instead.  
 
-Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points (i.e. the grid points used to compute CG tensors) per ocean velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine, according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048. 
+Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points (i.e. the grid points used to compute CG tensors) per ocean velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine, according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048 just to make sure (I would recommend testing a month as it can take long). 
 
 compute_C_par uses a parfor loop to compute trajectories, so before running this code, start a parallel pool in matlab (help parpool, or help matlabpool in older Matlab versions); note that this requires the parallel computing toolbox. Note that for small domains (order 1e3x1e3 or smaller) compute_C might be faster than compute_C_par.      
 
