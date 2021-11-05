@@ -37,6 +37,8 @@ First some cautions:
 
 * Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days.
 
+* The following is from HyCOM's forum: "There might be times during the day when generic DAP errors occur. If you wait 1 hour and try again and it works then it was likely rolling restart of services to incorporate new datasets."
+
 I prefer using ncks from the nco operators to download data. To install ncks go to http://nco.sourceforge.net/ and scroll down to "Pre-built Executables", follow instructions for your operating system. Next run the script called download_hycom.sh (you will need the linux subsystem for Windows if using Windows, just search for it, should be straightforward to install).  
 
 For example, for a region with longitude between -71 and -59 and latitude between 8 and 19 do:

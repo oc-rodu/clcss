@@ -59,9 +59,9 @@ yspan=yspan*1e-3; %[km]
 % Alternatively just choose 2 points in computational grid per velocity grid point
 Nx0=numel(xspan)*2;
 Ny0=numel(yspan)*2;
-
 disp(['     =======     Your computational grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),'     ======='])
+
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
 y0 = linspace(y0min, y0max, Ny0);
@@ -97,12 +97,10 @@ disp(['     Integration time limits are: ',num2str([tini tend]),...
     ', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
 disp(['     Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),...
     ', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
+
 xyNSWE0=[xNSWE0;yNSWE0];
-
 % Begin Cauchy-Green tensor computation
-
 tic
-
 % % can use lower order, variable step integrator if wanted
 % % 
 
