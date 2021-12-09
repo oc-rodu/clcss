@@ -58,10 +58,14 @@ ncks -d time,"1995-01-01 00:00:00","1995-12-31 23:00:00",8  -d depth,0.0 -d lon,
 
 Another option (much more work) is to download the data manually (without ncks), there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. Again, using download_hycom.sh is best. 
 
+**Running everything**    
+Once you have understood the steps below, you can open run_everything_cLCS.m and enter within it the directory, or directories, where your data is. You can compute cLCS for one dataset, or many datasets by following the instructions in run_everything_cLCS.m, however, again, you need to set up all the steps below first.
+
 **Creating the velocity climatology**    
 (Skip this step if you already have a velocity climatology.)
  
-Once you have several years of data, you can create the velocity climatology. The recommended option is to use create_clim.m, but if you prefer to compute it with your own code, the process is described below (see create_clim.m for more details). See comments in create_clim.m for some modifications that may be necessary (e.g. the name of u,v components, name of climatology).
+
+Once you have several years of data, save the files in a directory (say dirr='C:\mydirectory'), you can now create a velocity climatology by doing create_clim(dirr). The recommended option is to use create_clim.m, see comments in create_clim.m for some modifications that may be necessary (e.g. the name of u,v or name of lon lat as is in your data).  If you prefer to compute it with your own code, the process is described below (see create_clim.m for more details).  
 
 
 The process to compute the climatology is as follows:
@@ -83,7 +87,7 @@ to get the first day of climatology, and so on.
 **Computing monthly- and yearly-mean Cauchy-Green Tensors** 
 (Start here if you already have a velocity climatology.)
 
-The first step is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8; It takes a few minutes to compute a monthly mean CG.
+The first step is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec as an argument; monthvec can be just an integer for one month (any integer from 1 to 12) or a vector of months, for example monthvec=1:12; computes CG tensors  for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8; It takes a few minutes to compute a monthly mean CG. The second argument for meanC is the directory dirr where your climatology is, see  run_everything_cLCS.m for an example of how dirr works . 
 
 Note that when monthvec is a vector, meanC(monthvec) will compute monthly averages for each month in monthvec, and at the same time, the CG tensor averaged over the full period (several months) given by monthvec. All monthly averages and the full yearly average is computed only when monthvec=1:12. When monthvec is one month, the "yearly-average" will be the same as the monthly average; you can just discard the data saved for the "yearly average". In any case, the data in the yearly average includes which  months were averaged. Computing the yearly average while computing monthly means does not add much computation time. If you only want the yearly-averaged CG tensor, and not the monthly-averaged CG tensors, then use meanC_year instead of meanC.  meanC_year is not a function, as the argument is fixed to monthvec=1:12.
 
@@ -91,7 +95,7 @@ See comments in meanC or meanC_year to adapt the code to read your velocity clim
 
 A user reported problems when running compute_C with Matlab R2011b, it is possible that the way interp3 is used has changed. I suggest using a newer version of Matlab or using ba_interp3 instead of interp3 in compute_C (or compute_C_par), search for interp3 within compute_C. Using ba_interp3 requires compiling, you can find the code and instructions in Matlab's file exchange.
 
-meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, so that it will call compute_C_par instead.  
+meanC calls compute_C to compute each CG tensor. If you run out of memory due to a large array, or if would like to use the parallel computing toolbox, use compute_C_par instead. You will need to modify the line in meanC where compute_C is called, so that it will call compute_C_par instead.  
 
 Within compute_C or compute_C_par, you should check for the computational grid resolution. Default is N=1024, but you might want to increase the resolution. About 2 or more computational grid points (i.e. the grid points used to compute CG tensors) per ocean velocity grid point should work fine. If your velocity has about 348x421 points (Ny by Nx) then N=1024 within compute_C/compute_C_par, will result in a computational grid of 798x1024. In this case the larger dimension (421 points) is the zonal dimension, and as long as 2*421<1024, then N=1024 should be fine, according to our sensitivity tests. However, if you are using N=1024, you might want to test that your results do not change with N=2048 just to make sure (I would recommend testing a month as it can take long). 
 
@@ -110,18 +114,16 @@ Use crho_yearly to plot the yearly-averaged c\rho.
 
 **Computing cLCS**
 
-Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your year-long climatology. 
+Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec,dirr) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all months in your year-long climatology, dirr is the same directory you used for meanC, see also run_everything_cLCS.m for an example of how dirr works 
 compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m determines the length of your squeezeline (default ArcLength = [0 1000]). The arclength will be in the same units as x0 and y0, so currently that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the tensorline integration initial conditions, use the default or select one within squeezeline (see lines 43-47, select either line 48 or line 49).
 
 Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 **Plotting the results for cLCS**
 
-Once finished, you can plot cLCS for each month with cLCScrho(monthvec). If not in cLCSs directory, you will need to add the correct directory for where your CG tensors are found in line 19, or so. I recommend adding your directory for cLCSs so you can plot from whichever directory you are in (otherwise you depend on pwd).  To plot the yearly-averaged results use cLCScrho_yearly.m for cLCS or crho_yearly.m for the climatological strength of attraction.
+Once finished, you can plot cLCS for each month with cLCScrho(monthvec,dirr).  To plot the yearly-averaged results use cLCScrho_yearly(dirr)) for cLCS or crho_yearly(dirr)) for the climatological strength of attraction.
 
-plot_annual_cLCScRHO.m replicates figure 2 (all months) of the paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. I recommend adding your directory for cLCSs so you can plot from any directory.
-
-If you have cLCS from different directories, you may want to adapt the code to accept the directory for the cLCS as an argument, or a case for the code to switch internally to the correct directory.
+plot_annual_cLCScRHO(dirr) replicates figure 2 (all months) of the paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. 
 
 You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using the m_map toolbox. 
 

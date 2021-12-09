@@ -1,14 +1,23 @@
+function cLCScrho_yearly(dirr)
 % cLCScrho_yearly
 cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
 
 lw=1; %linewidth for cLCS might want to adjust
-dirr2=pwd;%may need to adapt this directory
+
+% choose directory from which you would like to read your results,
+% for now it uses pwd as default
+if nargin < 1
+    dirr=[pwd,filesep];
+elseif nargin==1
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
+dirr2=[dirr,'CG',filesep,'fullyear'];
 
 disp('=============================================================')
 disp('cLCScrho_yearly using data in:               ')
 disp(dirr2)
-disp('=============================================================')          
+disp('=============================================================')
 
 load([dirr2,filesep,'yearly-averaged-CG']...
     ,'sqrtlda2year','x0','y0','lonx0','latx0','Tvec1')
@@ -47,4 +56,4 @@ colormap shadden
 caxis(cx)
 % %========================================================================
 
-disp('=============================================================')          
+disp('=============================================================')

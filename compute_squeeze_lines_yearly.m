@@ -1,25 +1,29 @@
-% compute_squeeze_lines_yearly
+function compute_squeeze_lines_yearly(dirr)
+% compute_squeeze_lines_yearly(dirr)
 % Load yearly-averaged C-G, and compute squeezelines
 % see also cLCScrho_yearly for plotting
 
 disp(datestr(now))
 
-T2vec=-7;
-% choose directory where you would like to save your results, for now it uses pwd  
-dirr1=pwd;
-dirr=[dirr1,filesep];
-    
-disp('===========================================================================')  
+% choose directory where you would like to save your results,
+% for now it uses pwd  as default
+if nargin < 1
+    dirr=[pwd,filesep];
+elseif nargin==1
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
+
+
+disp('===========================================================================')
 disp('                         Just began yearly cLCS ')
-disp('===========================================================================')  
+disp('===========================================================================')
 
 ticmonth=tic;
-dirr2=[dirr,'ode4',filesep,'fullyear'];
-% dirr2=[dirr,'ode2',filesep,'fullyear'];    
+dirr2=[dirr,'CG',filesep,'fullyear'];
 cd(dirr2)
 disp('compute_squeeze_lines_yearly will be using data in:            ')
 disp(dirr2)
-disp('===========================================================================')                          
+disp('===========================================================================')
 
 
 
@@ -36,9 +40,9 @@ C12=C22year/N;
 
 save('cLCS_yearly','pxt','pyt')
 disp([newline,'Just saved cLCS in',newline,pwd,newline])
-disp(['Search for ','cLCS_yearly.mat with variables :']) 
+disp(['Search for ','cLCS_yearly.mat with variables :'])
 whos('pxt','pyt')
 
-disp(['Finished, total time for year was ',num2str(toc(ticmonth)/60),' min.'])
-disp('===========================================================================')  
+disp(['Finished, total time for yearly was ',num2str(toc(ticmonth)/60),' min.'])
+disp('===========================================================================')
 

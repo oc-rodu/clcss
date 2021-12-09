@@ -1,4 +1,4 @@
-function meanC(monthvec)
+function meanC(monthvec,dirr)
 % meanC(monthvec)
 % meanC computes monthly-averaged Cauchy-Green tensors, and the average for
 % full period according to months in monthvec.
@@ -11,17 +11,28 @@ function meanC(monthvec)
 lb2
 disp(['starting meanC ' datestr(now)])
 lb2
-T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
 ticyear=tic;
 
-% choose directory where you would like to save your results, for now it uses pwd
-dirr=[pwd,filesep];
+T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
+
+% choose directory where you would like to save your results, for now it
+% uses pwd as default
+if nargin < 2
+    dirr=[pwd,filesep];
+elseif nargin==2
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
 
 % velocity should me in meters / second
 % time dimension should be third dimension
-load('C:\Users\Rodrigo\OneDrive\transit\work\forecast\hycom_clim','u','v','time','lon','lat') %load climatological velocity with variables: lon lat u v time
+load([dirr,'hycom_clim'],'u','v','time','lon','lat') %load climatological velocity with variables: lon lat u v time
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
-warning('================== meanC assumes velocity is in meters/second ==================')
+disp('========================================================================')
+disp(' ')
+warning('=========== meanC assumes velocity is in meters/second ============')
+disp(' ')
+disp('========================================================================')
+
 if iscolumn(lon) %lon lat must be row vectors
     lon=lon.';
 end
@@ -33,8 +44,8 @@ lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need
 
 
 if size(u,1)==length(lon)
-u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
-v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
+    u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
+    v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
 end
 
 
@@ -67,11 +78,11 @@ C12year=0;
 for monthnum=monthvec%1:12;
     ticmonth=tic;
     %add correct ending to directory depending on integration method in compute_C
-    
-    dirr2=[dirr,'ode4',filesep,num2str(monthnum)];
+
+    dirr2=[dirr,'CG',filesep,num2str(monthnum)];
     mkdir(dirr2)
-    
-    
+
+
     for T2=T2vec
         Tvec1=(T2:-2:-30)-1;
         Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1, note that each month has 30 days.
@@ -91,28 +102,28 @@ for monthnum=monthvec%1:12;
             disp(['= =           New iniday ',pad(num2str(iniday),3),' --- month ',pad(num2str(monthnum),2),...
                 '         = ='])
             disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
-            
+
             disp(datestr(tspan))
             umonth=u(:,:,timeindex);
             vmonth=v(:,:,timeindex);
-            
+
             inan=isnan(umonth+vmonth);
             umonth(inan)=0;
             umonth(inan)=0;
-            
+
             umonth=umonth*86.4; % m/s --> km/day
             vmonth=vmonth*86.4;
-            
+
             [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
             %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
-            
-            
+
+
             % % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum
             detC = C11.*C22 - C12.^2;
             trC = C11 + C22;
             lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
             ftle=log(lda2)/(2*abs(T2));
-            
+
             lda2year=lda2+lda2year;
             sqrtlda2year=sqrtlda2year+sqrt(lda2);
             ftleyear=ftleyear+ftle;
@@ -120,30 +131,30 @@ for monthnum=monthvec%1:12;
             C22year=C22year+C22;
             C12year=C12year+C12;
             count_year=count_year+1;
-            
+
             C11TOT=C11+C11TOT;
             C22TOT=C22+C22TOT;
             C12TOT=C12+C12TOT;
             lda2TOT=lda2TOT+lda2;
             sqrtlda2TOT=sqrtlda2TOT+sqrt(lda2);
             ftleTOT=ftle+ftleTOT;
-            
-            
+
+
         end %ini day loop
-        
+
         lb2
         disp(['Finished averaging CG, total time for full MONTH ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
         lb2
-        
+
         note='to get monthly average do e.g. lda2TOT/length(Tvec1)';
         save([dirr2,filesep,'TOT-',num2str(monthnum)]...
             ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
-        disp([newline,'just saved'])%sqrtlda2TOT                                          
+        disp([newline,'just saved'])%sqrtlda2TOT
         disp([dirr2,filesep,'TOT-',num2str(monthnum),newline])
         disp('with variables')
         whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
-        
-        
+
+
         % comment if you don't want to plot
         figure
         % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
@@ -151,7 +162,7 @@ for monthnum=monthvec%1:12;
         shading flat
         colormap shadden
         colorbar
-%         caxis([0.3 1.3])
+        %         caxis([0.3 1.3])
         title(['monthly average strength of attraction c\rho ',num2str(monthnum)])
         axis image
         drawnow
@@ -168,7 +179,7 @@ if numel(monthvec)~=12
     note{2}='this is not a yearly average, see monthvec vector to check which month(s) where averaged';
 end
 
-dirr2=[dirr,'ode4',filesep,'fullyear'];
+dirr2=[dirr,'CG',filesep,'fullyear'];
 mkdir(dirr2)
 save([dirr2,filesep,'yearly-averaged-CG']...
     ,'lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...

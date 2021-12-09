@@ -1,4 +1,4 @@
-function hc=cLCScrho(monthvec)
+function hc=cLCScrho(monthvec,dirr)
 % hc=cLCScrho(monthvec)
 % this plots cLCS colores with cRHO
 % change directory so dirr matches where you monthly directories are (line 15)
@@ -7,7 +7,7 @@ function hc=cLCScrho(monthvec)
 %
 % to move cLCS upwards in the plot for visibility, call cLCScrho with output:
 % hc=cLCScrho(monthvec)
-% and then do 
+% and then do
 % nn=fieldnames(hc);
 % for kk=1:length(nn), uistack(hc.(nn{kk}),'top'), end
 %
@@ -18,57 +18,60 @@ cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green 
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
 
 lw=1; %linewidth for cLCS, might want to adjust
-% T2=-7;
-% 
-% choose directory where you would like to save your results, for now it uses pwd  
-dirr=pwd;
-% dirr='C:\Users\Rodrigo\OneDrive\transit\work\forecast\clcs';
+
+% choose directory from which you would like to read your results, 
+% for now it uses pwd as default
+if nargin < 2
+    dirr=[pwd,filesep];
+elseif nargin==2
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
 
 for monthnum=monthvec
-dirr2=[dirr,filesep,'ode4',filesep,num2str(monthnum)];
-disp('=============================================================')
-disp('cLCScrho is using data in:                   ')
-disp(dirr2)
-disp('=============================================================')
+    dirr2=[dirr,filesep,'CG',filesep,num2str(monthnum)];
+    disp('=============================================================')
+    disp('cLCScrho is using data in:                   ')
+    disp(dirr2)
+    disp('=============================================================')
 
-load([dirr2,filesep,'TOT-',num2str(monthnum)])%#ok
-lonmin=min(lonx0(:));%#ok
-latmin=min(latx0(:));%#ok
-lonmax=max(lonx0(:));
-latmax=max(latx0(:));
-z=log(sqrtlda2TOT/length(Tvec1));
+    load([dirr2,filesep,'TOT-',num2str(monthnum)])%#ok
+    lonmin=min(lonx0(:));%#ok
+    latmin=min(latx0(:));%#ok
+    lonmax=max(lonx0(:));
+    latmax=max(latx0(:));
+    z=log(sqrtlda2TOT/length(Tvec1));
 
-name=['cLCS c\rho month ',num2str(monthnum)];
-figure('numbertitle','off','name',name)
-clf
-% % use following lines if not using m_map ================================
-% % colored squeezelines
-% add_colored_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
-%     ,z,x0,y0,lonmin,latmin,lw)
-% %========================================================================
-
-
-% % use following lines if not using m_map ================================
-% % black squeezelines
-% add_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
-%     ,lonmin,latmin,lw)
-% %========================================================================
+    name=['cLCS c\rho month ',num2str(monthnum)];
+    figure('numbertitle','off','name',name)
+    clf
+    % % use following lines if not using m_map ================================
+    % % colored squeezelines
+    % add_colored_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
+    %     ,z,x0,y0,lonmin,latmin,lw)
+    % %========================================================================
 
 
-% % use following lines if  using m_map ====================================
-m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
-    ,'rectbox','on');
-hc=add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
-    ,z,x0,y0,lonmin,latmin,lw); %,x0,y0,lon0,lat0,varargin
-% m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
-m_coast('patch',0.55*[1 1 1],'edgecolor','black');
-% m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
-m_grid('tickdir','out','yaxisloc','left');
-colorbar
-colormap shadden
-caxis(cx)
-% % ========================================================================
+    % % use following lines if not using m_map ================================
+    % % black squeezelines
+    % add_squeezelines_lonlat(dirr2,['cLCS_',num2str(monthnum)]...
+    %     ,lonmin,latmin,lw)
+    % %========================================================================
 
-disp('=============================================================')
+
+    % % use following lines if  using m_map ====================================
+    m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
+        ,'rectbox','on');
+    hc=add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
+        ,z,x0,y0,lonmin,latmin,lw); %,x0,y0,lon0,lat0,varargin
+    % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
+    m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+    % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+    m_grid('tickdir','out','yaxisloc','left');
+    colorbar
+    colormap shadden
+    caxis(cx)
+    % % ========================================================================
+
+    disp('=============================================================')
 
 end

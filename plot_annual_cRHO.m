@@ -1,31 +1,32 @@
+function plot_annual_cRHO(dirr)
 % plot_annual_cRHO
 % plots cRHO for each month as in paper figure.
 % Includes commented option for m_map library by Rich Pawlowicz for plotting
 % will need to revise lines, see comments throughout 
 
-% clearvars
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
 figure
 monthi=1;
 cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
-T2=-7;
 
-% choose directory where you would like to save your results, for now it uses pwd 
-dirr1=pwd;
-dirr=[dirr1,filesep];  
+if nargin < 1
+    dirr=[pwd,filesep];
+elseif nargin==1
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
 
 
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] 
     monthnum=num2str(month);
     
-    dirr2=[dirr,'ode4',filesep,monthnum];
+    dirr2=[dirr,'CG',filesep,monthnum];
 %   dirr2=[dirr,'ode23',filesep,num2str(monthnum)];
 disp('=============================================================')
 disp('               plot_annual_cRHO using data in:               ')
 disp(dirr2)
 disp('=============================================================')
-load([dirr2,filesep,'TOT-',monthnum])
+load([dirr2,filesep,'TOT-',monthnum],'sqrtlda2TOT','Tvec1','lonx0','latx0')
 z=log(sqrtlda2TOT/length(Tvec1));% cRHO
 disp(dirr2)
 disp(monthnum)

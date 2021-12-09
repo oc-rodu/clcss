@@ -47,7 +47,7 @@ ddt=dt(1);
 
 ticyear=tic;
 
-dirr2=[dirr,'ode4',filesep,'fullyear'];
+dirr2=[dirr,'CG',filesep,'fullyear'];
 mkdir(dirr2)
 
 Tvec1=(T2:-2:-360)-1;

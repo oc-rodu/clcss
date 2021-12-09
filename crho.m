@@ -1,4 +1,4 @@
-function crho(monthvec)
+function crho(monthvec,dirr)
 % crho(monthvec)
 % this plots cRHO
 % change directory so dirr matches where you monthly directories are (line 13)
@@ -10,15 +10,15 @@ function crho(monthvec)
 cx=[0.4 1.3]; % A suggestion is that values of 0.4 are visualized in light green so
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
 % T2=-7;
-dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
+% dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec
-dirr2=[dirr,filesep,'ode4',filesep,num2str(monthnum)];
+dirr2=[dirr,filesep,'CG',filesep,num2str(monthnum)];
 
 disp('=============================================================')
 disp('crho is using data in:                   ')
 disp(dirr2)
 disp('=============================================================')
-load([dirr2,filesep,'TOT-',num2str(monthnum)])
+load([dirr2,filesep,'TOT-',num2str(monthnum)],'lonx0','latx0','Tvec1','sqrtlda2TOT')
 lonmin=min(lonx0(:));
 latmin=min(latx0(:));
 lonmax=max(lonx0(:));

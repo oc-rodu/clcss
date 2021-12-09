@@ -1,8 +1,17 @@
-% plot_annual_cLCScRHO.m replicates figure 2 of paper at 
-% change dirr in line 5
-clearvars
+function plot_annual_cLCScRHO(dirr)
+% plot_annual_cLCScRHO.m replicates figure 2 of paper 
+% found at https://www.nature.com/articles/s41598-018-23121-y
+% but with your own data
+
+
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
-dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
+
+if nargin < 1
+    dirr=[pwd,filesep];
+elseif nargin==1
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
+
 
 figure
 monthi=1;
@@ -10,73 +19,73 @@ datestr(now)
 tic
 cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
-% cx=[0.1 1]; 
+% cx=[0.1 1];
 lw=0.55;
 T2=-7;
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
     monthnum=num2str(month);
     lb2
-dirr2=[dirr,filesep,'ode4',filesep,num2str(monthnum)];
-disp('=============================================================')
-disp('             plot_annual_cLCScRHO using data in:             ')
-disp(dirr2)
-disp('=============================================================')
-load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
-    num2str(-T2)])%
-lonmin=min(lonx0(:));%
-latmin=min(latx0(:));%
-lonmax=max(lonx0(:));
-latmax=max(latx0(:));    
-    
-disp(dirr)
-disp(monthnum)
-subplot(3,4,monthi)
+    dirr2=[dirr,filesep,'CG',filesep,num2str(monthnum)];
+    disp('=============================================================')
+    disp('             plot_annual_cLCScRHO using data in:             ')
+    disp(dirr2)
+    disp('=============================================================')
+    load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
+        num2str(-T2)],'lonx0','latx0','lda2TOT','Tvec1')%
+    lonmin=min(lonx0(:));%
+    latmin=min(latx0(:));%
+    lonmax=max(lonx0(:));
+    latmax=max(latx0(:));
 
-m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin]...
-    ,'rectbox','on');
-% choose z =================================
-% z=ftleTOT/length(Tvec1);  %ftleTOT has been divided by 2T already and it is the log of lda2 already: ftle=log(lda2)/(2*abs(T2));
-z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC)); is the largest eigenvalue of CG
+    disp(dirr)
+    disp(monthnum)
+    subplot(3,4,monthi)
 
-add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
-    ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin
-% m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
-m_coast('patch',0.55*[1 1 1],'edgecolor','black');
-% m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
-m_grid('tickdir','out','yaxisloc','left');
-colormap shadden
-% colormap bone
+    m_proj('lambert','long',[lonmin,lonmax],'lat',[latmax latmin]...
+        ,'rectbox','on');
+    % choose z =================================
+    % z=ftleTOT/length(Tvec1);  %ftleTOT has been divided by 2T already and it is the log of lda2 already: ftle=log(lda2)/(2*abs(T2));
+    z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC)); is the largest eigenvalue of CG
+
+    add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
+        ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin
+    % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
+    m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+    % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+    m_grid('tickdir','out','yaxisloc','left');
+    colormap shadden
+    % colormap bone
 
 
-caxis(cx) 
+    caxis(cx)
 
-if month == 3%2
-m_grid('tickdir','out','yaxisloc','left');
-else
-m_grid('tickdir','out','yticklabels','','xticklabels','');
-end
+    if month == 3%2
+        m_grid('tickdir','out','yaxisloc','left');
+    else
+        m_grid('tickdir','out','yticklabels','','xticklabels','');
+    end
 
-m_text(lonmin+.5,latmin+.5,mths{month},'fontsize',22.5,'fontweight','bold','color',0*[1 1 1])
-drawnow
-monthi=monthi+1;
+    m_text(lonmin+.5,latmin+.5,mths{month},'fontsize',22.5,'fontweight','bold','color',0*[1 1 1])
+    drawnow
+    monthi=monthi+1;
 end
 packboth2(3,4) %packrows--dd=0.0105;  and packcols--dd=-0.141;
 % colorbar_fun
 hh=colorbar('hor','Position',...
-[0.385 0.0862445414847162 0.431770833333333 0.0164699719993741],...
+    [0.385 0.0862445414847162 0.431770833333333 0.0164699719993741],...
     'Ticks',[0.2 0.4 0.6 0.8 1 1.2 1.4],...
     'FontWeight','bold',...
     'FontSize',16);
 %     [0.838633340391104 0.172489082969432 0.00772082627556292 0.68122270742358],...
 if min(cx) < 0.5
-% hh.Ticks=[min(cx):0.1:max(cx)];
-% hh.TickLabels={({hh.Ticks})};
-hh.Ticks=0.4:0.1:1.3;
+    % hh.Ticks=[min(cx):0.1:max(cx)];
+    % hh.TickLabels={({hh.Ticks})};
+    hh.Ticks=0.4:0.1:1.3;
 else
     hh.Ticks=[ 0.5 0.75 1 1.25 1.5];
-hh.TickLabels={ '0.5' '0.75' '1' '1.25' '1.5'};
+    hh.TickLabels={ '0.5' '0.75' '1' '1.25' '1.5'};
 end
-    
+
 hh.TickDirection='in';
 hh.TickLength=0.013;
 hh.LineWidth=1.75;
