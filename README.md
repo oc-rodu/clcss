@@ -59,7 +59,7 @@ ncks -d time,"1995-01-01 00:00:00","1995-12-31 23:00:00",8  -d depth,0.0 -d lon,
 Another option (much more work) is to download the data manually (without ncks), there are instructions on how to do this in the document: "download_hycom_global_reanalysis_manually.docx", within this repository. Again, using download_hycom.sh is best. 
 
 **Running everything**    
-Once you have understood the steps below, you can open run_everything_cLCS.m and enter within it the directory, or directories, where your data is. You can compute cLCS for one dataset, or many datasets by following the instructions in run_everything_cLCS.m, however, again, you need to set up all the steps below first.
+Once you have understood the steps below, you can open run_everything_cLCS.m and enter within it the directory, or directories, where your data is. You can compute cLCS for one dataset, or many datasets by following the instructions in run_everything_cLCS.m, however, again, you need to set up all the steps below first. Each dataset (from which a climatology and cLCS are computed) should have a directory of its own.
 
 **Creating the velocity climatology**    
 (Skip this step if you already have a velocity climatology.)
