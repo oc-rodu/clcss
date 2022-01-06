@@ -1,12 +1,12 @@
 function meanC(monthvec,dirr)
-% meanC(monthvec)
+% meanC(monthvec,dirr)
 % meanC computes monthly-averaged Cauchy-Green tensors, and the average for
 % full period according to months in monthvec.
 % For all twelve months use meanC(1:12) this produces monthly-averages
 % and a yearly average at the same time, without much overhead.
-% Revise line 20 to read your velocity; units should be m/s, it will
+% Revise line 28 to read your velocity; units should be m/s, it will
 % be converted to km/day.
-% Check velocity-array dimensions in lines 30--31, should be Ny x Nx x Nt
+% Check velocity-array dimensions in lines 46--50, should be Ny x Nx x Nt
 % to compute cLCS see compute_squeeze_lines.
 lb2
 disp(['starting meanC ' datestr(now)])
@@ -46,6 +46,7 @@ lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need
 if size(u,1)==length(lon)
     u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
     v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
+    warning('=========== permuted velocity, it should have dimensions Ny x Nx x Nt  ============')
 end
 
 
@@ -57,6 +58,12 @@ u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
 u(:,1:numBC,:)=0;v(:,1:numBC,:)=0; %west
 u(:,end-numBC:end,:)=0;v(:,end-numBC:end,:)=0;%east
 
+u=u*86.4; % m/s --> km/day
+v=v*86.4;
+
+inan=isnan(u+v);
+u(inan)=0;
+v(inan)=0;
 
 if ~exist('time','var')
     dtt=1; % appropriate for one value daily, use dt=1/2 for 2 daily values
@@ -107,12 +114,6 @@ for monthnum=monthvec%1:12;
             umonth=u(:,:,timeindex);
             vmonth=v(:,:,timeindex);
 
-            inan=isnan(umonth+vmonth);
-            umonth(inan)=0;
-            umonth(inan)=0;
-
-            umonth=umonth*86.4; % m/s --> km/day
-            vmonth=vmonth*86.4;
 
             [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
             %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);

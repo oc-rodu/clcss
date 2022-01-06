@@ -1,143 +1,171 @@
-% meanC_general
-% to load your own velocity, you might need to revise lines see comment in
-% meanC and find equivalent lines here.
-% to compute squeezelines see compute_squeeze_lines.
-%
-datestr(now)
-clearvars
+function meanC_general(dirr)
+% meanC_general(dirr)
+% meanC_general computes sequential Cauchy-Green tensors, and the average for
+% the full period
+% Revise line 33 to read your velocity; units should be m/s, it will
+% be converted to km/day.
+% Check velocity-array dimensions in lines 52--56, should be Ny x Nx x Nt
+% to compute cLCS see compute_squeeze_lines.
+% see also: meanC
 
-T2vec=-7;% -7 is the value for the T described in paper, however this variable admits a vector of values for T in case you want to 
-% test different values.
-monthvec=1:12;% compute cLCSs for these month
-    % choose directory where you would like to save your results.  
-        dirr=[pwd,filesep];
-        %dirr=[pwd,'\'];
+lb2
+disp(['starting meanC_general ' datestr(now)])
+lb2
+ticyear=tic;
 
-yearvec=2001:2015;% my data spans 2003:2014 so I named my climatology 2015 for ease of reading data.
-for yearnum=yearvec
-    close all
-    ticyear=tic;
-    
+T=-7;% 7-day CG tensors
+NumSteps=2;% initiate a new CG tensore every NumSteps, default is one every other day (NumSteps=2)
 
-    dirr2=[dirr,num2str(yearnum),'ode4',filesep,num2str(monthnum)];
-%   dirr2=[dirr,num2str(yearnum),'ode23/',num2str(monthnum)];
+% choose directory where you would like to save your results, for now it
+% uses pwd as default
+if nargin < 1
+    dirr=[pwd,filesep];
+elseif nargin==1
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
+% results will be saved in subdirectory:
+dirr2=[dirr,'All_CG',filesep];
+mkdir(dirr2)
 
 
- 
-load(['vel',num2str(yearnum)]) %load velocity with variables: lon lat u v time
+% velocity should me in meters / second
+% time dimension should be third dimension
+load([dirr,'vel_file'],'u','v','time','lon','lat') %load velocity with variables: lon lat u v time
+assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
+disp('========================================================================')
+disp(' ')
+warning('=========== meanC_general assumes velocity is in meters/second ============')
+warning('=========== meanC_general assumes time is in days              ============')
+disp(' ')
+disp('========================================================================')
 
-    assert(isvector(lon) & isvector(lat),'lon and lat should be vectors')
-    if iscolumn(lon) %lon lat must be column vectors
+if iscolumn(lon) %lon lat must be row vectors
     lon=lon.';
-    end
+end
+if iscolumn(lat)
+    lat=lat.';
+end
 
-    if iscolumn(lat)
-        lat=lat.';
-    end
-    
-
-    %prepare boundary conditions
-u(1:4,:,:)=0;  v(1:4,:,:)=0; 
-u(:,1:4,:)=0;  v(:,1:4,:)=0;
-u(end-4:end,:,:)=0;  v(end-4:end,:,:)=0;
-u(:,end-4:end,:)=0;  v(:,end-4:end,:)=0;
+lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need double.
 
 
-u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt; units should be m/s, it will be converted to km/day below.
-v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt; units should be m/s, it will be converted to km/day below.
-lon=double(lon);lat=double(lat); %hycom data writes lon lat in single precision, need double.
+if size(u,1)==length(lon)
+    u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
+    v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
+    warning('=========== permuted velocity, it should have dimensions Ny x Nx x Nt  ============')
+end
+
+%prepare boundary conditions
+numBC=2;
+u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
+u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
+
+u(:,1:numBC,:)=0;v(:,1:numBC,:)=0; %west
+u(:,end-numBC:end,:)=0;v(:,end-numBC:end,:)=0;%east
+
+u=u*86.4; % m/s --> km/day
+v=v*86.4;
+
+inan=isnan(u+v);
+u(inan)=0;
+v(inan)=0;
+
+Nt=size(u,3);
+
+if ~exist('time','var')
+    dtt=1; % appropriate for one value daily, use dt=1/2 for 2 daily values
+    time=1:dtt:Nt;
+end
+assert(Nt==length(time),'Third velocity dimension should be time, something is wrong here')
 dt=diff(time);% units should be day
 assert(max(abs(diff(dt)))<1e-6,'Error dt is not uniform, please use constant dt')% if time is single precision and dt is uniform, the difference between dts should not be greater than 1e-6, i think --- might need to tweek this
 dataperday=1/dt(1);
 assert(round(dataperday)==dataperday,'dataperday should be an integer')
 ddt=dt(1);
 
-for monthnum=monthvec%1:12;
-    close all
-ticmonth=tic;
-    %add correct ending to directory depending on integration method in compute_C
-    dirr2=[dirr,num2str(yearnum),'ode45\',num2str(monthnum)];
-%   dirr2=[dirr,num2str(yearnum),'ode2\',num2str(monthnum)];
+% prepare for loop
+clear note
+note{1}=['created with ',mfilename,' with data in ',dirr];
 
-mkdir(dirr2)
-for T2=T2vec
-Tvec1=(T2:-2:-30)-1;
-Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1, note that each month has 30 days.
-lda2TOT=0;
-sqrtlda2TOT=0;
-ftleTOT=0;
-C11TOT=0;
-C22TOT=0;
-C12TOT=0;
+count=0;
+lda2total=0;
+sqrtlda2total=0;
+ftletotal=0;
+C11total=0;
+C22total=0;
+C12total=0;
+
+Tvec=(T:-NumSteps:-Nt)-1;
+
 for Tind=1:length(Tvec)
-    T=Tvec(Tind);
-    iniday=abs(T); 
-    numdays=abs(T2)*dataperday;
+    count=count+1;
+    T2=Tvec(Tind);
+    iniday=abs(T2);
+    %     numdays=abs(T2)*dataperday;
     timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
-    tspan=time(timeindex)'+datenum('1900-12-31','yyyy-mm-dd'); %convert from HyCOM GoM format i.e. days since 1900-12-31. This will need to change
-    % see examples for HyCOM Global and from HyCOM GoM from get_any_hycom_data.m
-    % Recently time is in hours when it used to be in days so I had to divide
-    % by 24 to convert back to days.
-    % in this code time variable has been loaded along with velocity
-    disp(['New iniday ',num2str(iniday),' -- month ',num2str(monthnum),...
-        ' -- year ',num2str(yearnum),' = = = = = = = = = = = = = = = = = ='])
+    tspan=time(timeindex);
+    disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
+    disp(['= =           New iniday ',pad(num2str(iniday),3),'                        = ='])
+    disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
+
     disp(datestr(tspan))
-    umonth=u(:,:,timeindex);
-    vmonth=v(:,:,timeindex);
- 
-    iu=isnan(umonth);
-    iv=isnan(vmonth);
-    umonth(iu)=0;
-    umonth(iv)=0;
-    vmonth(iu)=0;
-    vmonth(iv)=0;
-    
-    umonth=umonth*86.4; % m/s --> km/day
-    vmonth=vmonth*86.4;
-     lb2
+    um=u(:,:,timeindex);
+    vm=v(:,:,timeindex);
 
-    ticC=tic;
-    [C11,C22,C12,x0,y0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
-    disp(['Total time for compute_C was: minutes = ',num2str(toc(ticC)/60)])
+    [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,um,vm,T,tspan,dirr2);
 
+    % % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum
+    detC = C11.*C22 - C12.^2;
+    trC = C11 + C22;
+    lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
+    ftle=log(lda2)/(2*abs(T));
+fname=[dirr2,filesep,'CG_T=',num2str(T),'_',num2str(count)];
+save(fname,'lonx0','latx0','lda2','T','ftle','C11',...
+    'C22','C12','x0','y0','note','count','timeindex')
+disp([newline,'just saved ',fname,newline])
+disp('with variables')
+whos('lonx0','latx0','lda2','T','ftle','C11',...
+    'C22','C12','x0','y0','note','count','timeindex')
 
-% % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum 
-detC = C11.*C22 - C12.^2;
-trC = C11 + C22;
-C11TOT=C11+C11TOT; 
-C22TOT=C22+C22TOT;
-C12TOT=C12+C12TOT;
-lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
-ftle=log(lda2)/(2*abs(T2));
-lda2TOT=lda2TOT+lda2;
-sqrtlda2TOT=sqrtlda2TOT+sqrt(lda2);
-ftleTOT=ftle+ftleTOT;
+    lda2total=lda2+lda2total;
+    sqrtlda2total=sqrtlda2total+sqrt(lda2);
+    ftletotal=ftletotal+ftle;
+    C11total=C11total+C11;
+    C22total=C22total+C22;
+    C12total=C12total+C12;
 
 
 end %ini day loop
 
+
 lb2
-disp(['total time for full MONTH with year ',num2str(yearnum),' and month ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
+disp(['total time was ',num2str(toc(ticyear)/60),' minutes'])
 lb2
 
-% comment if you don't want to plot
-figure
-[lonx0, latx0]=xy2sph(x0*1e3, -98, y0*1e3, 18.1);
-pcolor(lonx0, latx0, log(lda2TOT/length(Tvec1)))
-colormap shadden
+
+note{2}='to get the time-averaged CG (over the full period) do e.g. meanC11=C11total/count;';
 
 
-%now save data
-save([dirr2,'\TOT-',num2str(monthnum),'-',num2str(yearnum),'-',num2str(-T2)]...
-    ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0')
-disp('just saved')
-disp([dirr2,'\TOT-',num2str(monthnum),'-',num2str(yearnum),'-',num2str(-T2)])
+save([dirr2,filesep,'time-averaged-CG']...
+    ,'lonx0','latx0','lda2total','sqrtlda2total','T','ftletotal','C11total',...
+    'C22total','C12total','x0','y0','note','count')
+disp([newline,'just saved'])
+disp([dirr2,filesep,'time-averaged-CG',newline])
 disp('with variables')
-whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT')
-end %T loop
-end %month loop
-end %year loop
+whos('lonx0','latx0','lda2total','sqrtlda2total','T','ftletotal','C11total',...
+    'C22total','C12total','x0','y0','note','count')
+
+figure
+pcolor(lonx0, latx0, log(sqrtlda2total/count))
+shading flat
+colormap shadden
+% caxis([0.3 1.3])
+colorbar
+axis image
+drawnow
+title('time averaged strength of attraction')
+
 lb2
-disp(['total time year ',num2str(yearnum),' and months ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
+disp(['finished meanC_general ' datestr(now)])
 lb2
 
