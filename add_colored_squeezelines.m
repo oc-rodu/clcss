@@ -24,7 +24,7 @@ if numel(lat0)>1
     lat0=min(lat0(:));
 end
 
-dirr2=pwd;
+% dirr2=pwd;
 cd(dirr)
 
 try 
@@ -63,4 +63,4 @@ end
 drawnow
 disp('   Done  adding squeezelines ...      =====================')
 disp(['   adding squeezelines took ',num2str(toc(ttic)/60),' min'])
-cd(dirr2)
+% cd(dirr2)
