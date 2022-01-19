@@ -30,8 +30,7 @@ for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
     disp('             plot_annual_cLCScRHO using data in:             ')
     disp(dirr2)
     disp('=============================================================')
-    load([dirr2,filesep,'TOT-',num2str(monthnum),'-',...
-        num2str(-T2)],'lonx0','latx0','lda2TOT','Tvec1')%
+    load([dirr2,filesep,'TOT-',num2str(monthnum)],'lonx0','latx0','lda2TOT','Tvec1')%
     lonmin=min(lonx0(:));%
     latmin=min(latx0(:));%
     lonmax=max(lonx0(:));

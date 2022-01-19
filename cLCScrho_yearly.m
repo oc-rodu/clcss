@@ -20,12 +20,12 @@ disp(dirr2)
 disp('=============================================================')
 
 load([dirr2,filesep,'yearly-averaged-CG']...
-    ,'sqrtlda2year','x0','y0','lonx0','latx0','Tvec1')
+    ,'sqrtlda2year','x0','y0','lonx0','latx0','count_year')
 lonmin=min(lonx0(:));
 latmin=min(latx0(:));
 lonmax=max(lonx0(:));
 latmax=max(latx0(:));
-z=log(sqrtlda2year/length(Tvec1));
+z=log(sqrtlda2year/length(count_year));
 
 
 % % use following lines if not using m_map (colored lines) ================================

@@ -7,10 +7,10 @@
 
 tt=tic;
 dirr{1}='C:\mydir\ismydir\';
-% if you would like to compute cLCS for more that one
-% dataset, keep entering directories as exemplified below,
-%dirr{2}='C:\myotherdir\isalsomydir\';
-%dirr{3}='C:\youget\theidea\';
+% % if you would like to compute cLCS for more that one
+% % dataset, keep entering directories as exemplified below,
+% dirr{2}='C:\myotherdir\isalsomydir\';
+% dirr{3}='C:\youget\theidea\';
 
 Nd=length(dirr);
 
