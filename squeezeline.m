@@ -45,8 +45,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-casse='regular'; % regular grid of ICs
-% casse='maxlda2'; % seed ICs at lambda_2 maxima
+% casse='regular'; % regular grid of ICs
+casse='maxlda2'; % seed ICs at lambda_2 maxima
 disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
@@ -139,8 +139,10 @@ eta_2( imag(eta_2)~=0 ) = NaN;
 
 [xi1_1b,xi1_2b] = SmoothVectorField(x0,y0);
 %-- make sure that all tensor lines will launch in the same direction
-sgn_0  = sign( xi1_1b(1).*xi1_1b+xi1_2b(1).*xi1_2b );
+nonull=find( xi1_1b~=0 &  xi1_2b~=0, 1, 'first');
+sgn_0  = sign( xi1_1b(nonull).*xi1_1b+xi1_2b(nonull).*xi1_2b );
 xi1_1b = sgn_0.*xi1_1b;   
+xi1_2b = sgn_0.*xi1_2b;
 
 tic
 [~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);% this is slightly faster than next option
