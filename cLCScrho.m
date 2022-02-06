@@ -1,5 +1,5 @@
 function hc=cLCScrho(monthvec,dirr)
-% hc=cLCScrho(monthvec)
+% hc=cLCScrho(monthvec,dirr)
 % this plots cLCS colores with cRHO
 % change directory so dirr matches where you monthly directories are (line 15)
 % monthvec is a vector of all months for which you want to plot cLCS

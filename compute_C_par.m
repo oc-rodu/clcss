@@ -26,13 +26,7 @@ disp([ '       =================================================================
 % line 120
 
 
-% grid
-%The higher the value of N the greater the resolution, 1024 is good for
-%the Gulf of Mexico which is roughly 1200x1600 km with a velocity of 4km
-%resolution and 
-N = 1024;
-% N=N*2; %this doubles the resolution of the C tensor, it will obviously be
-% slower to compute.
+
 
  lon0min = min(lon(:));                                                           % [deg]
  lon0max = max(lon(:));                                                           % [deg]
@@ -54,19 +48,31 @@ xspan=xspan*1e-3; %[km]
 yspan=yspan*1e-3; %[km]
 % [xx, yy] = meshgrid(xspan,yspan);
 
-% xspan = x;
-% yspan = y;
 
-fac = (x0max-x0min)/abs(y0max-y0min);
-if fac > 1 %wider rather than tall
-   Nx0 = N;
-   Ny0 = fix(N/fac);
-else %either taller or square
-   Ny0 = N;
-   Nx0 = fix(N*fac);
-end
+% % Grid for CG tensor
+% % The higher the value of N the greater the resolution, 1024 is good for
+% % the Gulf of Mexico which is roughly 1200x1600 km
+% N = 1024;
+% % N=N/2;
+% % N=N*2; % this doubles the resolution of the C tensor, 
+% % it will obviously be slower to compute. 
+% fac = (x0max-x0min)/abs(y0max-y0min);
+% if fac > 1 % wider rather than tall
+%    Nx0 = N;
+%    Ny0 = fix(N/fac);
+% else % either taller or square
+%    Ny0 = N;
+%    Nx0 = fix(N*fac);
+% end
+
+% Alternatively just choose 2 points in computational grid per velocity grid point
+Nx0=numel(xspan)*2;
+Ny0=numel(yspan)*2;
+
 disp(['       =========     Your computational grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),'     ========='])
+
+
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
 y0 = linspace(y0min, y0max, Ny0);

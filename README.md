@@ -13,6 +13,13 @@ For the most recent updates please check for commits at https://bitbucket.org/ro
 
 **Summary and introductory remarks**
 
+This code can be run in a semiautoated way or in a more "manual" fasion, one step at a time. If some of the instructions are outdated please let me know. 
+
+For the semiautomated way there are two main steps:
+1) Download several years of velocity data, one year per netcdf file and save it in a dedicated directory. You can have several velocity products, as long as you save one product (several years worth of it) per directory. There is some code to download velocity from HyCOM Global, see instructions below. 
+2) Just run run_everything_cLCS.m after adding the names of your directories, the code will a) load the velocity, interpolate it to fixed times and take care of missing values, compute time-mean Cauchy-Green tensors and then compute cLCS, saving the results in the corresponding directory. The interpolation part may require some tweaking to be able to read the data depending on the variable (u,v,time) names. See instructions under Running everything below. 
+
+For the manual option, 
 There are three main steps to getting cLCS once you have a velocity climatology:
 1) Load your velocity climatology and compute the time-mean Cauchy-Green tensors (meanC.m)
 2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
@@ -64,9 +71,7 @@ Once you have understood the steps below, you can open run_everything_cLCS.m and
 **Creating the velocity climatology**    
 (Skip this step if you already have a velocity climatology.)
  
-
 Once you have several years of data, save the files in a directory (say dirr='C:\mydirectory'), you can now create a velocity climatology by doing create_clim(dirr). The recommended option is to use create_clim.m, see comments in create_clim.m for some modifications that may be necessary (e.g. the name of u,v or name of lon lat as is in your data).  If you prefer to compute it with your own code, the process is described below (see create_clim.m for more details).  
-
 
 The process to compute the climatology is as follows:
 1) You may need to interpolate in time if you have time gaps in some years. Also, I interpolate the 365 or 366 days in each year to a vector spanning Jan 1 to Dec 31 of that year, but with only 360 points (days), so that each month will have 30 days and each year will have 360 days.
@@ -75,11 +80,10 @@ The process to compute the climatology is as follows:
 For example, if your data spans years 1994 to 2015, average:
 
 Jan 1, 1994
-
 Jan 1, 1995
-
-...
-
+.
+.
+.
 Jan 1, 2015
 
 to get the first day of climatology, and so on.
@@ -123,7 +127,7 @@ Use compute_squeeze_lines_yearly.m for the yearly-averaged CG tensor.
 
 Once finished, you can plot cLCS for each month with cLCScrho(monthvec,dirr).  To plot the yearly-averaged results use cLCScrho_yearly(dirr)) for cLCS or crho_yearly(dirr)) for the climatological strength of attraction.
 
-plot_annual_cLCScRHO(dirr) replicates figure 2 (all months) of the paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. 
+plot_annual_cLCScRHO(dirr) replicates figure 2 (all months) of the paper freely available at https://www.nature.com/articles/s41598-018-23121-y but using your data. You might need to edit the value of dd in packcols2 and packrows2 to get the subplots close enough to each other while not overlapping. 
 
 You can also add squeezelines to any plot you create by using add_colored_squeezelines.m and add_squeezelines.m. The former plots squeezelines with color that indicates the value of c\rho, the latter plots black squeezelines. See the code in cLCScrho.m for an example of how to use add_colored_squeezelines. Note that both add_colored_squeezelines.m and add_squeezelines.m assume you are using the m_map toolbox. 
 

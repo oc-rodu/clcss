@@ -1,7 +1,9 @@
 function plot_annual_cLCScRHO(dirr)
 % plot_annual_cLCScRHO.m replicates figure 2 of paper 
 % found at https://www.nature.com/articles/s41598-018-23121-y
-% but with your own data
+% but with your own data.
+% You might need to edit the value of dd in packcols2 and 
+% packrows2 to get the subplots close enough to each other while not overlapping. 
 
 
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
@@ -59,7 +61,7 @@ for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
     caxis(cx)
 
     if month == 3%2
-        m_grid('tickdir','out','yaxisloc','left');
+        m_grid('tickdir','out','yaxisloc','left','FontSize',22,'FontWeight','bold');
     else
         m_grid('tickdir','out','yticklabels','','xticklabels','');
     end

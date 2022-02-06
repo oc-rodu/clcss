@@ -136,8 +136,15 @@ function xi=interp1D(t,x,ti)
 ti=ti(:);
 t=t(:);
 ii=isnan(x);
-x(ii)=-999;%ignore land points where values are NaN at each time, missing times will be interpolated
-x=permute(x,[3 1 2]);
+ii=all(ii,3);%find points that are NaN for all time (3rd dimension), leave other nan alone
+ii=ii(:);% collapse 2D to 1D
+x2=reshape(x,size(x,1)*size(x,2),size(x,3));% collapse first 2D to 1D
+x2(ii,:)=-999;% get rid of nan in land points
+x=reshape(x2,size(x,1),size(x,2),size(x,3)); %back to original dimensions of x
+clear x2;% get rid of dummy variable
+
+
+x=permute(x,[3 1 2]);% prepare for time 1D interpolation which must happen along 1st dimension
 
 method='makima';% pchip, makima and spline will interpolate NaNs i.e. xi will not contain NaN even if x does
 % spline is the more computationally expensive of the three, pchip and

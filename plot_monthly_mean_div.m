@@ -1,4 +1,6 @@
 % plot_monthly_mean_div
+% You might need to edit the value of dd in packcols2 and 
+% packrows2 to get the subplots close enough to each other while not overlapping.
 clearvars
 
 load('divergence_clim')

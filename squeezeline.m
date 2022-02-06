@@ -45,8 +45,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is max
 
-% casse='regular'; % regular grid of ICs
-casse='maxlda2'; % seed ICs at lambda_2 maxima
+casse='regular'; % regular grid of ICs
+% casse='maxlda2'; % seed ICs at lambda_2 maxima
 disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
@@ -91,6 +91,10 @@ case 'regular'
         Nkm=25; % get a squeezeline every 25km; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
+%       Nkmx=27; % get a squeezeline every N km; modify this if you like.
+%       Nkmy=40; % get a squeezeline every N km; modify this if you like.
+%       Nx=round((maxx-minx)/Nkmx);
+%       Ny=round((maxy-miny)/Nkmy);
         % % or override with a fixed number, 
         % % Nx and Ny about 25 seems to work well 
         % % for GoM but it misses some maxima
@@ -137,10 +141,10 @@ eta_2( imag(eta_2)~=0 ) = NaN;
 %-- make sure that all tensor lines will launch in the same direction
 sgn_0  = sign( xi1_1b(1).*xi1_1b+xi1_2b(1).*xi1_2b );
 xi1_1b = sgn_0.*xi1_1b;   
-xi1_2b = sgn_0.*xi1_2b;
+
 tic
-% [~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);
-[~,F] = ode45(@fun,ArcLength,[x0(:);y0(:)],options);
+[~,F] = ode45(@fun,ArcLength(1):ArcLength(2),[x0(:);y0(:)],options);% this is slightly faster than next option
+% [~,F] = ode45(@fun,ArcLength,[x0(:);y0(:)],options);
 %F = ode4(@fun,ArcLength,[x0(:);y0(:)]);
 disp(['      squeezeline integration took ',num2str(toc/60),' min'])
 

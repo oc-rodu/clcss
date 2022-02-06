@@ -1,5 +1,6 @@
 % plot_lagrangian_div_histogram
-
+% You might need to edit the value of dd in packcols2 and 
+% packrows2 to get the subplots close enough to each other while not overlapping.
 clearvars
 dirr=[pwd,filesep];
 dirr2=[dirr,'alongpath_div',filesep];
@@ -121,6 +122,6 @@ input.dataFormat = {'%.0e'};
 input.tableRowLabels = mths;
 input.tableColLabels = {'Mean','StdDev','AbsMin','1stQuartile','Median','3rdQuartile','AbsMax'};
 input.tableLabel = 'stats';
-% a=latexTable(input)
+% a=latexTable(input) % latexTable can be downloaded
 
 
