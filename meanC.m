@@ -8,9 +8,10 @@ function meanC(monthvec,dirr)
 % be converted to km/day.
 % Check velocity-array dimensions in lines 46--50, should be Ny x Nx x Nt
 % to compute cLCS see compute_squeeze_lines.
-lb2
-disp(['starting meanC ' datestr(now)])
-lb2
+disp('========================================================================')
+disp(['starting meanC     ' datestr(now)])
+disp('========================================================================')
+
 ticyear=tic;
 
 T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
@@ -27,9 +28,8 @@ end
 % time dimension should be third dimension
 load([dirr,'hycom_clim'],'u','v','time','lon','lat') %load climatological velocity with variables: lon lat u v time
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
-disp('========================================================================')
 disp(' ')
-warning('=========== meanC assumes velocity is in meters/second ============')
+disp('=========== meanC assumes velocity is in meters/second ============')
 disp(' ')
 disp('========================================================================')
 
@@ -44,9 +44,11 @@ lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need
 
 
 if size(u,1)==length(lon)
+    whos u v lon lat
     u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
     v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
     warning('=========== permuted velocity, it should have dimensions Ny x Nx x Nt  ============')
+    whos u v lon lat
 end
 
 
@@ -163,7 +165,7 @@ for monthnum=monthvec%1:12;
         shading flat
         colormap shadden
         colorbar
-        %         caxis([0.3 1.3])
+        caxis([0 1.5])
         title(['monthly average strength of attraction c\rho ',num2str(monthnum)])
         axis image
         drawnow

@@ -21,7 +21,7 @@ function [pxt,pyt] = squeezeline(C11,C12,C22,xi,yi,ArcLength,options)
 %     '   ============== squeezeline began  ',datestr(now),' ============== ';...
 %      '   ===================================================================== '])
 
-
+disp(' ')
 disp( ['      =========== squeezeline began   ',datestr(now),' =========== '])
 % compute tensor lines and eigenvalues
 detC = C11.*C22 - C12.^2;
@@ -159,7 +159,7 @@ pyt = F(:,end/2+1:end);
 
 
 disp(['      =========== squeezeline ended   ',datestr(now),' =========== '])
-
+disp(' ')
 %-------------------------------------------------------------------------
 %-------------------------------------------------------------------------
 	function dy = fun(~,y)

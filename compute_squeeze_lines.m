@@ -14,8 +14,9 @@ elseif nargin==2
 end
 
 for monthnum=monthvec%1:12;
+disp(' ')
     disp('===========================================================================')
-    disp(['                Squeezelines just began a new month ',num2str(monthnum) ])
+    disp(['     compute_squeeze_lines just began a new month ',num2str(monthnum) ])
     disp('===========================================================================')
     ticmonth=tic;
     %choose one of the two following options:
@@ -46,7 +47,8 @@ for monthnum=monthvec%1:12;
 
     disp([newline,'Total time for this month ',num2str(toc(ticmonth)/60),' min.',newline])
     disp('===========================================================================')
-    cd(dirr1)
+    disp(' ')
+    cd(dirr)
 end %month loop
 
 

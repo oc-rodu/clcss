@@ -88,7 +88,7 @@ t0=tspan(end);
 dt=0.2; % consider tt=linspace(tspan(1),tspan(end),30*5); dt=tt(2)-tt(1); % this will create 5 points between within each day (there are 30 days)
 t = t0:sign(T)*dt:tspan(1); % [t0+T t0]; length(t0+T:t0),
 % the following line is for ode45 or ode23, it is commented because it is not needed if using ode4 or some other simple ode function
-% options=odeset('RelTol',1e-6,'AbsTol',1e-6);
+options=odeset('RelTol',1e-5,'AbsTol',1e-4);%
 
 tini=t(1);
 tend=t(end);

@@ -8,13 +8,18 @@ ttt=tic;
 
 disp('====================================')
 disp('     ==========================     ')
-warning('This code assumnes all files have the same lon and lat vectors')
-warning('This code expects one netcdf per year')
-warning('This code assumes vel has 3 dimenions and time is the third dimension; if necessary, use permute.')
+disp('This code assumnes all files have the same lon and lat vectors, u and v have same dimensions')
+disp('This code expects one netcdf per year')
+disp('This code assumes vel has 3 dimenions and time is the third dimension; if necessary, use permute.')
 disp('     ==========================     ')
 disp('====================================')
 
 cd(dirr)
+m=ls('*.mat');
+if contains(m,'hycom_clim.mat')
+disp('hycom_clim.mat is already in your directory, will not compute climatology again ...')
+else
+
 d=dir('*.nc');% only your velocity files should be the netcdf files in dirr =====================================
 tot=length(d);
 disp(' ')
@@ -45,23 +50,26 @@ disp('.')
 disp('.')
 disp('.')
 disp(b)
-yyyy=a(8:11); %select the year indices here
-disp(['I will be using this ___',yyyy,'___ as the year, if is not correct,'])
-disp(' please correct which indices are used when defining yyyy in the code')
+yyyy=a(8:11); %select the year indices here and below
+disp(['I will be using ___',yyyy,'___ as the first year, if this is not correct,'])
+disp('please correct which indices are used when defining yyyy in create_clim.m')
+disp(' ')
+disp(' ')
 
-
-note1{cnote}='each year is interpolated to time=1:360 spanning 01-Jan-yyyy 12:00:00 to 31-Dec-yyyy 00:00:00, unless otherwise noted';
+note1{cnote}='each year is interpolated from the data''s time spanning 01-Jan-yyyy 12:00:00 to 31-Dec-yyyy 00:00:00, unless otherwise noted, and is interpolated to time=1:360';
 for kk=1:tot
-    disp(kk)
+    disp('================================================================================')
+    disp('================================================================================')
     count=count+1;
     file=d(kk).name;
-    u=squeeze(ncread(file,'water_u'));% change if your variable names are different =======================================
-    v=squeeze(ncread(file,'water_v'));% change if your variable names are different =======================================
+    u=squeeze(ncread(file,'water_u'));% change if your variable names are different, if you want different names per each directory add code, using "switch, case, end" where the case is based on dirr
+    v=squeeze(ncread(file,'water_v'));% change if your variable names are different
     t=timevec(file);
     a=datestr(t(1));
     yyyy=a(8:11); %select the year indices here
+    disp(['Processing year ',num2str(kk),', using ___',yyyy,'___ as the year'])
+    whos u v t
     c2=c2+length(t);
-    %  datestr(t([1 end]))
 
     ti=gimme_datevec(['01-Jan-',yyyy,' 12:00:00'],['31-Dec-',yyyy,' 00:00:00'],360);
 
@@ -88,6 +96,7 @@ for kk=1:tot
     ut=ut+ui;
     vt=vt+vi;
 
+
 end
 
 u=ut./count;
@@ -98,7 +107,7 @@ lat=double(ncread(file,'lat')); % change if your variable names are different ==
 note{1}={['Climatology created with ',mfilename('fullpath'),'.m']; ['from data in ',dirr];['on ',datestr(now)]};
 note{2}=note1;
 files={ d(:).name}';
-note{3}=['Files processed are:'; files];
+note{3}=['Processed files are:'; files];
 
 nname='hycom_clim'; % modify climatology name here ==============================
 save([dirr,filesep,nname],'u','v','time','lat','lon','note')
@@ -112,11 +121,20 @@ disp(' ')
 disp(['it took me ',num2str(toc(ttt)/60), ' minutes'])
 disp('===========================================')
 disp(' ')
+disp('Display note in file (metadata):')
 disp(note{1})
 disp(note{2})
 disp(note{3})
 disp('===========================================')
+disp(' ')
+disp(' ')
+disp(' ')
 end
+end
+
+
+% ==============================================================================================
+
 
 function xData=gimme_datevec(Start,End,npoints)
 % xData=gimme_datevec(Start,End,npoints)
@@ -125,12 +143,16 @@ endDate = datenum(End);
 xData = linspace(startDate,endDate,npoints);
 end
 
+
+% ==============================================================================================
+
+
 function xi=interp1D(t,x,ti)
 % xi=interp1D(t,x,ti)
 % interpolates a 3D array x along the third dimension only
 % t is the coordinate for the third dimension
 % assumes that in the time direction either everything is NaN (masked
-% points) or nothing is NaN
+% points) or has some NaN (gaps) that are interpolated
 %
 
 ti=ti(:);
@@ -154,6 +176,10 @@ xi=interp1(t,x,ti,method,NaN);% extrapolation set to NaN
 xi=ipermute(xi,[3 1 2]);
 xi(xi<-998)=NaN;% return land to NaN
 end
+
+
+% ==============================================================================================
+
 
 function time=timevec(ncname,ind,numdays,stride)
 

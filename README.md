@@ -1,4 +1,4 @@
- **Intro**
+ *Intro*
 
 If you intend to use this code, please notify Rodrigo Duran  rodrigo at oceanresearch.xyz   or feel free to send questions or comments. 
 
@@ -11,19 +11,20 @@ Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lag
 
 For the most recent updates please check for commits at https://bitbucket.org/rodu/clcss/src/master/
 
-**Summary and introductory remarks**
+*Summary and introductory remarks*
 
-This code can be run in a semiautoated way or in a more "manual" fasion, one step at a time. If some of the instructions are outdated please let me know. 
+This code can be run in a semiautoated way or in a more "manual" fasion. If some of the instructions are outdated please let me know. 
 
-For the semiautomated way there are two main steps:
-1) Download several years of velocity data, one year per netcdf file and save it in a dedicated directory. You can have several velocity products, as long as you save one product (several years worth of it) per directory. There is some code to download velocity from HyCOM Global, see instructions below. 
+**The semiautomated way has two main steps**
+1) Download several years of velocity data, one year per netcdf file and save it in a dedicated directory. Each file should have the year in the name e.g. uv_1994.nc. There is some code to download velocity from HyCOM Global, see instructions below. You can get cLCS for several different velocity products, as long as you save one product (several years worth of velocity from that velocity product) per directory.
 2) Just run run_everything_cLCS.m after adding the names of your directories, the code will a) load the velocity, interpolate it to fixed times and take care of missing values, compute time-mean Cauchy-Green tensors and then compute cLCS, saving the results in the corresponding directory. The interpolation part may require some tweaking to be able to read the data depending on the variable (u,v,time) names. See instructions under Running everything below. 
 
-For the manual option, 
-There are three main steps to getting cLCS once you have a velocity climatology:
-1) Load your velocity climatology and compute the time-mean Cauchy-Green tensors (meanC.m)
-2) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
-3) Plot results (cLCScrho.m and crho.m)
+**The manual option has four main steps**
+There are four main steps to getting cLCS:
+1) Create a velocity cliamtology
+2) Load your velocity climatology and compute the time-mean Cauchy-Green tensors (meanC.m)
+3) Compute cLCS from time-averaged CG tensor (compute_squeeze_lines.m)
+4) Plot results (cLCScrho.m and crho.m)
 
 Each of these steps is described below, also described is how to download velocity data and produce a climatology.
 
@@ -34,15 +35,15 @@ Once you have a velocity climatology, a modern laptop can compute a 12-month cli
 Another good first step is to read this post, which helps clarify what climatological Lagrangian Coherent Structures do, and how they can help in your research. It is not comprehensive but it should serve as a good introduction: 
 http://oceanresearch.xyz/lagrangian-climatologies/
 
-**Downloading velocity data from HyCOM for the velocity climatology**    
+*Downloading velocity data from HyCOM for the velocity climatology*
 
 First some cautions:
 
-* Save your data in one netcdf file per year, just reading thousands of files can take hours. It is best to save one full year of data in one file. 
+* Save your data in one netcdf file per year, just reading thousands of files can take hours. It is best to save one full year of data in one file. If you are using create_clim.m, then the code expect the year to be in the filename, e.g. uv_1994.nc
 
-* Download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day over several years, could potentially complicate the process of creating a climatology. If you already have data with more than one velocity per day give it a try, it might work. 
+* Try to download 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day over several years, could potentially complicate the process of creating a climatology. If you already have data with more than one velocity per day give it a try, it might work. 
 
-* Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days.
+* Chances are, your velocity climatology does not vary much over monthly time scales. This means it should be ok if you interpolate a bit if it so happens that you have missing days. You can see how we interpolate in create_clim.m, it gets rid of NaNs within the time series and gaps.
 
 * The following is from HyCOM's forum: "There might be times during the day when generic DAP errors occur. If you wait 1 hour and try again and it works then it was likely rolling restart of services to incorporate new datasets."
 
@@ -50,6 +51,8 @@ I prefer using ncks from the nco operators to download data. To install ncks go 
 
 For example, for a region with longitude between -71 and -59 and latitude between 8 and 19 do:
 ./download_hycom.sh -71.0,-59.0 8.0,19.0
+
+Note the .0 after integer numbers so they are floats.
 
 This will download data from HyCOM Global for your region, one file per year from 1994 through 2015. If some files do not download in the first attempt (internet fails etc), just run the script again with the same longitude and latitude range and in the same directory, it will download pending files. You can run the script as many times as necessary, until all files have been downloaded. Note that download_hycom.sh can be easily modified to download data from other sources provided it is available over opdendap.
 
@@ -164,11 +167,11 @@ Several programs by Jonathan Lilly (jLab) are used for plotting, see http://www.
 
 For those using m_map, please visit https://www.eoas.ubc.ca/~rich/map.html
  
-Special thanks to Dr. Mainara Gouveia, National Institute for Space Research Brazil (INPE), and Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), for testing the code, and helping improve usability. Also, special thanks to Dr. Justino Martinez, Instituto de Ciencias del Mar in Barcelona, for additional comments and ideas that improved the code. Also, Dr. Gaby Mayorga-Adame, National Oceanography Center in UK, provided code for NEMO and several improvements. 
+Several researchers have helped test and improve the code. Special thanks to Dr. Mainara Gouveia, National Institute for Space Research Brazil (INPE), Ana Ramirez-Manguilar, Universidad Nacional Autonoma de Mexico (UNAM), Dr. Justino Martinez, Institut de Ciències del Mar in Barcelona and Dr. Gaby Mayorga-Adame, National Oceanography Center in UK.
 
 **Copyright and Disclaimer**
 
-Copyright (c) 2019, 2020, 2021 Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, except copyright held by others, as noted in Acknowledgments.
+Copyright (c) 2019, 2020, 2021, 2022 Rodrigo Duran, Francisco Javier Beron-Vera and Josefina Olascoaga, except copyright held by others, as noted in Acknowledgments.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
 AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
@@ -187,14 +190,14 @@ employees, nor AECOM, nor any of their employees, makes any warranty, expressed 
 
 **Regarding computation times and resolution for LCS computation**
 
-Summary: A typical domain will need about an hour to compute all twelve CG tensors, and about another 10 minutes to compute all twelve monthly cLCS from there. More details and several examples are given below.
+Summary: A typical regional domain will need about an hour to compute all twelve CG tensors, and about another 10 minutes to compute all twelve monthly cLCS from there. More details and several examples are given below.
 
 
 With 4 processors running at about 3.1-3.3 GHz and 16 Gb of RAM, using interp3 (not ba_interp3) within compute_C_par,  and N=1024 (which results in a computational grid of 798x1024) within compute_C_par, I can compute the monthly-mean CG tensors for all 12 months of the GoM climatology in about 90 minutes. With twice the resolution (N=2*N; in compute_C_par, i.e. using a grid of 2048x1596 in Gulf of Mexico) computing the 12 CG tensors for one month took about 33 min. on four processors, so it would take about 6 hours for all 12 months. So doubling the resolution quadrupled the computation time. In a different computer and without using parallel code, a computational grid of 750 by 594 took only 3.3 minutes pero month.
 
 With a different processor, same RAM, again using interp3 and N=1024 one month using compute_C takes about 10 min. and using compute_C_par with 4 processors and Nseg=4 one month takes about 7 minutes, not a huge speed up. Still for large domains compute_C_par may be necessary.
 
-N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a model resolution of 4km, there was no improvement when the resolution was doubled (see appendix of paper). For guidelines on how to choose a resolution see section ''Computing monthly- and yearly-mean Cauchy-Green Tensors'' in this ReadMe.
+N=1024 worked fine for the Gulf of Mexico which is roughly 1200x1600 km and a model resolution of 4km, there was no improvement when the resolution was doubled (see appendix of paper). For guidelines on how to choose a resolution see section ''Computing monthly- and yearly-mean Cauchy-Green Tensors'' above, in this ReadMe.
 
 For a region of 4000x6000 km  and an ocean-model resolution of 9km, N=2*N; in compute_C worked fine. The velocity was 954x526 points (longitude x latitude) and N=2*N resulted in a computational grid of 2048x1136, using 12 processors and Nseg=32 within compute_c_par and Matlab 2013a, each CG tensor took about 3 minutes, a full month (12 CG tensors) took 36 minutes. The same computation on Matlab 2018a took about the same time so it does not seem that JIT compilation (introduced in 2015b) makes a big difference, at least not over a single month (subsequent months may be faster as the code is reused).
 

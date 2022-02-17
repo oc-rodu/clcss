@@ -45,4 +45,4 @@ whos('pxt','pyt')
 
 disp(['Finished, total time for yearly was ',num2str(toc(ticmonth)/60),' min.'])
 disp('===========================================================================')
-
+cd(dirr)
