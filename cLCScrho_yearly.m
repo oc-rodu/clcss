@@ -1,5 +1,6 @@
 function cLCScrho_yearly(dirr)
 % cLCScrho_yearly
+pd=pwd;
 cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
 
@@ -25,8 +26,9 @@ lonmin=min(lonx0(:));
 latmin=min(latx0(:));
 lonmax=max(lonx0(:));
 latmax=max(latx0(:));
-z=log(sqrtlda2year/length(count_year));
+z=log(sqrtlda2year/count_year);
 
+figure
 
 % % use following lines if not using m_map (colored lines) ================================
 % % colored squeezelines
@@ -55,5 +57,5 @@ colorbar
 colormap shadden
 caxis(cx)
 % %========================================================================
-
+cd(pd)
 disp('=============================================================')

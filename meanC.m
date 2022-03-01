@@ -14,7 +14,7 @@ disp('========================================================================')
 
 ticyear=tic;
 
-T2vec=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
+T2=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
 
 % choose directory where you would like to save your results, for now it
 % uses pwd as default
@@ -53,7 +53,7 @@ end
 
 
 %prepare boundary conditions
-numBC=2;
+numBC=3;
 u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
 u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
 
@@ -86,90 +86,86 @@ C22year=0;
 C12year=0;
 for monthnum=monthvec%1:12;
     ticmonth=tic;
-    %add correct ending to directory depending on integration method in compute_C
-
     dirr2=[dirr,'CG',filesep,num2str(monthnum)];
     mkdir(dirr2)
 
+    Tvec1=(T2:-2:-30)-1;
+    Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1, note that each month has 30 days.
+    lda2TOT=0;
+    sqrtlda2TOT=0;
+    ftleTOT=0;
+    C11TOT=0;
+    C22TOT=0;
+    C12TOT=0;
+    for Tind=1:length(Tvec)
+        T=Tvec(Tind);
+        iniday=abs(T);
+        %     numdays=abs(T2)*dataperday;
+        timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
+        tspan=time(timeindex);
+        disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
+        disp(['= =           New iniday ',pad(num2str(iniday),3),' --- month ',pad(num2str(monthnum),2),...
+            '         = ='])
+        disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
 
-    for T2=T2vec
-        Tvec1=(T2:-2:-30)-1;
-        Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1, note that each month has 30 days.
-        lda2TOT=0;
-        sqrtlda2TOT=0;
-        ftleTOT=0;
-        C11TOT=0;
-        C22TOT=0;
-        C12TOT=0;
-        for Tind=1:length(Tvec)
-            T=Tvec(Tind);
-            iniday=abs(T);
-            %     numdays=abs(T2)*dataperday;
-            timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
-            tspan=time(timeindex);
-            disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
-            disp(['= =           New iniday ',pad(num2str(iniday),3),' --- month ',pad(num2str(monthnum),2),...
-                '         = ='])
-            disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
-
-            disp(datestr(tspan))
-            umonth=u(:,:,timeindex);
-            vmonth=v(:,:,timeindex);
+        disp(datestr(tspan))
+        umonth=u(:,:,timeindex);
+        vmonth=v(:,:,timeindex);
 
 
-            [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
-            %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
+        [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C(lon,lat,umonth,vmonth,T2,tspan,dirr2);
+        %     [C11,C22,C12,x0,y0,lonx0,latx0]=compute_C_par(lon,lat,umonth,vmonth,T2,tspan,dirr2);
 
 
-            % % FTLE, rho, C, lambda2 and their averaging. TOT will be for total sum
-            detC = C11.*C22 - C12.^2;
-            trC = C11 + C22;
-            lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
-            ftle=log(lda2)/(2*abs(T2));
+        % % FTLE, rho, C, lambda2 and their averaging. TOT will be for monthly total sum
+        detC = C11.*C22 - C12.^2;
+        trC = C11 + C22;
+        lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC));
+        ftle=log(lda2)/(2*abs(T2));
 
-            lda2year=lda2+lda2year;
-            sqrtlda2year=sqrtlda2year+sqrt(lda2);
-            ftleyear=ftleyear+ftle;
-            C11year=C11year+C11;
-            C22year=C22year+C22;
-            C12year=C12year+C12;
-            count_year=count_year+1;
+        lda2year=lda2+lda2year;
+        sqrtlda2year=sqrtlda2year+sqrt(lda2);
+        ftleyear=ftleyear+ftle;
+        C11year=C11year+C11;
+        C22year=C22year+C22;
+        C12year=C12year+C12;
+        count_year=count_year+1; % count another CG tensor
 
-            C11TOT=C11+C11TOT;
-            C22TOT=C22+C22TOT;
-            C12TOT=C12+C12TOT;
-            lda2TOT=lda2TOT+lda2;
-            sqrtlda2TOT=sqrtlda2TOT+sqrt(lda2);
-            ftleTOT=ftle+ftleTOT;
-
-
-        end %ini day loop
-
-        lb2
-        disp(['Finished averaging CG, total time for full MONTH ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
-        lb2
-
-        note='to get monthly average do e.g. lda2TOT/length(Tvec1)';
-        save([dirr2,filesep,'TOT-',num2str(monthnum)]...
-            ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
-        disp([newline,'just saved'])%sqrtlda2TOT
-        disp([dirr2,filesep,'TOT-',num2str(monthnum),newline])
-        disp('with variables')
-        whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
+        C11TOT=C11+C11TOT;
+        C22TOT=C22+C22TOT;
+        C12TOT=C12+C12TOT;
+        lda2TOT=lda2TOT+lda2;
+        sqrtlda2TOT=sqrtlda2TOT+sqrt(lda2);
+        ftleTOT=ftle+ftleTOT;
 
 
-        % comment if you don't want to plot
-        figure
-        % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
-        pcolor(lonx0, latx0, log(sqrtlda2TOT/length(Tvec1)))
-        shading flat
-        colormap shadden
-        colorbar
-        caxis([0 1.5])
-        title(['monthly average strength of attraction c\rho ',num2str(monthnum)])
-        axis image
-        drawnow
-    end %T loop
+    end %ini day loop
+
+    lb2
+    disp(['Finished averaging CG, total time for full MONTH ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
+    lb2
+
+    note='to get monthly average do e.g. lda2TOT/length(Tvec1)';
+    save([dirr2,filesep,'TOT-',num2str(monthnum)]...
+        ,'lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
+    disp([newline,'just saved'])%sqrtlda2TOT
+    disp([dirr2,filesep,'TOT-',num2str(monthnum),newline])
+    disp('with variables')
+    whos('lonx0','latx0','lda2TOT','sqrtlda2TOT','Tvec1','T2','ftleTOT','C11TOT','C22TOT','C12TOT','x0','y0','note')
+
+
+    % comment if you don't want to plot
+    figure
+    % [lonx0, latx0]=xy2sph(x0*1e3, min(lon), y0*1e3, min(lat));
+    pcolor(lonx0, latx0, log(sqrtlda2TOT/length(Tvec1)))
+    shading flat
+    colormap shadden
+    colorbar
+    caxis([0 1.5])
+    title(['monthly average strength of attraction c\rho ',num2str(monthnum)])
+    axis image
+    drawnow
+
 end %month loop
 lb2
 disp(['total time for month(s) ',num2str(monthvec),' was ',num2str(toc(ticyear)/60),' minutes'])
@@ -194,12 +190,12 @@ whos('lonx0','latx0','lda2year','sqrtlda2year','T2','ftleyear','C11year',...
     'C22year','C12year','x0','y0','note','monthvec','count_year')
 
 figure
-pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
+pcolor(lonx0, latx0, log(sqrtlda2year/count_year)) % natural log of sqrt(lda2) yearly mean
 shading flat
 colormap shadden
 % caxis([0.3 1.3])
 colorbar
-title(['month(s) ',num2str(monthvec),' average'])
+title(['sqrtlda2 averaged over month(s) ',num2str(monthvec)])
 axis image
 drawnow
 

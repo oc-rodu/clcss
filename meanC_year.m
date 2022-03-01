@@ -26,7 +26,7 @@ assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays'
 
 
 %prepare boundary conditions
-numBC=2;
+numBC=3;
 u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
 u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
 
