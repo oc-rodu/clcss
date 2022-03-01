@@ -32,8 +32,8 @@ N=count_year;
 % N=length(Tvec1);
 % assert(N==count_year,'There is a problem, make sure meanC_year was run correctly')
 C11=C11year/N;
-C22=C12year/N;
-C12=C22year/N;
+C12=C12year/N;
+C22=C22year/N;
 [pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 1000]);
 
 save([dirr2,'cLCS_yearly'],'pxt','pyt')
