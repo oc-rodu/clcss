@@ -20,13 +20,12 @@ disp(' ')
     disp('===========================================================================')
     ticmonth=tic;
     %choose one of the two following options:
-    dirr2=[dirr,'CG',filesep,num2str(monthnum)];
-    cd(dirr2)
+    dirr2=[dirr,'CG',filesep,num2str(monthnum),filesep];
 
     disp('compute_squeeze_lines will be using data in:            ')
     disp(dirr2)
 
-    load([dirr2,filesep,'TOT-',...
+    load([dirr2,'TOT-',...
         num2str(monthnum)],...
         'C11TOT','C12TOT','C22TOT','x0','y0','Tvec1')
 
@@ -38,7 +37,7 @@ disp(' ')
     disp([newline,'The length of squeezelines is ',num2str(ArcLength)])
     disp('===========================================================================')
     [pxt,pyt] = squeezeline(C11,C12,C22,x0,y0,[0 ArcLength]);
-    save(['cLCS_',num2str(monthnum)],'pxt','pyt')
+    save([dirr2,'cLCS_',num2str(monthnum)],'pxt','pyt')
     disp(['===========================================================================',newline])
     disp(['Just saved cLCS in',newline,pwd,newline])
     disp(['Search for ','cLCS_',num2str(monthnum),'.mat with variables :'])
@@ -48,7 +47,6 @@ disp(' ')
     disp([newline,'Total time for this month ',num2str(toc(ticmonth)/60),' min.',newline])
     disp('===========================================================================')
     disp(' ')
-    cd(dirr)
 end %month loop
 
 

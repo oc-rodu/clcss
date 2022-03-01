@@ -3,7 +3,7 @@ function create_clim(dirr)
 % modify name of u and v variables in lines  44,45
 % modify climatology name in line 90, see also lines 83,84
 %
-
+pd=pwd;
 ttt=tic;
 
 disp('====================================')
@@ -130,7 +130,8 @@ disp(' ')
 disp(' ')
 disp(' ')
 end
-end
+cd(pd)
+end %function create_clim
 
 
 % ==============================================================================================
