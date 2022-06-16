@@ -15,12 +15,12 @@ disp('     ==========================     ')
 disp('====================================')
 
 cd(dirr)
-m=ls('*.mat');
+m=string(ls('*.mat'));
 if contains(m,'hycom_clim.mat')
 disp('hycom_clim.mat is already in your directory, will not compute climatology again ...')
 else
 
-d=dir('*.nc');% only your velocity files should be the netcdf files in dirr =====================================
+d=dir('uv*.nc');% uv_yyyy.nv velocity files should be in dirr =====================================
 tot=length(d);
 disp(' ')
 disp('====================================')
@@ -51,9 +51,9 @@ disp('.')
 disp('.')
 disp(b)
 yyyy=a(8:11); %select the year indices here and below
+disp(' ')
 disp(['I will be using ___',yyyy,'___ as the first year, if this is not correct,'])
 disp('please correct which indices are used when defining yyyy in create_clim.m')
-disp(' ')
 disp(' ')
 
 note1{cnote}='each year is interpolated from the data''s time spanning 01-Jan-yyyy 12:00:00 to 31-Dec-yyyy 00:00:00, unless otherwise noted, and is interpolated to time=1:360';
@@ -68,7 +68,21 @@ for kk=1:tot
     a=datestr(t(1));
     yyyy=a(8:11); %select the year indices here
     disp(['Processing year ',num2str(kk),', using ___',yyyy,'___ as the year'])
-    whos u v t
+%     whos u v t
+
+disp('= = = = = = = = = = =')
+% try
+disp(datestr(t([1 2 3])));
+disp('         .')
+disp('         .')
+disp('         .')
+disp(datestr(t([end-2 end-1 end])))
+% catch
+% disp(datestr(t([1 end])));
+% end
+disp('= = = = = = = = = = =')
+
+
     c2=c2+length(t);
 
     ti=gimme_datevec(['01-Jan-',yyyy,' 12:00:00'],['31-Dec-',yyyy,' 00:00:00'],360);
@@ -82,7 +96,7 @@ for kk=1:tot
         disp('================')
     end
 
-    if ti(1)>t(1)+2*eps(ti(1)) %avoid nan when missing value at beggining
+    if ti(1)<t(1)-2*eps(ti(1)) %avoid nan when missing value at beggining
         cnote=cnote+1;
         ti=gimme_datevec(datestr(t(1)),['31-Dec-',yyyy,' 00:00:00'],360);
         nn=['year ',yyyy,' had to change initial point of ti to ',datestr(t(1)),'; consider loading previous year and interpolating to get rid of missing values at beginning of current year'];
