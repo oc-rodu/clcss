@@ -26,41 +26,36 @@ yNSWE0 = Y0;
 
 % Nseg=12;
 % Nxy0=numel(X0);
-nt=length(t);
+% nt=length(t);
 % xNSWE0 = reshape(xNSWE0, [Nxy0/Nseg Nseg]);
 % yNSWE0 = reshape(yNSWE0, [Nxy0/Nseg Nseg]);
 
-% Cauchy-Green tensor
-% t0 = datenum(yearnum,monthnum,iniday); %30th of each month in year=yearnum% [d]
-% t0=tspan(end);
-% T =-27;  % [d]
-% t = t0:sign(T)*.1:t0+T; %[t0+T t0]; length(t0+T:t0)
-% t = t0:sign(T)*.1:tspan(1); %[t0+T t0]; length(t0+T:t0)
-% t=fliplr(tspan); % one daily back in time
+%Following line is for ode45 or ode23 etc
+options=odeset('RelTol',1e-5,'AbsTol',1e-4);
 
-disp(['Integration time limits are: ',num2str([t(1) t(end)]),...
-    ' total ',num2str(sign(t(2)-t(1))*nt),' days']) 
-
-% tspan =datenum(yearnum,monthnum,1):datenum(yearnum,monthnum,numdays); % 
-disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),' total ',...
-    num2str((sign(tspan(2)-tspan(1)))*length(tspan)),' days'])
-% tspan =datenum(yearnum,monthnum,30):sign(T):datenum(yearnum,monthnum,0);
-
-% xNSWE = zeros(Nxy0/Nseg, Nseg,length(t));
-% yNSWE = xNSWE;
-
-%Following line are for ode45 or ode23 etc
-% options=odeset('RelTol',1e-6,'AbsTol',1e-6);
+tini=t(1);
+tend=t(end);
+tt=t(end)-t(1);
+disp(['     Integration time limits are: ',num2str([tini tend]),...
+    ', total: ',num2str(sign(tt)*(abs(tt)+1)),' days']) %plus one to count zero
+disp(['     Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),...
+    ', total: ',num2str(tspan(end)-tspan(1)+1),' days'])
 
 % for iseg = 1:Nseg
 %    xyNSWE0 = [xNSWE0(:,iseg); yNSWE0(:,iseg)];
    xyNSWE0 = [xNSWE0(:); yNSWE0(:)];
 
 %    tic
-         [~, xyNSWE] = ode23(@uv, ...
+%          [~, xyNSWE] = ode23(@uv, ...
+%             t, xyNSWE0, ...
+%                 options, ...
+%            u, v, xspan, yspan, tspan);
+
+            sol2 = ode23(@uv, ...
             [tini tend], xyNSWE0, ...
                 options, ...
            u, v, xspan, yspan, tspan);
+       xyNSWE=deval(sol2,t).';
        
 % %  tic
 %    sol2 = ode45(@uv, ...
@@ -84,9 +79,10 @@ disp(['Tspan (data) limits are: ',num2str([tspan(1) tspan(end)]),' total ',...
 % toc
 
 % disp([num2str(toc/60),' min'])
+% disp(t2-t)
 
-x = xyNSWE(:,1:end/2).';
-y = xyNSWE(:,end/2+1:end).';
+x = xyNSWE(:,1:size(xyNSWE,2)/2).';
+y = xyNSWE(:,size(xyNSWE,2)/2+1:end).';
 
 %    xNSWE(:,iseg,:) = xyNSWE(:,1:end/2).';
 %    yNSWE(:,iseg,:) = xyNSWE(:,end/2+1:end).';
