@@ -43,14 +43,14 @@ eta_2=vy;
 % use following lines to select which type of initial
 % conditions for tensorline integration
 % regular uses a regular grid
-% maxlda2 seeds initial conditions where \lambda_2 is max
+% maxlda2 seeds initial conditions where \lambda_2 is locally max
 
 % casse='regular'; % regular grid of ICs
 casse='maxlda2'; % seed ICs at lambda_2 maxima
 disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
-        % get ICs - within Nxb x Nyb boxes option 1 use lda2 maxima
+        % get ICs - within Nxb x Nyb boxes find local lda2 maxima
         Nxb = 25; % boxes in x
         Nyb = 25; % boxes in y
         disp(['      Dividing domain in ',...

@@ -140,7 +140,7 @@ If you have a large domain or many squeezelines, the routines that interpolate (
 
 **The role of horizontal divergence**
 
-The role of the velocity divergence can be quantified, thus gaining an understanding on the effect that the vertical velocity has on cLCS, even though we only use a two-dimensional velocity. To this purpose, included is the code needed to replicate Appendix A in the Supplemental Information  of Duran et al. (2018)is available. The direct link to the Supplemental Information is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf see Appendix A "The role of divergence". Please start by reading Appendix A.
+The role of the velocity divergence can be quantified, thus gaining an understanding on the effect that the vertical velocity has on cLCS, even though we only use a two-dimensional velocity. To this purpose, included is the code needed to replicate Appendix A in the Supplemental Information  of Duran et al. (2018). The direct link to the Supplemental Information is https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-018-23121-y/MediaObjects/41598_2018_23121_MOESM1_ESM.pdf . Please start by reading Appendix A "The role of divergence"
 
 To compute \alpha (the Jacobian determinant) use F_div.m You will need to modify line 24 to load your climatological velocity, also make sure the grid (line 41--86) and the value of T are the same as in compute_C, this is so the dynamical systems are the same. 
 

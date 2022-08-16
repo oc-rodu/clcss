@@ -9,9 +9,9 @@ function plot_annual_cLCScRHO(dirr)
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
 
 if nargin < 1
-    dirr=[pwd,filesep];
+    dirr=[pwd,filesep,'CG',filesep];
 elseif nargin==1
-    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+    dirr=[dirr,filesep,'CG',filesep];% should be ok if it gets an extra filesep
 end
 
 
@@ -20,14 +20,14 @@ monthi=1;
 datestr(now)
 tic
 cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
-% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
+% values less than about 0.4 are blanked, this will better to show larger crho
 % cx=[0.1 1];
 lw=0.55;
-T2=-7;
+% T2=-7;
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
     monthnum=num2str(month);
     lb2
-    dirr2=[dirr,filesep,'CG',filesep,num2str(monthnum)];
+    dirr2=[dirr,filesep,num2str(monthnum)];
     disp('=============================================================')
     disp('             plot_annual_cLCScRHO using data in:             ')
     disp(dirr2)
@@ -37,8 +37,9 @@ for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
     latmin=min(latx0(:));%
     lonmax=max(lonx0(:));
     latmax=max(latx0(:));
+    [x0, y0]=sph2xy(lonx0, lonmin, latx0, latmin);
 
-    disp(dirr)
+    disp(dirr2)
     disp(monthnum)
     subplot(3,4,monthi)
 
@@ -46,10 +47,10 @@ for month=[1 4 7 10 2 5 8 11 3 6 9 12] %each column is roughly a season
         ,'rectbox','on');
     % choose z =================================
     % z=ftleTOT/length(Tvec1);  %ftleTOT has been divided by 2T already and it is the log of lda2 already: ftle=log(lda2)/(2*abs(T2));
-    z=lda2TOT/length(Tvec1);%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC)); is the largest eigenvalue of CG
+    z=log(lda2TOT/length(Tvec1));%lda2TOT=lda2TOT+lda2; where lda2 = real(.5*trC + sqrt(.25*trC.^2 - detC)); is the largest eigenvalue of CG
 
-    add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
-        ,z,x0,y0,lonmin,latmin,lw) %,x0,y0,lon0,lat0,varargin
+    add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
+        ,z,x0,y0,lonmin,latmin,lw); %,x0,y0,lon0,lat0,varargin
     % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
     m_coast('patch',0.55*[1 1 1],'edgecolor','black');
     % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');

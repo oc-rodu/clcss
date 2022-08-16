@@ -60,7 +60,7 @@ yspan=yspan*1e-3; %[km]
 Nx0=numel(xspan)*2;
 Ny0=numel(yspan)*2;
 disp(['     =======     Your computational grid for CG is '...
-    ,num2str(Ny0),' by ',num2str(Nx0),'     ======='])
+    ,num2str(Ny0),' by ',num2str(Nx0),'     ========'])
 
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0); 
@@ -175,6 +175,7 @@ end
 disp([ '     ===================================================================== ';...
     '     ============== compute_C finished ',datestr(now),' ============== ';...
      '     ===================================================================== '])
+disp(' ')
 %--------------------------------------------------------------------------
 function out = uv(t, xyDxy, u, v, xspan, yspan, tspan)
 

@@ -142,7 +142,11 @@ for monthnum=monthvec%1:12;
     end %ini day loop
 
     lb2
+    disp(' ')
+    disp(' ')
     disp(['Finished averaging CG, total time for full MONTH ',num2str(monthnum),' was ',num2str(toc(ticmonth)/60),' minutes'])
+    disp(' ')
+    disp(' ')
     lb2
 
     note='to get monthly average do e.g. lda2TOT/length(Tvec1)';

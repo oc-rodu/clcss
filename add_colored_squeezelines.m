@@ -42,8 +42,8 @@ for kk = 1:ind:nLCS
 %      xs=xx(:,kk);
 %      ys=yy(:,kk);
  
-    xs=aa.pxt(:,kk);
-    ys=aa.pyt(:,kk);
+    xs=aa.pxt(:,kk)*1e3;%from km to meters
+    ys=aa.pyt(:,kk)*1e3;
 
 %    indz=sub2ind([mm,nn],round(ys),round(xs));  
 %    xs = interp1((1:Nxs0)', aa.xs0(:), xs(:)); % xs are the indices of x0/xs0 
@@ -51,10 +51,10 @@ for kk = 1:ind:nLCS
 %    zs=z(indz);
 
     zs=interp2(x0,y0,z,xs,ys);% get crho along cLCS
-    [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
+    [xs, ys]=xy2sph(xs, lon0, ys, lat0);
    
     [x,y]=m_ll2xy(xs,ys);
-  ht=colorline(x, y, zs,lw);
+  ht=colorline(x, y,zs,lw);
     h.(['c',num2str(kk)])=ht;
 % h=colorline(x, y, zs,lw);
 % uistack(h,'bottom');
