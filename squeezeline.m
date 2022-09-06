@@ -45,8 +45,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is locally max
 
-% casse='regular'; % regular grid of ICs
-casse='maxlda2'; % seed ICs at lambda_2 maxima
+casse='regular'; % a regular grid of ICs, adjust the value for Nkm below
+% casse='maxlda2'; % seed ICs at lambda_2 maxima
 disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
@@ -88,7 +88,7 @@ case 'regular'
         maxx=max(xi(:));
         miny=min(yi(:));
         maxy=max(yi(:));
-        Nkm=25; % get a squeezeline every 25km; modify this if you like.
+        Nkm=40; % get a squeezeline every Nkm; modify this if you like.
         Nx=round((maxx-minx)/Nkm);
         Ny=round((maxy-miny)/Nkm);
 %       Nkmx=27; % get a squeezeline every N km; modify this if you like.
@@ -96,8 +96,7 @@ case 'regular'
 %       Nx=round((maxx-minx)/Nkmx);
 %       Ny=round((maxy-miny)/Nkmy);
         % % or override with a fixed number, 
-        % % Nx and Ny about 25 seems to work well 
-        % % for GoM but it misses some maxima
+        % % Nx and Ny about 25, work ok for GoM but it misses some maxima
         % Nx=30;
         % Ny=30;
         x0=linspace(minx,maxx,Nx);

@@ -25,10 +25,10 @@ if numel(lat0)>1
 end
 
 % dirr2=pwd;
-cd(dirr)
+% cd(dirr)
 
 try 
-aa=load(filename);
+aa=load([dirr,filesep,filename]);
 catch
    error(['   Could not find mat file ',filename,' in ',dirr])
 end
@@ -42,8 +42,8 @@ for kk = 1:ind:nLCS
 %      xs=xx(:,kk);
 %      ys=yy(:,kk);
  
-    xs=aa.pxt(:,kk)*1e3;%from km to meters
-    ys=aa.pyt(:,kk)*1e3;
+    xs=aa.pxt(:,kk);
+    ys=aa.pyt(:,kk);
 
 %    indz=sub2ind([mm,nn],round(ys),round(xs));  
 %    xs = interp1((1:Nxs0)', aa.xs0(:), xs(:)); % xs are the indices of x0/xs0 
@@ -51,7 +51,7 @@ for kk = 1:ind:nLCS
 %    zs=z(indz);
 
     zs=interp2(x0,y0,z,xs,ys);% get crho along cLCS
-    [xs, ys]=xy2sph(xs, lon0, ys, lat0);
+    [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);%from km to meters
    
     [x,y]=m_ll2xy(xs,ys);
   ht=colorline(x, y,zs,lw);

@@ -12,17 +12,25 @@ disp('========================================================================')
 disp(['starting meanC     ' datestr(now)])
 disp('========================================================================')
 
+if nargin == 1 && ischar(monthvec)
+    dirr=[monthvec,filesep];
+    monthvec=1:12;
+    warning(['Monthvec not properly defined; assuming you want all 12 months, assuming your directory is ',dirr])
+elseif nargin == 1 && isnumeric(monthvec)
+    % choose directory where you would like to save your results, for now it uses pwd as default
+    dirr=[pwd,filesep];
+    disp(['Assuming your directory is ',dirr])
+elseif nargin==2
+    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
+end
+
+
 ticyear=tic;
 
 T2=-7;% -7 is the value for the T described in paper, see meanC_general if you would like to test with different values
 
-% choose directory where you would like to save your results, for now it
-% uses pwd as default
-if nargin < 2
-    dirr=[pwd,filesep];
-elseif nargin==2
-    dirr=[dirr,filesep];% should be ok if it gets an extra filesep
-end
+
+
 
 % velocity should me in meters / second
 % time dimension should be third dimension
@@ -44,11 +52,14 @@ lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need
 
 
 if size(u,1)==length(lon)
-    whos u v lon lat
+    if size(u,1)==size(u,2)
+        warning("First and second dimenions are the same, can't distinguish whether permute is necessary or not")
+    end
+    whos u v lon lat time
     u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
     v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
     warning('=========== permuted velocity, it should have dimensions Ny x Nx x Nt  ============')
-    whos u v lon lat
+    whos u v lon lat time
 end
 
 
@@ -197,7 +208,7 @@ figure
 pcolor(lonx0, latx0, log(sqrtlda2year/count_year)) % natural log of sqrt(lda2) yearly mean
 shading flat
 colormap shadden
-% caxis([0.3 1.3])
+caxis([0.3 1.5])
 colorbar
 title(['sqrtlda2 averaged over month(s) ',num2str(monthvec)])
 axis image

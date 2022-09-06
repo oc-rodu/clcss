@@ -1,5 +1,5 @@
-function add_squeezelines(dirr,filename,lon0,lat0,varargin)
-% add_squeezelines(dirr,filename,lon0,lat0,linewidth)
+function add_squeezelines(dirr,monthnum,varargin)
+% add_squeezelines(dirr,monthnum,linewidth)
 % loads LCS in file filename within directory dirr 
 % adds squeezelines to current figure plotting them in black
 % lon0 and lat0 is just some longitude and latitude value (one number) in your domain
@@ -9,22 +9,15 @@ disp('   Begin adding squeezelines ...      =====================')
 ttic=tic;
 
 switch nargin
-    case 4
-        lw=1;%linewidth=1     
-    case 5
+    case 2
+        lw=1.25;%linewidth     
+    case 3
         lw=varargin{1};
 end
-
-if numel(lon0)>1
-    lon0=min(lon0(:));
-end
-if numel(lat0)>1
-    lat0=min(lat0(:));
-end
-
-hold on
-% dirr2=pwd;
-cd(dirr)
+mstr=num2str(monthnum);
+dirr2=[dirr,filesep,'CG',filesep,mstr,filesep];
+filename=[dirr2,'cLCS_',mstr];
+filename2=[dirr2,'TOT-',mstr];
 
 try 
 aa=load(filename);
@@ -32,11 +25,19 @@ catch
    error(['Could not find mat file ',filename,' in ',dirr])
 end
 
-nLCS = size(aa.pxt,2);
+try 
+bb=load(filename2,'latx0','lonx0');
+catch
+   error(['Could not find mat file ',filename2,' in ',dirr])
+end
+lon0=min(bb.lonx0(:));
+lat0=min(bb.latx0(:));
 
-ind=1; % use ind>1 if you want to skip plotting some cLCS
-% xx=aa.pxt;
-% yy=aa.pyt;
+
+nLCS = size(aa.pxt,2);
+hold on
+ind=3; % use ind>1 if you want to skip plotting some cLCS
+% ind = 2 or 3 is good for when squeezelines are computed froma a regular grid of ICs
 for kk = 1:ind:nLCS
 %     xs=xx(:,kk);
 %     ys=yy(:,kk);
@@ -44,6 +45,7 @@ for kk = 1:ind:nLCS
     ys=aa.pyt(:,kk);
     
     [xs, ys]=xy2sph(xs*1e3, lon0, ys*1e3, lat0);
+    [xs,ys]=m_ll2xy(xs,ys);%requires m_map
     plot(xs, ys,'k','LineWidth',lw)
 %     h=plot(xs, ys,'k','LineWidth',lw);
 %     uistack(h,'bottom');

@@ -14,10 +14,10 @@ function hc=cLCScrho(monthvec,dirr)
 % Example:
 % cLCScrho(1:12) % plots all 12 months
 % see also crho
-cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
+cx=[0.3 1.3];% A suggestion is that values of 0.4 are visualized in light green so
 % values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
 
-lw=1; %linewidth for cLCS, might want to adjust
+lw=1.3; %linewidth for cLCS, might want to adjust
 
 % choose directory from which you would like to read your results, 
 % for now it uses pwd as default
@@ -61,7 +61,7 @@ for monthnum=monthvec
     % % use following lines if  using m_map ====================================
     m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
         ,'rectbox','on');
-    hc=add_colored_squeezelines(dirr,['cLCS_',num2str(monthnum)]...
+    hc=add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
         ,z,x0,y0,lonmin,latmin,lw); %,x0,y0,lon0,lat0,varargin
     % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
     m_coast('patch',0.55*[1 1 1],'edgecolor','black');

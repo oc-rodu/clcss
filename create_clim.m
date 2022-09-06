@@ -225,6 +225,8 @@ elseif nargin>1
     end
 end
 
+time1=double(time1);%if time is int conversion might fail due to rounding to int
+
 % disp('According to file attribute, units are:')
 % disp(tunit)
 thour=contains(tunit,{'hours','Hour','Hours','hour'});% hours
@@ -256,11 +258,11 @@ if thour %units hours
     %     disp('identified unit as hours, converting to days')
 
     if length(tt)==10%length('yyyy-mm-dd')=10
-        time=double(time1/24)+datenum(tt,'yyyy-mm-dd');
+        time=(time1/24)+datenum(tt,'yyyy-mm-dd');
         %         disp('using yyyy-mm-dd format for datenum')
         %     disp(datestr(time([1 end])))
     elseif length(tt)>=19%length('yyyy-mm-dd HH:MM:SS')=19, if it has miliseconds that would be greater
-        time=double(time1/24)+datenum(tt,'yyyy-mm-dd HH:MM:SS');
+        time=(time1/24)+datenum(tt,'yyyy-mm-dd HH:MM:SS');
         %         disp('using yyyy-mm-dd HH:MM:SS format for datenum')
         %     disp(datestr(time([1 end])))
     end
@@ -268,11 +270,11 @@ if thour %units hours
 elseif tday  %units days
     %     disp('identified unit as days, no unit conversion, leaving as is')
     if length(tt)==10%length('yyyy-mm-dd')=10
-        time=double(time1)+datenum(tt,'yyyy-mm-dd');
+        time=(time1)+datenum(tt,'yyyy-mm-dd');
         %         disp('using yyyy-mm-dd format for datenum')
         %     disp(datestr(time([1 end])))
     elseif length(tt)>=19%length('yyyy-mm-dd HH:MM:SS')=19
-        time=double(time1)+datenum(tt,'yyyy-mm-dd HH:MM:SS');
+        time=(time1)+datenum(tt,'yyyy-mm-dd HH:MM:SS');
         %         disp('using yyyy-mm-dd HH:MM:SS format for datenum')
         %     disp(datestr(time([1 end])))
     end
@@ -281,11 +283,11 @@ elseif tsec  %units seconds
     %     disp('identified unit as seconds, converting to days')
 
     if length(tt)==10%length('yyyy-mm-dd')=10
-        time=double(time1/86400)+datenum(tt,'yyyy-mm-dd');
+        time=(time1/86400)+datenum(tt,'yyyy-mm-dd');
         %         disp('using yyyy-mm-dd format for datenum')
         %     disp(datestr(time([1 end])))
     elseif length(tt)>=19%length('yyyy-mm-dd HH:MM:SS')=19
-        time=double(time1/86400)+datenum(tt,'yyyy-mm-dd HH:MM:SS');
+        time=(time1/86400)+datenum(tt,'yyyy-mm-dd HH:MM:SS');
         %         disp('using yyyy-mm-dd HH:MM:SS format for datenum')
         %     disp(datestr(time([1 end])))
     end
