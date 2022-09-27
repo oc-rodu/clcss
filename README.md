@@ -1,4 +1,4 @@
- *Intro*
+ **Intro**
 
 If you intend to use this code, please notify Rodrigo Duran  rodrigo at oceanresearch.xyz and feel free to send questions or comments. 
 
@@ -10,16 +10,18 @@ If you use this code for your work, please cite the code and the paper where the
 
 For the most recent updates to the code, please check commits at https://bitbucket.org/rodu/clcss/src/master/
 
-*Summary and introductory remarks*
+**Summary and introductory remarks**
 
 This code can be run in an automated way or in a more "manual" fashion. 
 
 **The semiautomated way has two main steps**
+
 1) Download several years of velocity data, one year per netcdf file, and save it in a dedicated directory. Each file should have the year in the name e.g. uv_1994.nc. There is some code to download velocity from HyCOM Global, see instructions below. You can get cLCS for several different velocity products, as long as you save one product (several year's worth of velocity from that velocity product) per directory.
 2) Just run run_everything_cLCS.m after adding the names of your directories, the code will a) load the velocity, interpolate it to fixed times and take care of missing values, compute time-mean Cauchy-Green tensors and then compute cLCS, saving the results in the corresponding directory. Finally, a movie will be created showing how an arbitrary, conserved tracer deforms with cLCS, to aid you in the interpretation of cLCS. 
 The initial interpolation part while creating the climatology may require some tweaking to be able to read the data depending on the variable (u,v,time) names. See instructions under Running everything below. 
 
 **The manual option has four main steps**
+
 There are four main steps to getting cLCS:
 1) Create a velocity climatology (create_clim.m)
 2) Load your velocity climatology and compute the time-mean Cauchy-Green tensors (meanC.m)
@@ -32,7 +34,7 @@ Once you have a velocity climatology, a modern laptop can compute a 12-month cli
 
 Another good first step is to read this post, which helps clarify what climatological Lagrangian Coherent Structures do, and how they can help in your research. It is not comprehensive but it should serve as a good introduction: http://oceanresearch.xyz/lagrangian-climatologies/
 
-*Downloading velocity data from HyCOM for the velocity climatology*
+**Downloading velocity data from HyCOM for the velocity climatology**
 
 First some cautions:
 
@@ -89,7 +91,7 @@ Jan 1, 2015
 
 to get the first day of climatology, and so on.
 
-*Computing monthly- and yearly-mean Cauchy-Green Tensors* 
+**Computing monthly- and yearly-mean Cauchy-Green Tensors** 
 (Start here if you already have a velocity climatology.)
 
 The first step is to use meanC.m to compute the monthly-averaged Cauchy-Green (CG) tensors, and a yearly-averaged CG tensor at the same time. meanC is a function that takes monthvec and dirr as arguments; monthvec can be an integer for one month (any integer from 1 to 12) or a vector of months. For example, monthvec=1:12 computes CG tensors for months 1 through 12. If you just want CG tensors for May through August, use monthvec=5:8; etc. The second argument for meanC is the directory dirr which is the directory where your climatology has been saved, see  run_everything_cLCS.m for an example of how dirr works. 
@@ -109,7 +111,7 @@ compute_C_par uses a parfor loop to compute trajectories, so before running this
 The code in compute_C_par is optimized for speed when RAM is a problem, or when you want to use a parallel for loop (parfor). In the help for compute_C_par, there are further instructions regarding this speedup, which may require some tweaking. In particular, you will need to find which value for Nseg is best. If memory continues to be a problem, increase Nseg. Increasing Nseg may increase the computation time, you will need to do a bitof testing to find an optimal Nseg value depending on the number of processors, the available RAM, and the size of your velocity grid; the code will output computation times that will help you decide. 
 
 
-*Plotting c\rho*
+**Plotting c\rho**
 
 Once the monthly-averaged CG tensors have been computed, visualize the results by plotting c\rho the climatological strength of attraction (which is very similar to a climatological FTLE). Use plot_annual_cRHO to plot cRHO for all twelve months. You can also plot crho for individual months using crho(monthnum), use crho(1:12) to plot crho for all 12 months, but each month in an individual figure.
 
@@ -117,14 +119,14 @@ I recommend using m_map toolbox by Rich Pawlowicz (https://www.eoas.ubc.ca/~rich
 
 Use crho_yearly to plot the yearly-averaged c\rho.
 
-*Computing cLCS*
+**Computing cLCS**
 
 Once you have monthly-averaged CG tensors, run compute_squeeze_lines(monthvec,dirr) where monthvec can be a number, say monthvec=5 if you want cLCS for May, or monthvec can be a vector, say monthvec=1:12 if you want cLCS for all twelve months in your year-long climatology. dirr is the same directory you used for meanC, see also run_everything_cLCS.m for an example of how dirr works. 
 compute_squeeze_lines will call the code to compute squeezelines which is squeezeline.m. The last argument in squeezeline.m determines the length of your squeezeline (default ArcLength = [0 1000]). The arclength will be in the same units as x0 and y0, so currently, that is in km. Keep the first value in ArcLength equal to zero so the initial condition strategy that uses \lambda_2 maxima works well. There are two options for the initial conditions when integrating tensorlines, use the default if you do not wish to modify the code. You can select initial conditions within squeezeline (see lines 43-47, uncomment either line 48 or line 49 depending on your choice).
 
 Use compute_squeeze_lines_yearly.m for the cLCS of the yearly-averaged CG tensor.
 
-*Plotting and visualizing cLCS*
+**Plotting and visualizing cLCS**
 
 You can plot cLCS for each month with cLCScrho(monthvec,dirr).  To plot the yearly-averaged results use cLCScrho_yearly(dirr)) for cLCS or crho_yearly(dirr)) for the climatological strength of attraction.
 
