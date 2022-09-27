@@ -62,7 +62,8 @@ else
         disp('================================================================================')
         count=count+1;
         file=d(kk).name;
-        u=squeeze(ncread(file,'water_u'));% change if your variable names are different, if you want different names per each directory add code, using "switch, case, end" where the case is based on dirr
+        u=squeeze(ncread(file,'water_u'));% change if your variable names are different, 
+        % if you want different names per each directory add code, using "switch, case, end" where the case is based on dirr
         v=squeeze(ncread(file,'water_v'));% change if your variable names are different
         t=timevec(file);
         a=datestr(t(1));

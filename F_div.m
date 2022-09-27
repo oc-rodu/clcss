@@ -21,7 +21,7 @@ ticyear=tic;
 % choose directory where you would like to save your results, for now it uses pwd
 dirr=[pwd,filesep];
 
-load('mean2003-2014','u','v','lon','lat') %load climatological velocity with variables: lon lat u v and time if available
+load('hycom_clim','u','v','lon','lat') %load climatological velocity with variables: lon lat u v and time if available
 %dirr_file='F:\data\OceanVelocity\Climatologies\';
 % filename='HYCOM15_FIL_MEAN_360.nc';
 %filename='HYCOM00_FIL_MEAN_360.nc';
@@ -59,7 +59,8 @@ lon=double(lon);lat=double(lat); %hycom writes lon lat in single precision, need
 %     Nx0 = fix(N*fac);
 % end
 
-% Alternatively just choose 2 points in computational grid per velocity grid point
+% 2 points in computational grid for every velocity grid point, use the
+% same number here that you used in compute_C or compute_C_par
 Nx0=numel(lon)*2;
 Ny0=numel(lat)*2;
 
@@ -96,13 +97,13 @@ M=length(y0);
 u=permute(u,[2 1 3]); %vel should have dimensions Ny x Nx x Nt, this is true for
 % divergence computation as well
 v=permute(v,[2 1 3]); %vel should have dimensions Ny x Nx x Nt
-u=u*86.4; % km/day
+u=u*86.4; % m/s --> km/day
 v=v*86.4;
 
 x=double(cumsum(xspan));% xspan is in km
 y=double(cumsum(yspan))';
 for kk=size(u,3):-1:1 % compute divergence [1/day]
-    divt(:,:,kk)=divergence(x,y,u(:,:,kk),v(:,:,kk));% divergence is Matlab built in function, also needs Ny x Nx
+    divt(:,:,kk)=divergence(x,y,u(:,:,kk),v(:,:,kk));% divergence is Matlab built in function, also needs dimensions Ny x Nx
 end
 %prepare boundary conditions
 numBC=3;

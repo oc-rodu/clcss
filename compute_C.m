@@ -127,8 +127,7 @@ tic
 % toc
 % disp(sol.stats)
 
-
-disp(['     Integration for CG tensor took ',num2str(toc/60),' min'])
+disp(['     Integration for CG tensors took ',num2str(toc/60),' min'])
 
 xNSWE=xyNSWE(end,1:size(xyNSWE,2)/2);
 yNSWE=xyNSWE(end,size(xyNSWE,2)/2+1:end);

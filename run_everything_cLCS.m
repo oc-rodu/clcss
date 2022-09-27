@@ -13,13 +13,15 @@ dirr{1}='C:\mydir\ismydir\';
 % dirr{3}='C:\youget\theidea\';
 
 Nd=length(dirr);
-
+nwaves=2.5;
+monthvec=1:12;
 for kk=1:Nd
     dirr2=dirr{kk};
     create_clim(dirr2)%netcdf files with data should be in dirr
-    meanC(1:12,dirr2)% doing all 12 months here
-    compute_squeeze_lines(1:12,dirr2)
+    meanC(monthvec,dirr2)% doing all 12 months here
+    compute_squeeze_lines(monthvec,dirr2)
     compute_squeeze_lines_yearly(dirr2)
+    cLCS_vis(dirr2,nwaves,monthvec)
     disp(' ')
     disp(['========================================================================',newline])
     disp(['          =========== done with directory: ============',newline])
