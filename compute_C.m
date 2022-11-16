@@ -59,7 +59,7 @@ yspan=yspan*1e-3; %[km]
 % Alternatively just choose 2 points in computational grid per velocity grid point
 Nx0=numel(xspan)*2;
 Ny0=numel(yspan)*2;
-disp(['     =======     Your computational grid for CG is '...
+disp(['     =======     Your initial condition grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),'     ========'])
 
 Nxy0 = Nx0*Ny0;

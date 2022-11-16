@@ -17,6 +17,7 @@ nwaves=2.5;
 monthvec=1:12;
 for kk=1:Nd
     dirr2=dirr{kk};
+    diary(['run_everything_cLCS_dirr_',num2str(kk)]) % you can comment this, do help diary
     create_clim(dirr2)%netcdf files with data should be in dirr
     meanC(monthvec,dirr2)% doing all 12 months here
     compute_squeeze_lines(monthvec,dirr2)
@@ -34,6 +35,7 @@ for kk=1:Nd
         disp(['           ======== If you would like to plot use crho, cLCScrho, crho_yearly, cLCScrho_yearly, plot_annual_cLCScRHO',newline])
     end
     disp(['========================================================================',newline])
+    diary off % you can comment this, do help diary
 end
 tt=toc(tt);
 disp(['Total time for data in directories ',newline]) 

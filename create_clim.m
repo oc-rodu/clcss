@@ -15,7 +15,12 @@ disp('     ==========================     ')
 disp('====================================')
 
 cd(dirr)
-m=string(ls('*.mat'));
+try
+    m=string(ls('*.mat'));
+catch % linux perhaps macos will error if there are no mat files
+    m="";
+end
+
 if contains(m,'hycom_clim.mat')
     disp('hycom_clim.mat is already in your directory, will not compute climatology again ...')
 else
@@ -62,7 +67,7 @@ else
         disp('================================================================================')
         count=count+1;
         file=d(kk).name;
-        u=squeeze(ncread(file,'water_u'));% change if your variable names are different, 
+        u=squeeze(ncread(file,'water_u'));% change if your variable names are different,
         % if you want different names per each directory add code, using "switch, case, end" where the case is based on dirr
         v=squeeze(ncread(file,'water_v'));% change if your variable names are different
         t=timevec(file);
@@ -125,7 +130,13 @@ else
     note{3}=['Processed files are:'; files];
 
     nname='hycom_clim'; % modify climatology name here ==============================
+    try
+    save([dirr,filesep,nname],'u','v','time','lat','lon','note','-v7.3' )
+    catch
     save([dirr,filesep,nname],'u','v','time','lat','lon','note')
+    warning(['Not sure climatology was saved, -v7.3 did not work possibly due to old matlab version: search for u,v in file ',nname])
+    end
+
     disp(' ')
 
     disp('===========================================')

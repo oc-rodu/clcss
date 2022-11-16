@@ -38,7 +38,7 @@ Another good first step is to read this post, which helps clarify what climatolo
 
 First some cautions:
 
-* Save your data in one netcdf file per year, just reading thousands of files can take hours. It is best to save one full year of data in one file. If you are using create_clim.m, then the code expects the filename to be uv_YYYY, e.g. uv_1994.nc for the 1994 velocity time series. 
+* Save your data in one netcdf file per year, just reading thousands of files can take hours. It is best to save one full year of data in one file. If you are using create_clim.m, then the code expects the filename to be uv_YYYY, e.g. uv_1994.nc for the 1994 velocity time series, and each file to contain one year of data (both components of the horizontal velocity, lon, lat and time).
 
 * Try to end up with 1 velocity field per day, whether instantaneous or day averaged. Otherwise having too many fields per day over several years, could potentially complicate the process of creating a climatology. If you already have data with more than one velocity per day give it a try, it should work if your RAM can handle it. 
 
