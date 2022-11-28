@@ -8,7 +8,7 @@ ttt=tic;
 
 disp('====================================')
 disp('     ==========================     ')
-disp('This code assumnes all files have the same lon and lat vectors, u and v have same dimensions')
+disp('This code assumes all files have the same lon and lat vectors, u and v have same dimensions')
 disp('This code expects one netcdf per year')
 disp('This code assumes vel has 3 dimenions and time is the third dimension; if necessary, use permute.')
 disp('     ==========================     ')
@@ -21,7 +21,7 @@ catch % linux perhaps macos will error if there are no mat files
     m="";
 end
 
-if contains(m,'hycom_clim.mat')
+if any(contains(m,'hycom_clim.mat'))
     disp('hycom_clim.mat is already in your directory, will not compute climatology again ...')
 else
 

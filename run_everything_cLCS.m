@@ -13,12 +13,12 @@ dirr{1}='C:\mydir\ismydir\';
 % dirr{3}='C:\youget\theidea\';
 
 Nd=length(dirr);
-nwaves=2.5;
-monthvec=1:12;
+nwaves=3.5;
+monthvec=7:9;%1:12;
 for kk=1:Nd
     dirr2=dirr{kk};
-    diary(['run_everything_cLCS_dirr_',num2str(kk)]) % you can comment this, do help diary
-    create_clim(dirr2)%netcdf files with data should be in dirr
+    diary(['diary_run_everything_cLCS_dirr_',num2str(kk),'.txt']) % you can comment this, do help diary
+    create_clim(dirr2)%netcdf files with data should be in dirr; this step skipped if hycom_clim exists already
     meanC(monthvec,dirr2)% doing all 12 months here
     compute_squeeze_lines(monthvec,dirr2)
     compute_squeeze_lines_yearly(dirr2)

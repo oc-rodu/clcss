@@ -6,7 +6,7 @@ if nargin <2
     nwaves=1.75;
     monthvec=1:12;
 end
-FR=2; %FrameRate for movie, frames per second
+FR=1; %FrameRate for movie, frames per second
 
 g = @(x,y) sin(x*nwaves).*sin(y*nwaves);
 
@@ -15,10 +15,6 @@ mths={ 'Jan' 'Feb' 'Mar' 'Apr' 'May' 'Jun' 'Jul' 'Aug' 'Sep' 'Oct' 'Nov' 'Dec'};
 velname=[dirr,filesep,'hycom_clim'];
 load(velname,'u','v','time','lon','lat') %load climatological velocity with variables: lon lat u v time
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
-disp(' ')
-disp('=========== meanC assumes velocity is in meters/second ============')
-disp(' ')
-disp('========================================================================')
 
 if iscolumn(lon) %lon lat must be row vectors
     lon=lon.';
@@ -48,9 +44,6 @@ if m==length(lon)
     whos u v lon lat time
 end
 
-
-
-
 %prepare boundary conditions
 % numBC=3;
 % u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
@@ -58,8 +51,10 @@ end
 %
 % u(:,1:numBC,:)=0;v(:,1:numBC,:)=0; %west
 % u(:,end-numBC:end,:)=0;v(:,end-numBC:end,:)=0;%east
-
-disp('=========== Assuming velocity is in meters/second ============')
+disp(' ')
+disp('    =========== Assuming velocity is in meters/second ============')
+disp(' ')
+disp('========================================================================')
 u=u*86.4; % m/s --> km/day
 v=v*86.4;
 inan=isnan(u+v);
@@ -79,12 +74,6 @@ dy=0.04;
 [x0,y0]=meshgrid(lx(1):dx:lx(2),ly(1):dy:ly(2));
 [Nx,Ny]=size(x0);
 
-mname=[velname,'_months_',num2str(monthvec(1)),'_',num2str(monthvec(end)),'_cLCS_deformation.mp4'];
-vidfile = VideoWriter(mname,'MPEG-4');
-vidfile.Quality=95;
-vidfile.FrameRate=FR;
-open(vidfile);
-
 if p==365%365 day climatology
     endmonth =cumsum([31    28    31    30    31    30    31    31    30    31    30    31]);
     beginmonth=[1 endmonth(1:end-1)+1 ];
@@ -97,10 +86,20 @@ elseif p==360
     disp('=========== 360 day climatology, monthly indices are: ============')
 end
 
-
+figure
 ind=0;
 for  nmonth=monthvec
     ind=ind+1;
+    disp(['ind is ',num2str(ind),' monthvec is ',num2str(monthvec)])
+% mname=[velname,'_months_',num2str(monthvec(1)),'_',num2str(monthvec(end)),'_cLCS_deformation.mp4'];
+mname=[velname,'_month_',num2str(monthvec(ind)),'_cLCS_deformation.mp4'];
+vidfile = VideoWriter(mname,'MPEG-4');%#ok
+vidfile.Quality=95;
+vidfile.FrameRate=FR;
+open(vidfile);
+
+
+
     if t360
         tind=(1:30)+30*(nmonth-1);
         int_times(1,:)=tind(15):-1:tind(1);
@@ -108,18 +107,19 @@ for  nmonth=monthvec
     elseif t365
         tind=beginmonth(nmonth):endmonth(nmonth);
         try
-        int_times(1,:)=tind(15):-1:tind(1);
-        int_times(2,:)=tind(30):-1:tind(16);
+            int_times(1,:)=tind(15):-1:tind(1);
+            int_times(2,:)=tind(30):-1:tind(16);
         catch
-        int_times(1,:)=tind(14):-1:tind(1);
-        int_times(2,:)=tind(28):-1:tind(15);
+            int_times(1,:)=tind(14):-1:tind(1);
+            int_times(2,:)=tind(28):-1:tind(15);
         end
     end
 
     disp(tind)
     lb
+    disp(' ')
 
- 
+
 
 
     yearind=1;
@@ -161,96 +161,137 @@ for  nmonth=monthvec
     x=x0(1,:);
     y=y0(:,1);
 
-    figure
-    clf
-    subplot(121)
-    m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
-        ,'rectbox','on');
-    m_pcolor(x,y,g0), shading flat
-    colormap('thompson(16)')
-    axis image
-    ax=axis;
-    niceplot
-    text(44,28,mths{nmonth},'FontSize',20,'FontWeight','bold')
-    add_squeezelines(dirr,nmonth)
-    m_coast('patch',0.55*[1 1 1],'edgecolor','black');
-    % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
-    m_grid('tickdir','out','yaxisloc','left');
+    casse='one_plot';
+    %     casse='two_subplot';
+    switch casse
+        case 'two_subplot'
+            clf
+            subplot(121)
+            m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
+                ,'rectbox','on');
+            m_pcolor(x,y,g0), shading flat
+            colormap('thompson(16)')
+            axis image
+            ax=axis;
+            niceplot
+            text(44,28,mths{nmonth},'FontSize',20,'FontWeight','bold')
+            add_squeezelines(dirr,nmonth)
+            m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+            % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+            m_grid('tickdir','out','yaxisloc','left');
 
-    subplot(122)
-    m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
-        ,'rectbox','on');
-    m_pcolor(x,y,g0), shading flat
-    colormap('thompson(16)')
-    axis image
-    axis(ax)
-    niceplot
-    add_squeezelines(dirr,nmonth)
-    m_coast('patch',0.55*[1 1 1],'edgecolor','black');
-    m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
-    %     m_grid('tickdir','out','yaxisloc','left');
-    drawnow
-    packfig(1,2,'cols')%dd=0.01
-    %     pause
-    F = getframe(gcf);
-    vidfile.writeVideo(F);
+            subplot(122)
+            m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
+                ,'rectbox','on');
+            m_pcolor(x,y,g0), shading flat
+            colormap('thompson(16)')
+            axis image
+            axis(ax)
+            niceplot
+            add_squeezelines(dirr,nmonth)
+            m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+            m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+            %     m_grid('tickdir','out','yaxisloc','left');
+            drawnow
+            packfig(1,2,'cols')%dd=0.01
+            %     pause
+
+
+            F = getframe(gcf);
+            vidfile.writeVideo(F);
 
 
 
-    for kk=1:Nt
-        ind=ind+1;
-        clf
-        subplot(121)
-        m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
-            ,'rectbox','on');
-        m_pcolor(x,y,G(:,:,kk)), shading flat
-        colormap('thompson(16)')
-        axis image
-        axis(ax)
-        niceplot
-        text(44,28,mths{nmonth},'FontSize',20,'FontWeight','bold')
-        add_squeezelines(dirr,nmonth)
-        m_coast('patch',0.55*[1 1 1],'edgecolor','black');
-        % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
-        m_grid('tickdir','out','yaxisloc','left');
+            for kk=1:Nt
+%                 ind=ind+1;
+                clf
+                subplot(121)
+                m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
+                    ,'rectbox','on');
+                m_pcolor(x,y,G(:,:,kk)), shading flat
+                colormap('thompson(16)')
+                axis image
+                axis(ax)
+                niceplot
+                text(44,28,mths{nmonth},'FontSize',20,'FontWeight','bold')
+                add_squeezelines(dirr,nmonth)
+                m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+                % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+                m_grid('tickdir','out','yaxisloc','left');
 
-        subplot(122)
-        m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
-            ,'rectbox','on');
-        m_pcolor(x,y,G2(:,:,kk)), shading flat
-        colormap('thompson(16)')
-        axis image
-        axis(ax)
-        niceplot
-        add_squeezelines(dirr,nmonth)
-        m_coast('patch',0.55*[1 1 1],'edgecolor','black');
-        m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
-        %         m_grid('tickdir','out','yaxisloc','left');
-        drawnow
-        packfig(1,2,'cols')%dd=0.01
-        drawnow
+                subplot(122)
+                m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
+                    ,'rectbox','on');
+                m_pcolor(x,y,G2(:,:,kk)), shading flat
+                colormap('thompson(16)')
+                axis image
+                axis(ax)
+                niceplot
+                add_squeezelines(dirr,nmonth)
+                m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+                m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+                %         m_grid('tickdir','out','yaxisloc','left');
+                drawnow
+                packfig(1,2,'cols')%dd=0.01
+                drawnow
 
-        F = getframe(gcf);
-        vidfile.writeVideo(F);
-        %         writeVideo(vidfile,F(ind));
-        %         pf2([num2str(nmonth),'_adv_',num2str(t0),'_',num2str(trajt(kk)),'_',num2str(t02),'_',num2str(trajt2(kk))],2,figdirr)
+                F = getframe(gcf);
+                vidfile.writeVideo(F);
+                %         writeVideo(vidfile,F(ind));
+                %         pf2([num2str(nmonth),'_adv_',num2str(t0),'_',num2str(trajt(kk)),'_',num2str(t02),'_',num2str(trajt2(kk))],2,figdirr)
+            end
+
+        case 'one_plot'
+            clf
+            m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
+                ,'rectbox','on');
+            m_pcolor(x,y,g0), shading flat
+            colormap('thompson(16)')
+            axis image
+            ax=axis;
+            niceplot
+            text(44,28,mths{nmonth},'FontSize',20,'FontWeight','bold')
+            add_squeezelines(dirr,nmonth)
+            m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+            % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+            m_grid('tickdir','out','yaxisloc','left');
+            G=cat(3,G,G2);
+            for kk=1:2*Nt
+%                 ind=ind+1;
+                clf
+                m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
+                    ,'rectbox','on');
+                m_pcolor(x,y,G(:,:,kk)), shading flat
+                colormap('thompson(16)')
+                axis image
+                axis(ax)
+                niceplot
+                text(44,28,mths{nmonth},'FontSize',20,'FontWeight','bold')
+                add_squeezelines(dirr,nmonth)
+                m_coast('patch',0.55*[1 1 1],'edgecolor','black');
+                % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
+                m_grid('tickdir','out','yaxisloc','left');
+                drawnow
+
+                F = getframe(gcf);
+                vidfile.writeVideo(F);
+                %         writeVideo(vidfile,F(ind));
+                %         pf2([num2str(nmonth),'_adv_',num2str(t0),'_',num2str(trajt(kk)),'_',num2str(t02),'_',num2str(trajt2(kk))],2,figdirr)
+            end
+
     end
-   
-end
 close(vidfile)
 disp('=============================================================================')
-disp(' ')                                                           
+disp(' ')
 disp('         ===========  cLCS_vis just saved a movie  ============')
 disp('look for: ')
 disp(mname)
 disp(' ')
+end
+disp(' ')
 disp(['Total cLCS_vis time was ',num2str(toc(ticstart)/60),' minutes'])
 disp(' ')
 disp('=============================================================================')
-
-
-
-
 
 end
 

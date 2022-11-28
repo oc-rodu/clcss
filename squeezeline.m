@@ -45,8 +45,8 @@ eta_2=vy;
 % regular uses a regular grid
 % maxlda2 seeds initial conditions where \lambda_2 is locally max
 
-casse='regular'; % a regular grid of ICs, adjust the value for Nkm below
-% casse='maxlda2'; % seed ICs at lambda_2 maxima
+% casse='regular'; % a regular grid of ICs, adjust the value for Nkm below
+casse='maxlda2'; % seed ICs at lambda_2 maxima, this option can be faster
 disp(['      Will be using ',casse,' for initial conditions'])
 switch casse
     case 'maxlda2'
