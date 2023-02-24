@@ -2,9 +2,9 @@ function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C(lon,lat,u,v,T,tspan,save_dirr,save_note)
 % [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
 % lon = 1xNx    lat= 1xNy everything double
-% tspan=1xNt  
-% u v should be Ny x Nx x Nt units should be km/day 
-% computes back in time (T is in days, should be negative) Cauchy-Green tensor 
+% tspan=1xNt
+% u v should be Ny x Nx x Nt units should be km/day
+% computes back in time (T is in days, should be negative) Cauchy-Green tensor
 % initiatied at t0
 % t0 is the time at which integration starts, of course, needs t0 \in tspan
 % saves results in directory save_dirr
@@ -19,13 +19,13 @@ function [C11,C22,C12,x0,y0,lon0,lat0]=...
 % for example save_note='velocity from altimetry';
 disp([ '     ===================================================================== ';...
     '     =============== compute_C began  ',datestr(now),' =============== ';...
-     '     ===================================================================== '])
+    '     ===================================================================== '])
 
 % grid
- lon0min = min(lon(:)); % [deg]
- lon0max = max(lon(:)); % [deg]
- lat0min = min(lat(:)); % [deg]
- lat0max = max(lat(:)); % [deg]
+lon0min = min(lon(:)); % [deg]
+lon0max = max(lon(:)); % [deg]
+lat0min = min(lat(:)); % [deg]
+lat0max = max(lat(:)); % [deg]
 
 
 lon_origin=lon0min; lat_origin=lat0min;
@@ -45,8 +45,8 @@ yspan=yspan*1e-3; %[km]
 % % the Gulf of Mexico which is roughly 1200x1600 km
 % N = 1024;
 % % N=N/2;
-% % N=N*2; % this doubles the resolution of the C tensor, 
-% % it will obviously be slower to compute. 
+% % N=N*2; % this doubles the resolution of the C tensor,
+% % it will obviously be slower to compute.
 % fac = (x0max-x0min)/abs(y0max-y0min);
 % if fac > 1 % wider rather than tall
 %    Nx0 = N;
@@ -63,7 +63,7 @@ disp(['     =====     Your initial condition grid for CG is '...
     ,num2str(Ny0),' by ',num2str(Nx0),'     ======'])
 
 Nxy0 = Nx0*Ny0;
-x0 = linspace(x0min, x0max, Nx0); 
+x0 = linspace(x0min, x0max, Nx0);
 y0 = linspace(y0min, y0max, Ny0);
 [lon0,lat0]=xy2sph(x0*1e3, lon_origin, y0*1e3, lat_origin);
 [X0, Y0] = meshgrid(x0, y0);
@@ -102,12 +102,12 @@ xyNSWE0=[xNSWE0;yNSWE0];
 % Begin Cauchy-Green tensor computation
 tic
 % % can use lower order, variable step integrator if wanted
-% % 
+% %
 
-         [~, xyNSWE] = ode23(@uv, ...
-            [tini tend], xyNSWE0, ...
-                options, ...
-           u, v, xspan, yspan, tspan);     
+[~, xyNSWE] = ode23(@uv, ...
+    [tini tend], xyNSWE0, ...
+    options, ...
+    u, v, xspan, yspan, tspan);
 
 % % can use lower order, fixed step integrator if wanted, might be a bit
 % % faster, see other odeX integrators in repo
@@ -115,15 +115,15 @@ tic
 %     xyNSWE = ode4(@uv, ...
 %        t, xyNSWE0, ...
 %        u, v, xspan, yspan, tspan);
-% 
+%
 % toc
 
 %   [~, xyNSWE] = ode45(@uv, ...
 %             [tini tend], xyNSWE0, ...
 %                 options, ...
-%            u, v, xspan, yspan, tspan);        
+%            u, v, xspan, yspan, tspan);
 %        xyNSWE=sol.y';
-% 
+%
 % toc
 % disp(sol.stats)
 
@@ -131,7 +131,7 @@ disp(['     Integration for CG tensors took ',num2str(toc/60),' min'])
 
 xNSWE=xyNSWE(end,1:size(xyNSWE,2)/2);
 yNSWE=xyNSWE(end,size(xyNSWE,2)/2+1:end);
-   
+
 xN = xNSWE(1:Nxy0);
 xS = xNSWE(Nxy0+1:2*Nxy0);
 xW = xNSWE(2*Nxy0+1:3*Nxy0);
@@ -155,25 +155,25 @@ C22 = dxdy0.^2 + dydy0.^2;
 
 if nargin>6 % will save data in save_dirr
     if nargin==8
-    note=write_note(mfilename('fullpath'),save_dirr,{['period of integration (ddmm) ',...
-    datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')],save_note});
+        note=write_note(mfilename('fullpath'),save_dirr,{['period of integration (ddmm) ',...
+            datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')],save_note});
     elseif nargin==7
-     note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmm) ',...
-    datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')]);   
+        note=write_note(mfilename('fullpath'),save_dirr,['period of integration (ddmm) ',...
+            datestr(t0,'ddmm'),'-',datestr(t0+T,'ddmm')]);
     elseif nargin>8
         error('too many input arguments')
     end
-        
-save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
-save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
-save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
-save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
 
-disp('     saved variables: x0 y0 C11 C12 C22 note')
+    save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-xy0'],'x0','y0','note')
+    save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C11'],'C11','note')
+    save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C12'],'C12','note')
+    save([save_dirr,filesep,'traj_',datestr(t0,'ddmm'),'-', datestr(t0+T,'ddmm') ,'-C22'],'C22','note')
+
+    disp('     saved variables: x0 y0 C11 C12 C22 note')
 end
 disp([ '     ===================================================================== ';...
     '     ============== compute_C finished ',datestr(now),' ============== ';...
-     '     ===================================================================== '])
+    '     ===================================================================== '])
 disp(' ')
 %--------------------------------------------------------------------------
 function out = uv(t, xyDxy, u, v, xspan, yspan, tspan)
@@ -184,7 +184,7 @@ out = zeros(2*n,1);
 x = xyDxy(1:n);
 y = xyDxy(n+1:2*n);
 
-x = interp1(xspan, 1:length(xspan), x); %this is original 
+x = interp1(xspan, 1:length(xspan), x); %this is original
 y = interp1(yspan, 1:length(yspan), y); % this is sorting positions I think
 t = interp1(tspan, 1:length(tspan), t);
 
@@ -222,16 +222,16 @@ note={['Data created with ',mfile_name,'.m']; ['saved data in  ',data_directory]
 if exist('optional_string','var')
 
     if ~iscell(optional_string)
-   temp={optional_string};
-   clear optional_string;
-   optional_string=temp;
+        temp={optional_string};
+        clear optional_string;
+        optional_string=temp;
     end
 
-   note2{1}=note; 
-   for kk=2:length(optional_string)+1
-   note2{kk}=optional_string{kk-1};%#ok
-   end
-   note=note2;
+    note2{1}=note;
+    for kk=2:length(optional_string)+1
+        note2{kk}=optional_string{kk-1};%#ok
+    end
+    note=note2;
 end
 
 

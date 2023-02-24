@@ -66,10 +66,10 @@ end
 %prepare boundary conditions
 numBC=3;
 u(1:numBC,:,:)=0;v(1:numBC,:,:)=0; %south
-u(end-numBC:end,:,:)=0;v(end-numBC:end,:,:)=0;%north
+u(end-numBC+1:end,:,:)=0;v(end-numBC+1:end,:,:)=0;%north
 
 u(:,1:numBC,:)=0;v(:,1:numBC,:)=0; %west
-u(:,end-numBC:end,:)=0;v(:,end-numBC:end,:)=0;%east
+u(:,end-numBC+1:end,:)=0;v(:,end-numBC+1:end,:)=0;%east
 
 u=u*86.4; % m/s --> km/day
 v=v*86.4;
