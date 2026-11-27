@@ -93,7 +93,7 @@ for  nmonth=monthvec
     disp(['ind is ',num2str(ind),' monthvec is ',num2str(monthvec)])
 % mname=[velname,'_months_',num2str(monthvec(1)),'_',num2str(monthvec(end)),'_cLCS_deformation.mp4'];
 mname=[velname,'_month_',num2str(monthvec(ind)),'_cLCS_deformation.mp4'];
-vidfile = VideoWriter(mname,'MPEG-4');%#ok
+vidfile = VideoWriter(mname,'MPEG-4');
 vidfile.Quality=95;
 vidfile.FrameRate=FR;
 open(vidfile);

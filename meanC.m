@@ -95,13 +95,14 @@ ftleyear=0;
 C11year=0;
 C22year=0;
 C12year=0;
+Ndays=30; % number-of-days average, note that each month has 30 days, Ndays=30 means it is doing 30-day averages
 for monthnum=monthvec%1:12;
     ticmonth=tic;
     dirr2=[dirr,'CG',filesep,num2str(monthnum)];
     mkdir(dirr2)
 
-    Tvec1=(T2:-2:-30)-1;
-    Tvec=Tvec1-((monthnum-1)*30);%same length as Tvec1, note that each month has 30 days.
+    Tvec1=(T2:-2:-Ndays)-1;
+    Tvec=Tvec1-((monthnum-1)*Ndays);%same length as Tvec1
     lda2TOT=0;
     sqrtlda2TOT=0;
     ftleTOT=0;
@@ -111,14 +112,13 @@ for monthnum=monthvec%1:12;
     for Tind=1:length(Tvec)
         T=Tvec(Tind);
         iniday=abs(T);
-        %     numdays=abs(T2)*dataperday;
-        timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
-        tspan=time(timeindex);
         disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
         disp(['= =           New iniday ',pad(num2str(iniday),3),' --- month ',pad(num2str(monthnum),2),...
             '         = ='])
         disp('= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =')
-
+        %     numdays=abs(T2)*dataperday;
+        timeindex=((iniday+T2+ddt)*dataperday:dataperday:(iniday)*dataperday);
+        tspan=time(timeindex);
         disp(datestr(tspan))
         umonth=u(:,:,timeindex);
         vmonth=v(:,:,timeindex);

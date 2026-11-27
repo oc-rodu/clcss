@@ -14,7 +14,7 @@ dirr{1}='C:\mydir\ismydir\';
 
 Nd=length(dirr);
 nwaves=3.5;
-monthvec=7:9;%1:12;
+monthvec=1:12; %select which months here
 for kk=1:Nd
     dirr2=dirr{kk};
     diary(['diary_run_everything_cLCS_dirr_',num2str(kk),'.txt']) % you can comment this, do help diary

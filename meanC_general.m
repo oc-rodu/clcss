@@ -1,7 +1,7 @@
 function meanC_general(dirr)
 % meanC_general(dirr)
 % meanC_general computes sequential Cauchy-Green tensors, and the average for
-% the full period
+% the full period (third dimension for time) in the velocity.
 % Revise line 33 to read your velocity; units should be m/s, it will
 % be converted to km/day.
 % Check velocity-array dimensions in lines 52--56, should be Ny x Nx x Nt

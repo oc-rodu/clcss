@@ -1,6 +1,6 @@
 function [C11,C22,C12,x0,y0,lon0,lat0]=...
     compute_C(lon,lat,u,v,T,tspan,save_dirr,save_note)
-% [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr)
+% [C11,C22,C12,x0,y0,lon0,lat0]=compute_C(lon,lat,u,v,T,tspan,save_dirr,save_note)
 % lon = 1xNx    lat= 1xNy everything double
 % tspan=1xNt
 % u v should be Ny x Nx x Nt units should be km/day
@@ -65,11 +65,11 @@ disp(['     =====     Your initial condition grid for CG is '...
 Nxy0 = Nx0*Ny0;
 x0 = linspace(x0min, x0max, Nx0);
 y0 = linspace(y0min, y0max, Ny0);
+% now convert initial positions to lon,lat for later visualization
 [lon0,lat0]=xy2sph(x0*1e3, lon_origin, y0*1e3, lat_origin);
-[X0, Y0] = meshgrid(x0, y0);
-
 
 % computational (x,y) grid
+[X0, Y0] = meshgrid(x0, y0);
 X0 = X0(:);
 Y0 = Y0(:);
 dx0 = .1; %.1*mean(diff(x0));

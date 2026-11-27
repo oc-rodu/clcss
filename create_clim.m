@@ -25,7 +25,7 @@ if any(contains(m,'hycom_clim.mat'))
     disp('hycom_clim.mat is already in your directory, will not compute climatology again ...')
 else
 
-    d=dir('uv*.nc');% uv_yyyy.nv velocity files should be in dirr =====================================
+    d=dir('uv*.nc');% uv_yyyy.nc velocity files should be in dirr =====================================
     tot=length(d);
     disp(' ')
     disp('====================================')
@@ -60,6 +60,9 @@ else
     disp(['I will be using ___',yyyy,'___ as the first year, if this is not correct,'])
     disp('please correct which indices are used when defining yyyy in create_clim.m')
     disp(' ')
+	file=d(1).name;% do this first so it won't fail __after__ it has completed
+    lon=double(ncread(file,'lon')); % change if your variable names are different =======================================
+    lat=double(ncread(file,'lat')); % change if your variable names are different =======================================
 
     note1{cnote}='each year is interpolated from the data''s time spanning 01-Jan-yyyy 12:00:00 to 31-Dec-yyyy 00:00:00, unless otherwise noted, and is interpolated to time=1:360';
     for kk=1:tot
@@ -116,14 +119,20 @@ else
         ut=ut+ui;
         vt=vt+vi;
 
+		lb
+        disp('Just added another year to the climatology, moving on ... tlims for the completed year are')
+        disp(datestr(ti([1 2 3]),0));
+        disp('         .')
+        disp('         .')
+        disp('         .')
+        disp(datestr(ti([end-2 end-1 end]),0))
+
 
     end
 
     u=ut./count;
     v=vt./count;
     time=1:360;
-    lon=double(ncread(file,'lon')); % change if your variable names are different =======================================
-    lat=double(ncread(file,'lat')); % change if your variable names are different =======================================
     note{1}={['Climatology created with ',mfilename('fullpath'),'.m']; ['from data in ',dirr];['on ',datestr(now)]};
     note{2}=note1;
     files={ d(:).name}';
@@ -132,13 +141,18 @@ else
     nname='hycom_clim'; % modify climatology name here ==============================
     try
     save([dirr,filesep,nname],'u','v','time','lat','lon','note','-v7.3' )
+	disp('Saved climatology')
+    disp([dirr,filesep,nname])
+    what
     catch
     save([dirr,filesep,nname],'u','v','time','lat','lon','note')
     warning(['Not sure climatology was saved, -v7.3 did not work possibly due to old matlab version: search for u,v in file ',nname])
+	disp('Saved climatology')
+    disp([dirr,filesep,nname])
+    what
     end
 
     disp(' ')
-
     disp('===========================================')
     disp([nname,'.mat, data saved in:'])
     disp(dirr)
@@ -208,9 +222,7 @@ end
 % ==============================================================================================
 
 
-function time=timevec(ncname,ind,numdays,stride)
-
-if nargin==1
+function time=timevec(ncname)
 
     try
         time1=ncread(ncname,'time');
@@ -223,19 +235,9 @@ if nargin==1
 
             time1=ncread(ncname,'ocean_time');
             tunit=ncreadatt(ncname,'ocean_time','units');
-        end
+% if the name of your time vector is not included in this function, add it here by adding a try-catch-end right after the previous catch			
+        end 
     end
-
-elseif nargin>1
-
-    try
-        time1=ncread(ncname,'time',ind,numdays,stride);
-        tunit=ncreadatt(ncname,'time','units');
-    catch %HyCOM GoM sometimes uses MT instead of time
-        time1=ncread(ncname,'MT',ind,numdays,stride);
-        tunit=ncreadatt(ncname,'MT','units');
-    end
-end
 
 time1=double(time1);%if time is int conversion might fail due to rounding to int
 
