@@ -20,6 +20,11 @@ This code can be run in an automated way or in a more "manual" fashion.
 2) Just run run_everything_cLCS.m after adding the names of your directories, the code will a) load the velocity, interpolate it to fixed times and take care of missing values, compute time-mean Cauchy-Green tensors and then compute cLCS, saving the results in the corresponding directory. Finally, a movie will be created showing how an arbitrary, conserved tracer deforms with cLCS, to aid you in the interpretation of cLCS. 
 The initial interpolation part while creating the climatology may require some tweaking to be able to read the data depending on the variable (u,v,time) names. See instructions under Running everything below. 
 
+If the ocde makes progress and then there is an error, the next time you run the code, it will automatically check for any progress (looking for the files that have been previously created) so it won't run duplicate computations. This only applies to the climatology and the CG tensors as this is what takes most time.
+
+create_clim
+meanC
+
 **The manual option has four main steps**
 
 There are four main steps to getting cLCS:
