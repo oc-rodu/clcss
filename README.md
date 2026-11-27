@@ -4,11 +4,29 @@ If you intend to use this code, please notify Rodrigo Duran  rodrigo at oceanres
 
 If you use this code for your work, please cite the code and the paper where the method is developed (paper is open access):
 
-- Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. DOI: 10.18141/1558781 https://bitbucket.org/rodu/clcss/src/master/ 
+- Duran, R., F. J. Beron-Vera and M. J. Olascoaga (2019). Climatologial Lagrangian Coherent Structures code. DOI: 10.18141/1558781 https://github.com/oc-rodu/clcss (previously hosted at https://bitbucket.org/rodu/clcss)
 
 - Duran, R., F. J. Beron-Vera, M. J. Olascoaga (2018). Extracting quasi-steady Lagrangian transport patterns from the ocean circulation: An application to the Gulf of Mexico. Scientific Reports, 8(1), 5218. https://www.nature.com/articles/s41598-018-23121-y
 
-For the most recent updates to the code, please check commits at https://bitbucket.org/rodu/clcss/src/master/
+For the most recent updates to the code, please check commits at https://github.com/oc-rodu/clcss
+
+**What is new (2026)**
+
+The original workflow (create_clim, meanC, compute_squeeze_lines, cLCScrho, cLCS_vis) still works. The following additions make the code more general and more robust for large, high-resolution domains:
+
+- run_everything_cLCS_dir(dirr): runs the whole pipeline for one velocity product in folder dirr, in this order: Cauchy-Green tensors, monthly and yearly cLCS, PNG figures, movies. Months already computed (CG/m/TOT-m.mat) are skipped and still included in the yearly average, so an interrupted run can simply be restarted. A month that fails is reported and the run continues.
+- load_clim.m: one place to load the velocity climatology (hycom_clim.mat or .nc, or another file name given as an argument; variables u/v or water_u/water_v). Values above 5 m/s are treated as corrupt and replaced by neighboring days. A 365-day climatology is resampled to 360 steps (30 per month).
+- meanC_clim.m: same as meanC but uses load_clim. Plots are optional (showplots=true).
+- clcs_clim.m: chooses the color limits for cRHO from the data (percentiles), because the range of cRHO depends strongly on model resolution. All plotting functions use it instead of fixed limits.
+- make_clcs_figures.m: all monthly, yearly and 12-panel annual figures of cRHO and cLCS as PNG files in dirr/Figures, without opening figure windows.
+- make_clcs_pdfs.py: python3 make_clcs_pdfs.py DIRR NAME combines those PNGs into NAME_cLCS.pdf and NAME_cRHO.pdf (needs the img2pdf Python package).
+- cLCS_vis_clim.m: movies of a tracer deformed by the climatological flow (like cLCS_vis), using load_clim. Movie frames are drawn in memory at a fixed size (1394 x 840 pixels), so movies are correct even if the screen is off or locked during long runs.
+- rebuild_yearly_CG.m: rebuilds CG/fullyear/yearly-averaged-CG.mat from the monthly files.
+- compute_C.m: ode23 is now asked for 3 output times instead of 2. With 2 times ode23 stores every internal step, which ran out of memory for large grids (about 0.8 GB per step for a 4232 x 2992 grid). The integration itself is unchanged.
+- Bug fixes: crho_yearly used a variable (Tvec1) that is not saved in the yearly file, and plot_annual_cLCScRHO used lda2 instead of sqrt(lda2) for cRHO; meanC could mistake TOT-10.mat for TOT-1.mat when skipping finished months.
+- create_clim.m: the file pattern and the netcdf variable names are now set at the top of the file.
+
+Requirements: MATLAB (tested with R2026a) and m_map (https://www.eoas.ubc.ca/~rich/map.html). packfig from jLab is only needed for the optional two-panel movie layout.
 
 **Summary and introductory remarks**
 

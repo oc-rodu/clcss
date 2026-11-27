@@ -7,15 +7,13 @@ function plot_annual_cRHO(dirr)
 mths={'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'};
 figure
 monthi=1;
-cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
-% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
-
 if nargin < 1
     dirr=[pwd,filesep];
 elseif nargin==1
     dirr=[dirr,filesep];% should be ok if it gets an extra filesep
 end
 
+cx=clcs_clim(dirr);   % [clim_min clim_max] chosen from the data, see clcs_clim.m
 
 for month=[1 4 7 10 2 5 8 11 3 6 9 12] 
     monthnum=num2str(month);
@@ -67,16 +65,11 @@ end
 packboth2(3,4) %use packrows--dd=0.0105;  and packcols--dd=-0.141;
 hh=colorbar('hor','Position',...
 [0.385 0.035 0.43 0.02],...
-    'Ticks',[0.2 0.4 0.6 0.8 1 1.2 1.4],...
+    'Ticks',linspace(cx(1),cx(2),5),...
     'FontWeight','bold',...
     'FontSize',16);
-if min(cx) < 0.5
-hh.Ticks=0.4:0.1:1.3;
-else
-hh.Ticks=[ 0.5 0.75 1 1.25 1.5];
-hh.TickLabels={ '0.5' '0.75' '1' '1.25' '1.5'};
-end
-    
+hh.TickLabels=compose('%.2g',hh.Ticks);
+
 hh.TickDirection='in';
 hh.TickLength=0.013;
 hh.LineWidth=1.75;

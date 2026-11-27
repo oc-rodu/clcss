@@ -11,7 +11,18 @@ lb2
 T2=-7;% -7 is the value for the T described in paper, computation is probably not sensitive to this value.  
 % choose directory where you would like to save your results, for now it uses pwd 
 dirr=[pwd,filesep];    
-load('hycom_clim','u','v','lon','lat') %load climatological velocity with variables: lon lat u v time 
+if exist('hycom_clim.mat','file')==2
+    load('hycom_clim','u','v','lon','lat')
+    disp('Loaded hycom_clim.mat')
+elseif exist('hycom_clim.nc','file')==2
+    u = ncread('hycom_clim.nc','water_u');
+    v = ncread('hycom_clim.nc','water_v');
+    lon = double(ncread('hycom_clim.nc','lon'));
+    lat = double(ncread('hycom_clim.nc','lat'));
+    disp('Loaded hycom_clim.nc')
+else
+    error('Could not find hycom_clim.mat or hycom_clim.nc')
+end
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
     if iscolumn(lon) %lon lat must be row vectors
@@ -125,7 +136,7 @@ figure
 pcolor(lonx0, latx0, log(sqrtlda2year/count_year))
 shading flat
 colormap shadden
-caxis([0.3 1.3])
+clim(clcs_clim(log(sqrtlda2year/count_year)))
 colorbar
 title('yearly average')
 drawnow

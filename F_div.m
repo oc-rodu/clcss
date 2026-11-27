@@ -21,7 +21,18 @@ ticyear=tic;
 % choose directory where you would like to save your results, for now it uses pwd
 dirr=[pwd,filesep];
 
-load('hycom_clim','u','v','lon','lat') %load climatological velocity with variables: lon lat u v and time if available
+if exist('hycom_clim.mat','file')==2
+    load('hycom_clim','u','v','lon','lat')
+    disp('Loaded hycom_clim.mat')
+elseif exist('hycom_clim.nc','file')==2
+    u = ncread('hycom_clim.nc','water_u');
+    v = ncread('hycom_clim.nc','water_v');
+    lon = double(ncread('hycom_clim.nc','lon'));
+    lat = double(ncread('hycom_clim.nc','lat'));
+    disp('Loaded hycom_clim.nc')
+else
+    error('Could not find hycom_clim.mat or hycom_clim.nc')
+end
 %dirr_file='F:\data\OceanVelocity\Climatologies\';
 % filename='HYCOM15_FIL_MEAN_360.nc';
 %filename='HYCOM00_FIL_MEAN_360.nc';

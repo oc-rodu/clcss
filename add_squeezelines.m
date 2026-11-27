@@ -10,7 +10,7 @@ ttic=tic;
 
 switch nargin
     case 2
-        lw=1.25;%linewidth     
+        lw=1.5;%linewidth     
     case 3
         lw=varargin{1};
 end
@@ -30,6 +30,7 @@ bb=load(filename2,'latx0','lonx0');
 catch
    error(['Could not find mat file ',filename2,' in ',dirr])
 end
+bb.lonx0=lon_convert2(bb.lonx0);
 lon0=min(bb.lonx0(:));
 lat0=min(bb.latx0(:));
 

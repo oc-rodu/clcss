@@ -1,8 +1,14 @@
 function create_clim(dirr)
-% create_clim cretes velocity climatology from yearly netcdf files
-% modify name of u and v variables in lines  44,45
-% modify climatology name in line 90, see also lines 83,84
-%
+% create_clim(dirr) creates a velocity climatology (hycom_clim.mat) from yearly netcdf files in dirr,
+% one file per year (e.g. uv_1994.nc). Each year is interpolated to 360 steps (30 per month) and the years are averaged.
+% EDIT the names below to match your files (variable names in your netcdf files and the file pattern).
+% ---------------- user settings ----------------
+filepattern='uv*.nc';   % yearly velocity files in dirr
+lonname='lon';          % longitude variable (1D, or 2D on a regular grid)
+latname='lat';          % latitude variable
+uname='water_u';        % eastward velocity, m/s (HyCOM: water_u; NEMO/CIOPS: UUW or uo)
+vname='water_v';        % northward velocity, m/s
+% ------------------------------------------------
 pd=pwd;
 ttt=tic;
 
@@ -21,11 +27,11 @@ catch % linux perhaps macos will error if there are no mat files
     m="";
 end
 
-if any(contains(m,'hycom_clim.mat'))
-    disp('hycom_clim.mat is already in your directory, will not compute climatology again ...')
+if any(contains(m,'hycom_clim.mat')) || exist(fullfile(dirr,'hycom_clim.nc'),'file')==2
+    disp('hycom_clim (.mat or .nc) is already in your directory, will not compute climatology again ...')
 else
 
-    d=dir('uv*.nc');% uv_yyyy.nc velocity files should be in dirr =====================================
+    d=dir(filepattern);% one velocity file per year
     tot=length(d);
     disp(' ')
     disp('====================================')
@@ -60,19 +66,34 @@ else
     disp(['I will be using ___',yyyy,'___ as the first year, if this is not correct,'])
     disp('please correct which indices are used when defining yyyy in create_clim.m')
     disp(' ')
-	file=d(1).name;% do this first so it won't fail __after__ it has completed
-    lon=double(ncread(file,'lon')); % change if your variable names are different =======================================
-    lat=double(ncread(file,'lat')); % change if your variable names are different =======================================
-
+    %check lon lat before averaging
+    lon=double(ncread(file,lonname));
+    lat=double(ncread(file,latname));
+    if ~(isvector(lon) && isvector(lat))
+        disp('lon and lat should be vectors, not arrays, extracting vectors')
+        if all(diff(lon(:,1))>0)
+            lon=lon(:,1);
+        else
+           lon=lon(1,:);
+        end
+        if all(diff(lat(:,1))>0)
+            lat=lat(:,1);
+        else
+           lat=lat(1,:);
+        end
+    disp('Vectors extracted; lon,lat span:')
+    disp(lon([1 end]))
+    disp(lat([1 end]))
+    end
     note1{cnote}='each year is interpolated from the data''s time spanning 01-Jan-yyyy 12:00:00 to 31-Dec-yyyy 00:00:00, unless otherwise noted, and is interpolated to time=1:360';
     for kk=1:tot
         disp('================================================================================')
         disp('================================================================================')
         count=count+1;
         file=d(kk).name;
-        u=squeeze(ncread(file,'water_u'));% change if your variable names are different,
+        u=squeeze(ncread(file,uname));
         % if you want different names per each directory add code, using "switch, case, end" where the case is based on dirr
-        v=squeeze(ncread(file,'water_v'));% change if your variable names are different
+        v=squeeze(ncread(file,vname));
         t=timevec(file);
         a=datestr(t(1));
         yyyy=a(8:11); %select the year indices here
@@ -118,15 +139,14 @@ else
 
         ut=ut+ui;
         vt=vt+vi;
-
-		lb
+        
+        lb
         disp('Just added another year to the climatology, moving on ... tlims for the completed year are')
         disp(datestr(ti([1 2 3]),0));
         disp('         .')
         disp('         .')
         disp('         .')
         disp(datestr(ti([end-2 end-1 end]),0))
-
 
     end
 
@@ -140,19 +160,19 @@ else
 
     nname='hycom_clim'; % modify climatology name here ==============================
     try
-    save([dirr,filesep,nname],'u','v','time','lat','lon','note','-v7.3' )
-	disp('Saved climatology')
-    disp([dirr,filesep,nname])
-    what
+        save([dirr,filesep,nname],'u','v','time','lat','lon','note','-v7.3' )
+        disp('Saved climatology')
+        disp([dirr,filesep,nname])
+        what
     catch
-    save([dirr,filesep,nname],'u','v','time','lat','lon','note')
-    warning(['Not sure climatology was saved, -v7.3 did not work possibly due to old matlab version: search for u,v in file ',nname])
-	disp('Saved climatology')
-    disp([dirr,filesep,nname])
-    what
+        save([dirr,filesep,nname],'u','v','time','lat','lon','note')
+        warning(['Not sure climatology was saved, -v7.3 did not work possibly due to old matlab version: search for u,v in file ',nname])
+        disp([dirr,filesep,nname])
+        what
     end
 
     disp(' ')
+
     disp('===========================================')
     disp([nname,'.mat, data saved in:'])
     disp(dirr)
@@ -224,20 +244,32 @@ end
 
 function time=timevec(ncname)
 
-    try
-        time1=ncread(ncname,'time');
-        tunit=ncreadatt(ncname,'time','units');
-    catch %HyCOM GoM sometimes uses MT instead of time
-        try
-            time1=ncread(ncname,'MT');
-            tunit=ncreadatt(ncname,'MT','units');
-        catch
 
+
+try
+    time1=ncread(ncname,'time');
+    tunit=ncreadatt(ncname,'time','units');
+catch %HyCOM GoM sometimes uses MT instead of time
+    try
+        time1=ncread(ncname,'MT');
+        tunit=ncreadatt(ncname,'MT','units');
+    catch
+        try
             time1=ncread(ncname,'ocean_time');
             tunit=ncreadatt(ncname,'ocean_time','units');
-% if the name of your time vector is not included in this function, add it here by adding a try-catch-end right after the previous catch			
-        end 
+        catch
+            try
+                time1=ncread(ncname,'time_counter');
+                tunit=ncreadatt(ncname,'time_counter','units');
+
+            catch
+
+            end
+        end
     end
+
+
+end
 
 time1=double(time1);%if time is int conversion might fail due to rounding to int
 

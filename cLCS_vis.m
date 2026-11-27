@@ -1,10 +1,23 @@
-function cLCS_vis(dirr,nwaves,monthvec)
-% cLCS_vis(dirr,nwaves,monthvec)
+function cLCS_vis(dirr,nwaves,monthvec,trajmode)
+% cLCS_vis(dirr,nwaves,monthvec,trajmode)
+% trajmode: 'half' (default) = two half-month integrations; 'full' = single full-month integration
+% nwaves controls the spatial frequency of the tracer pattern: g(x,y) = sin(x·nwaves)·sin(y·nwaves). 
+% The wavelength is 2π/nwaves (in degrees).
+% nwaves	wavelength
+% 1.0	    ~6.28°
+% 1.75	~3.59° (default)
+% 2.0	    ~3.14°
+% 2.5	    ~2.51°
+% 3.0	    ~2.09°
+% 3.5	    ~1.80° 
 
 ticstart=tic;
 if nargin <2
     nwaves=1.75;
     monthvec=1:12;
+end
+if nargin < 4
+    trajmode = 'half';
 end
 FR=1; %FrameRate for movie, frames per second
 
@@ -13,7 +26,25 @@ g = @(x,y) sin(x*nwaves).*sin(y*nwaves);
 
 mths={ 'Jan' 'Feb' 'Mar' 'Apr' 'May' 'Jun' 'Jul' 'Aug' 'Sep' 'Oct' 'Nov' 'Dec'};
 velname=[dirr,filesep,'hycom_clim'];
-load(velname,'u','v','time','lon','lat') %load climatological velocity with variables: lon lat u v time
+if exist([velname,'.mat'],'file')==2
+    load(velname,'u','v','time','lon','lat')
+    disp('Loaded hycom_clim.mat')
+elseif exist([velname,'.nc'],'file')==2
+    u = ncread([velname,'.nc'],'water_u');
+    v = ncread([velname,'.nc'],'water_v');
+    lon = double(ncread([velname,'.nc'],'lon'));
+    lat = double(ncread([velname,'.nc'],'lat'));
+    time = ncread([velname,'.nc'],'time');
+    disp('Loaded hycom_clim.nc')
+else
+    error('Could not find %s.mat or %s.nc',velname,velname)
+end
+
+%converts from 0--360 to -180--180 or leaves as is
+lon2 = lon;
+lon2(lon2 > 180) = lon2(lon2 > 180) - 360;
+
+
 assert(isvector(lon) & isvector(lat),'lon and lat should be vectors, not arrays')
 
 if iscolumn(lon) %lon lat must be row vectors
@@ -60,7 +91,6 @@ v=v*86.4;
 inan=isnan(u+v);
 u(inan)=0;
 v(inan)=0;
-
 % need lon lat from velocity
 % need lonx0 latx0 for trajectories see C:\Users\Rodrigo\OneDrive\transit\work\trajectories_with_cLCS_red_sea.m
 % absmax=max(lon(:));
@@ -86,7 +116,7 @@ elseif p==360
     disp('=========== 360 day climatology, monthly indices are: ============')
 end
 
-figure
+fh=figure('Units','inches','Position',[0.5 0.5 1394/96 840/96]);% fixed size: movie frames are 1394 x 840 px (see grabframe)
 ind=0;
 for  nmonth=monthvec
     ind=ind+1;
@@ -102,17 +132,16 @@ open(vidfile);
 
     if t360
         tind=(1:30)+30*(nmonth-1);
-        int_times(1,:)=tind(15):-1:tind(1);
-        int_times(2,:)=tind(30):-1:tind(16);
     elseif t365
         tind=beginmonth(nmonth):endmonth(nmonth);
-        try
+    end
+
+    switch trajmode
+        case 'half'
             int_times(1,:)=tind(15):-1:tind(1);
             int_times(2,:)=tind(30):-1:tind(16);
-        catch
-            int_times(1,:)=tind(14):-1:tind(1);
-            int_times(2,:)=tind(28):-1:tind(15);
-        end
+        case 'full'
+            int_times=tind(end):-1:tind(1);
     end
 
     disp(tind)
@@ -122,20 +151,30 @@ open(vidfile);
 
 
 
-    yearind=1;
-    t0=int_times(yearind,1);
-    tf=int_times(yearind,end);
-    tic
-    [lont,latt,~]=trajectories(lon,lat,time(tind),u(:,:,tind),...
-        v(:,:,tind),x0,y0,t0,tf,int_times(yearind,:));
-    toc
-    yearind=2;
-    t02=int_times(yearind,1);
-    tf2=int_times(yearind,end);
-    tic
-    [lont2,latt2,~]=trajectories(lon,lat,time(tind),u(:,:,tind),...
-        v(:,:,tind),x0,y0,t02,tf2,int_times(yearind,:));
-    toc
+    switch trajmode
+        case 'half'
+            yearind=1;
+            t0=int_times(yearind,1);
+            tf=int_times(yearind,end);
+            tic
+            [lont,latt,~]=trajectories(lon,lat,time(tind),u(:,:,tind),...
+                v(:,:,tind),x0,y0,t0,tf,int_times(yearind,:));
+            toc
+            yearind=2;
+            t02=int_times(yearind,1);
+            tf2=int_times(yearind,end);
+            tic
+            [lont2,latt2,~]=trajectories(lon,lat,time(tind),u(:,:,tind),...
+                v(:,:,tind),x0,y0,t02,tf2,int_times(yearind,:));
+            toc
+        case 'full'
+            t0=int_times(1);
+            tf=int_times(end);
+            tic
+            [lont,latt,~]=trajectories(lon,lat,time(tind),u(:,:,tind),...
+                v(:,:,tind),x0,y0,t0,tf,int_times);
+            toc
+    end
 
     %     trajt=sort(trajt);
     %     trajt2=sort(trajt2);
@@ -143,12 +182,19 @@ open(vidfile);
     Nt=size(latt,2);
     lont = reshape(lont,Nx, Ny, Nt);
     latt = reshape(latt,Nx, Ny, Nt);
-    lont2 = reshape(lont2,Nx, Ny, Nt);
-    latt2 = reshape(latt2,Nx, Ny, Nt);
 
-    for kk=Nt:-1:1
-        G(:,:,kk)=g(lont(:,:,kk),latt(:,:,kk));
-        G2(:,:,kk)=g(lont2(:,:,kk),latt2(:,:,kk));
+    switch trajmode
+        case 'half'
+            lont2 = reshape(lont2,Nx, Ny, Nt);
+            latt2 = reshape(latt2,Nx, Ny, Nt);
+            for kk=Nt:-1:1
+                G(:,:,kk)=g(lont(:,:,kk),latt(:,:,kk));
+                G2(:,:,kk)=g(lont2(:,:,kk),latt2(:,:,kk));
+            end
+        case 'full'
+            for kk=Nt:-1:1
+                G(:,:,kk)=g(lont(:,:,kk),latt(:,:,kk));
+            end
     end
 
     %get rid of trajectories that do not move
@@ -157,7 +203,9 @@ open(vidfile);
     g0(ii)=NaN;
     ii=repmat(ii,[1 1 Nt]);
     G(ii)=NaN;
-    G2(ii)=NaN;
+    if strcmp(trajmode,'half')
+        G2(ii)=NaN;
+    end
     x=x0(1,:);
     y=y0(:,1);
 
@@ -193,11 +241,11 @@ open(vidfile);
             m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
             %     m_grid('tickdir','out','yaxisloc','left');
             drawnow
-            packfig(1,2,'cols')%dd=0.01
+            if exist('packfig','file'), packfig(1,2,'cols'), end % packfig is from jLab (J. M. Lilly), only used in the two_subplot option
             %     pause
 
 
-            F = getframe(gcf);
+            F = grabframe(fh);
             vidfile.writeVideo(F);
 
 
@@ -232,10 +280,10 @@ open(vidfile);
                 m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
                 %         m_grid('tickdir','out','yaxisloc','left');
                 drawnow
-                packfig(1,2,'cols')%dd=0.01
+                if exist('packfig','file'), packfig(1,2,'cols'), end % packfig is from jLab (J. M. Lilly), only used in the two_subplot option
                 drawnow
 
-                F = getframe(gcf);
+                F = grabframe(fh);
                 vidfile.writeVideo(F);
                 %         writeVideo(vidfile,F(ind));
                 %         pf2([num2str(nmonth),'_adv_',num2str(t0),'_',num2str(trajt(kk)),'_',num2str(t02),'_',num2str(trajt2(kk))],2,figdirr)
@@ -255,8 +303,14 @@ open(vidfile);
             m_coast('patch',0.55*[1 1 1],'edgecolor','black');
             % m_grid('tickdir','out','yaxisloc','left','xticklabel','','yticklabel','');
             m_grid('tickdir','out','yaxisloc','left');
-            G=cat(3,G,G2);
-            for kk=1:2*Nt
+            switch trajmode
+                case 'half'
+                    G=cat(3,G,G2);
+                    nframes = 2*Nt;
+                case 'full'
+                    nframes = Nt;
+            end
+            for kk=1:nframes
 %                 ind=ind+1;
                 clf
                 m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
@@ -273,7 +327,7 @@ open(vidfile);
                 m_grid('tickdir','out','yaxisloc','left');
                 drawnow
 
-                F = getframe(gcf);
+                F = grabframe(fh);
                 vidfile.writeVideo(F);
                 %         writeVideo(vidfile,F(ind));
                 %         pf2([num2str(nmonth),'_adv_',num2str(t0),'_',num2str(trajt(kk)),'_',num2str(t02),'_',num2str(trajt2(kk))],2,figdirr)
@@ -313,10 +367,10 @@ ttt=tic;
 xy0 = [x0(:); y0(:)];
 options=odeset('RelTol',1e-5,'AbsTol',1e-4);%
 
-sol2 = ode23(@uv, ...
-    [t0 tf],xy0,options,...
+% ode23 with a 2-element tspan and a solution struct keeps EVERY step and stage (about 5 x 2N doubles per step: out of memory for large grids).
+% Passing the output times t (more than 2) returns only those, same integration.
+[~,xy] = ode23(@uv, t(:), xy0, options, ...
     u, v, xspan, yspan, tspan);
-xy=deval(sol2,t).';
 txy=t;
 
 disp(['    ===  === Trajectory integration took ',num2str(toc(ttt)/60),' min'])
@@ -370,4 +424,13 @@ R = 6371 * 1e3;
 dg2rad = pi/180;
 x = R * (lambda - lambda0)*dg2rad * cos(theta0*dg2rad);
 y = R * (theta - theta0)*dg2rad;
+end
+
+
+function F=grabframe(fh)
+% grabframe: movie frame drawn off-screen at a fixed size (figure size x 96 dpi = 1394 x 840 px).
+% getframe copies the screen, so frames came out small when the monitor was off;
+% print renders in memory and does not depend on the screen being on, off, locked or disconnected.
+fh.PaperPositionMode='auto';
+F=im2frame(print(fh,'-RGBImage','-r96'));
 end

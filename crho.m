@@ -7,8 +7,8 @@ function crho(monthvec,dirr)
 % for kk=1:12
 %     crho(kk)
 % end
-cx=[0.4 1.3]; % A suggestion is that values of 0.4 are visualized in light green so
-% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
+cx=clcs_clim(dirr);   % [clim_min clim_max] chosen from the data, see clcs_clim.m
+% values below cx(1) are white (blank), cx(2) and above saturate
 % T2=-7;
 % dirr='C:\Users\Rodrigo\OneDrive\transit\clcss';      
 for monthnum=monthvec

@@ -1,9 +1,6 @@
 function cLCScrho_yearly(dirr)
 % cLCScrho_yearly
 pd=pwd;
-cx=[0.4 1.3];% A suggestion is that values of 0.4 are visualized in light green so
-% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
-
 lw=1; %linewidth for cLCS might want to adjust
 
 % choose directory from which you would like to read your results,
@@ -13,6 +10,7 @@ if nargin < 1
 elseif nargin==1
     dirr=[dirr,filesep];% should be ok if it gets an extra filesep
 end
+cx=clcs_clim(dirr);   % [clim_min clim_max] chosen from the data, see clcs_clim.m
 dirr2=[dirr,'CG',filesep,'fullyear'];
 
 disp('=============================================================')

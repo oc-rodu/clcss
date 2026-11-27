@@ -1,0 +1,9 @@
+# MATLAB autosave and editor backups
+*.asv
+*.m~
+# Word lock files
+~$*
+# results and large data (keep them out of the code repo)
+*.mat
+*.nc
+*.mp4

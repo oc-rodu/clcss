@@ -14,9 +14,6 @@ function hc=cLCScrho(monthvec,dirr)
 % Example:
 % cLCScrho(1:12) % plots all 12 months
 % see also crho
-cx=[0.3 1.3];% A suggestion is that values of 0.4 are visualized in light green so
-% values less than about 0.4 are blanked, this will show crho of about 1.5 and greater
-
 lw=1.3; %linewidth for cLCS, might want to adjust
 
 % choose directory from which you would like to read your results, 
@@ -26,6 +23,7 @@ if nargin < 2
 elseif nargin==2
     dirr=[dirr,filesep];% should be ok if it gets an extra filesep
 end
+cx=clcs_clim(dirr);   % [clim_min clim_max] chosen from the data, see clcs_clim.m
 
 for monthnum=monthvec
     dirr2=[dirr,filesep,'CG',filesep,num2str(monthnum)];
@@ -39,7 +37,7 @@ for monthnum=monthvec
     latmin=min(latx0(:));%#ok
     lonmax=max(lonx0(:));
     latmax=max(latx0(:));
-    z=log(sqrtlda2TOT/length(Tvec1));
+    z=log(sqrtlda2TOT/length(Tvec1));%monthly average
 
     name=['cLCS c\rho month ',num2str(monthnum)];
     figure('numbertitle','off','name',name)
@@ -61,6 +59,9 @@ for monthnum=monthvec
     % % use following lines if  using m_map ====================================
     m_proj('lambert','long',[lonmin,lonmax],'lat',[latmin latmax]... % choose your projection here
         ,'rectbox','on');
+    % use the following two lines to add bathymetry
+    % load bath 
+    % m_contour(b.x+360,b.y,b.h,[-100 -200 -500],'k','LineWidth',1.75)
     hc=add_colored_squeezelines(dirr2,['cLCS_',num2str(monthnum)]...
         ,z,x0,y0,lonmin,latmin,lw); %,x0,y0,lon0,lat0,varargin
     % m_usercoast('GoM_coast_i','patch',0.55*[1 1 1],'edgecolor','black');
@@ -69,7 +70,7 @@ for monthnum=monthvec
     m_grid('tickdir','out','yaxisloc','left');
     colorbar
     colormap shadden
-    caxis(cx)
+    clim(cx)
     % % ========================================================================
 
     disp('=============================================================')
